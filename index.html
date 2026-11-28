@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF8F5">
+  <meta name="description" content="StudyHub ilə dərslərini öyrən, məşq et və məqsədlərinə doğru irəlilə.">
+  <title>StudyHub — öyrənməyə davam et</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#" data-section="lessons" aria-label="StudyHub ana səhifə">
+        <span class="brand-mark" aria-hidden="true">s</span>
+        <span>study<span class="brand-accent">hub</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Əsas naviqasiya">
+        <button class="nav-link active" type="button" data-section="lessons">Dərslər</button>
+        <button class="nav-link" type="button" data-section="labs">Laboratoriyalar</button>
+        <button class="nav-link" type="button" data-section="challenges">Sınaqlar və Yarışlar</button>
+        <button class="nav-link" type="button" data-section="planner">Planlayıcı</button>
+        <button class="nav-link" type="button" data-section="opportunities">İmkanlar</button>
+        <button class="nav-link" type="button" data-section="teachers">Müəllimlər</button>
+        <button class="nav-link" type="button" data-section="schools">Məktəblər</button>
+        <button class="nav-link" type="button" data-section="profile">Profilim</button>
+      </nav>
+      <div class="header-actions">
+        <span class="connection-status" id="connection-status" role="status">
+          <span class="status-dot"></span>
+          <span id="connection-label">Onlayn</span>
+        </span>
+        <button class="mentor-trigger" type="button" data-action="open-mentor">
+          <span class="mentor-sparkle" aria-hidden="true">✦</span>
+          AI Mentor
+        </button>
+        <button class="mobile-menu-button" type="button" aria-label="Naviqasiyanı aç" aria-expanded="false" data-action="toggle-nav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="app-view" class="main-content" tabindex="-1"></main>
+
+    <footer class="site-footer">
+      <span class="footer-mark">studyhub</span>
+      <span>Öyrənmək hər gün bir addım irəlidə olmaqdır.</span>
+      <span>© 2025 StudyHub</span>
+    </footer>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" data-action="close-mentor"></div>
+  <aside class="mentor-drawer" id="mentor-drawer" aria-label="AI Mentor" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="mentor-heading">
+        <span class="mentor-avatar" aria-hidden="true">✦</span>
+        <div>
+          <p class="eyebrow">SƏNİN ÖYRƏNMƏ YOLDAŞIN</p>
+          <h2>AI Mentor</h2>
+        </div>
+      </div>
+      <button class="icon-button" type="button" aria-label="Mentoru bağla" data-action="close-mentor">×</button>
+    </div>
+    <div class="mentor-status"><span class="status-dot"></span> Söhbətə hazıram</div>
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+      <div class="chat-message mentor-message">Salam! Mən sənin AI Mentorunam. Hansı mövzuda kömək edim?</div>
+    </div>
+    <div class="mentor-suggestions">
+      <button type="button" data-prompt="Bu gün nə öyrənə bilərəm?">Bu gün nə öyrənim?</button>
+      <button type="button" data-prompt="Riyaziyyatdan kömək et">Riyaziyyatdan kömək et</button>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <label class="sr-only" for="chat-input">Mentora mesaj yaz</label>
+      <input id="chat-input" name="message" type="text" placeholder="Sualını bura yaz..." autocomplete="off" required>
+      <button class="send-button" type="submit" aria-label="Mesajı göndər">↑</button>
+    </form>
+    <p class="chat-disclaimer">Mentorun cavabları tədris məqsədlidir.</p>
+  </aside>
+</body>
+</html>
