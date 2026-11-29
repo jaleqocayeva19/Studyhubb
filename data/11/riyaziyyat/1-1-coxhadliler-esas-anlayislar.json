@@ -1,0 +1,46 @@
+{
+  "title": "Çoxhədlilər və əsas anlayışlar",
+  "chapter": "Bölmə 1. Çoxhədlilər",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Çoxhədli anlayışı",
+      "content": "Bir dəyişənli çoxhədli aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₁x + a₀ şəklində ifadədir; burada əmsallar sabit ədədlər, qüvvət göstəriciləri isə mənfi olmayan tam ədədlərdir. Sıfırdan fərqli ən yüksək qüvvətin göstəricisi çoxhədlinin dərəcəsidir. Məsələn, 3x⁴ − 2x² + 5 çoxhədlinin dərəcəsi 4-dür."
+    },
+    {
+      "title": "Baş hədd və baş əmsal",
+      "content": "Çoxhədlinin ən yüksək dərəcəli həddi baş hədd adlanır. Bu həddin əmsalı baş əmsaldır. P(x) = 3x⁴ − 2x² + 5 çoxhədlisində baş hədd 3x⁴, baş əmsal isə 3-dür. Çoxhədlinin hədlərini standart yazılışda dərəcələrinin azalan sırası ilə düzürük."
+    },
+    {
+      "title": "Sərbəst hədd və dərəcə",
+      "content": "Dəyişəndən asılı olmayan hədd sərbəst hədd adlanır və P(x) çoxhədlisi üçün P(0)-a bərabərdir. Yuxarıdakı nümunədə sərbəst hədd 5-dir. Çoxhədlinin dərəcəsi dəyişənli hədlər arasında ən böyük qüvvət göstəricisidir; sıfırdan fərqli sabit çoxhədlinin dərəcəsi 0 qəbul edilir."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "P(x) = −2x⁵ + 4x³ − x + 7 çoxhədlisini təhlil edək. Ən yüksək qüvvət 5 olduğuna görə dərəcəsi 5, baş həddi −2x⁵, baş əmsalı −2-dir. Dəyişəndən asılı olmayan hədd 7 olduğundan sərbəst həddi 7-dir; həqiqətən, P(0) = 7."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "P(x) = 4x³ − x + 6 çoxhədlisinin baş əmsalı hansıdır?",
+      "options": [
+        "6",
+        "−1",
+        "3",
+        "4"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "question": "P(x) = 2x² + 3x − 5 çoxhədlisinin sərbəst həddi hansıdır?",
+      "options": [
+        "2",
+        "3",
+        "−5",
+        "0"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

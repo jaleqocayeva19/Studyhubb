@@ -1,0 +1,50 @@
+{
+  "title": "Elektrostatik sahə. Elektrostatik sahənin intensivliyi",
+  "chapter": "I fəsil. Elektromaqnit sahəsi",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Elektrostatik sahə",
+      "content": "Sükunətdə olan elektrik yüklərinin yaratdığı elektrik sahəsi elektrostatik sahə adlanır. Bu sahə sınaq yükünə qüvvə ilə təsir edir. Sahənin təsirini araşdırmaq üçün qiyməti kiçik müsbət sınaq yükündən istifadə olunur; onun sahəni nəzərəçarpacaq dərəcədə dəyişmədiyi qəbul edilir."
+    },
+    {
+      "title": "Elektrik sahəsinin intensivliyi",
+      "content": "Elektrik sahəsinin intensivliyi sahənin verilmiş nöqtəsində yerləşən müsbət sınaq yükünə təsir edən qüvvənin həmin yükə nisbətidir: E⃗ = F⃗ / q. İntensivlik vektorial kəmiyyətdir; istiqaməti müsbət sınaq yükünə təsir edən qüvvənin istiqaməti ilə eynidir. SI vahidi N/C, eyni zamanda V/m-dir."
+    },
+    {
+      "title": "Nöqtəvi yükün sahəsi və superpozisiya",
+      "content": "Vakuumda nöqtəvi q yükünün r məsafəsində yaratdığı sahənin intensivliyinin modulu E = k|q|/r² düsturu ilə hesablanır; burada k ≈ 9 × 10⁹ N·m²/C²-dir. Müsbət yükün sahəsi ondan uzağa, mənfi yükün sahəsi isə yükə doğru yönəlir. Bir neçə yükün yaratdığı yekun intensivlik hər bir yükün ayrıca yaratdığı intensivlik vektorlarının cəminə bərabərdir: E⃗ = E⃗₁ + E⃗₂ + ... ."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "Sahənin bir nöqtəsində 2 × 10⁻⁶ C sınaq yükünə 0,04 N qüvvə təsir edir. İntensivliyin modulu E = F/q = 0,04/(2 × 10⁻⁶) = 2 × 10⁴ N/C-dir. İntensivliyin istiqaməti müsbət sınaq yükünə təsir edən qüvvənin istiqamətindədir."
+    },
+    {
+      "title": "Həyatla əlaqə",
+      "content": "Elektrostatik sahə fotokopiya və lazer printerlərdə toz hissəciklərinin yüklü səthlərə yönəldilməsində istifadə olunur. Hissəciyin hərəkət istiqaməti onun yükünün işarəsindən və sahənin istiqamətindən asılıdır."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Elektrik sahəsinin intensivliyi hansı münasibətlə təyin olunur?",
+      "options": [
+        "E = q/F",
+        "E = F/q",
+        "E = Fq",
+        "E = q + F"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Müsbət nöqtəvi yükün yaratdığı elektrik sahəsinin istiqaməti necədir?",
+      "options": [
+        "Yükə doğru",
+        "Yükdən uzağa",
+        "Dairəvi istiqamətdə",
+        "İstiqaməti müəyyən edilmir"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

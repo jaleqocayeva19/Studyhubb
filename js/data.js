@@ -101,6 +101,132 @@ window.STUDYHUB_DATA = {
             { code: "7.3", title: "Termodinamikanın ikinci qanunu. İstilik mühərriklərinin iş prinsipi" }
           ]
         }
+      ],
+      "Riyaziyyat": [
+        {
+          id: "I",
+          title: "Bölmə 1. Funksiyalar",
+          lessons: [
+            { code: "1.1", title: "Funksiya və onun verilmə üsulları", file: "data/10/riyaziyyat/1-1-funksiya-verilme-usullari.json" },
+            { code: "1.2", title: "Funksiyaların xassələri", file: "data/10/riyaziyyat/1-2-funksiyalarin-xasseleri.json" },
+            { code: "1.3", title: "Cüt funksiya, tək funksiya" },
+            { code: "1.4", title: "Bəzi funksiyaların qrafiki və xassələri" },
+            { code: "1.5", title: "Hissə-hissə verilmiş funksiyalar" },
+            { code: "1.6", title: "Qrafiklərin çevrilmələri" },
+            { code: "1.7", title: "Mürəkkəb funksiya" },
+            { code: "1.8", title: "Tərs funksiya" },
+            { code: "1.9", title: "Bəzi funksiyaların təyin oblastı və qiymətlər çoxluğu" }
+          ]
+        },
+        { id: "II", title: "Bölmə 2. Fəzada nöqtə, düz xətt, müstəvi", lessons: [{ code: "2", title: "Fəzada nöqtə, düz xətt, müstəvi" }] },
+        { id: "III", title: "Bölmə 3. Triqonometrik ifadələr və onların çevrilmələri", lessons: [{ code: "3", title: "Triqonometrik ifadələr və onların çevrilmələri" }] },
+        { id: "IV", title: "Bölmə 4. Sinuslar teoremi və kosinuslar teoremi", lessons: [{ code: "4", title: "Sinuslar teoremi və kosinuslar teoremi" }] },
+        { id: "V", title: "Bölmə 5. Triqonometrik funksiyalar və onların qrafikləri", lessons: [{ code: "5", title: "Triqonometrik funksiyalar və onların qrafikləri" }] },
+        { id: "VI", title: "Bölmə 6. Çoxüzlülər", lessons: [{ code: "6", title: "Çoxüzlülər" }] },
+        { id: "VII", title: "Bölmə 7. Triqonometrik tənliklər", lessons: [{ code: "7", title: "Triqonometrik tənliklər" }] },
+        { id: "VIII", title: "Bölmə 8. Fəza fiqurlarının həcmi", lessons: [{ code: "8", title: "Fəza fiqurlarının həcmi" }] },
+        { id: "IX", title: "Bölmə 9. Üstlü və loqarifmik funksiyalar", lessons: [{ code: "9", title: "Üstlü və loqarifmik funksiyalar" }] },
+        { id: "X", title: "Bölmə 10. Məlumatlar, proqnozlar", lessons: [{ code: "10", title: "Məlumatlar, proqnozlar" }] }
+      ]
+    },
+    "11": {
+      "Fizika": [
+        {
+          id: "I",
+          title: "I fəsil. Elektromaqnit sahəsi",
+          lessons: [
+            { code: "1.1", title: "Elektrik yükü. Elektromaqnit sahəsi", file: "data/11/fizika/1-1-elektrik-yuku.json" },
+            { code: "1.2", title: "Elektrostatik sahə. Elektrostatik sahənin intensivliyi", file: "data/11/fizika/1-2-elektrostatik-sahe.json" },
+            { code: "1.3", title: "Bircins elektrik sahəsinin işi. Potensial. Gərginlik" },
+            { code: "1.4", title: "Kondensator. Elektrik tutumu" },
+            { code: "1.5", title: "Kondensatorların birləşdirilməsi" },
+            { code: "1.6", title: "Yüklü zərrəciyin maqnit sahəsində hərəkəti. Lorens qüvvəsi" },
+            { code: "1.7", title: "Maqnit sahəsinin cərəyanlı naqilə təsiri. Amper qüvvəsi" },
+            { code: "1.8", title: "Maqnit seli. Elektromaqnit induksiyası hadisəsi" },
+            { code: "1.9", title: "Elektromaqnit induksiyası qanunu" },
+            { code: "1.10", title: "Öz-özünə induksiya EHQ. Maqnit sahəsinin enerjisi" }
+          ]
+        },
+        {
+          id: "II",
+          title: "II fəsil. Müxtəlif mühitlərdə sabit cərəyan qanunları",
+          lessons: [
+            { code: "2.1", title: "Metalların elektrik keçiriciliyinin elektron nəzəriyyəsi" },
+            { code: "2.2", title: "Dövrə hissəsi üçün Om qanunu. Müqavimət. İfrat keçiricilik" },
+            { code: "2.3", title: "Elektrik hərəkət qüvvəsi. Tam dövrə üçün Om qanunu" },
+            { code: "2.4", title: "Vakuumda elektrik cərəyanı" },
+            { code: "2.5", title: "Qazlarda elektrik cərəyanı" },
+            { code: "2.6", title: "Elektrolit məhlullarında elektrik cərəyanı" },
+            { code: "2.7", title: "Yarımkeçiricilərdə elektrik cərəyanı" },
+            { code: "2.8", title: "Yarımkeçirici diod. Tranzistor" },
+            { code: "2.9", title: "Yarımkeçirici qurğular" }
+          ]
+        },
+        {
+          id: "III",
+          title: "III fəsil. Elektromaqnit rəqsləri və dalğaları",
+          lessons: [
+            { code: "3.1", title: "Sərbəst elektromaqnit rəqsləri" },
+            { code: "3.2", title: "Elektromaqnit rəqslərində enerji çevrilmələri" },
+            { code: "3.3", title: "Məcburi elektromaqnit rəqsləri: dəyişən cərəyan" },
+            { code: "3.4", title: "Rezistor, kondensator və sarğac qoşulmuş dəyişən cərəyan dövrələri" },
+            { code: "3.5", title: "Dəyişən cərəyan dövrəsi üçün Om qanunu" },
+            { code: "3.6", title: "Elektrik enerjisinin ötürülməsi. Transformator" },
+            { code: "3.7", title: "Elektromaqnit dalğaları" },
+            { code: "3.8", title: "Elektromaqnit dalğasının enerjisi" },
+            { code: "3.9", title: "Radiorabitənin prinsipləri" },
+            { code: "3.10", title: "İşığın dalğa təbiəti. Dispersiya" },
+            { code: "3.11", title: "İşığın interferensiyası" },
+            { code: "3.12", title: "İşığın difraksiyası" },
+            { code: "3.13", title: "İşığın polyarlaşması" }
+          ]
+        },
+        {
+          id: "IV",
+          title: "IV fəsil. Atom fizikası",
+          lessons: [
+            { code: "4.1", title: "Kvant təbiəti. Foton" },
+            { code: "4.2", title: "Fotoeffekt" },
+            { code: "4.3", title: "Kompton effekti və de Broyl dalğaları" },
+            { code: "4.4", title: "Borun kvant postulatları" },
+            { code: "4.5", title: "Şüalanmanın növləri" },
+            { code: "4.6", title: "Atom nüvəsi" },
+            { code: "4.7", title: "Nüvənin rabitə enerjisi" },
+            { code: "4.8", title: "Radioaktivlik" },
+            { code: "4.9", title: "Radioaktiv çevrilmə qanunu" },
+            { code: "4.10", title: "Nüvə reaksiyası" },
+            { code: "4.11", title: "Uran nüvəsinin bölünməsi" },
+            { code: "4.12", title: "İstilik nüvə reaksiyası" },
+            { code: "4.13", title: "Elementar zərrəciklər" },
+            { code: "4.14", title: "Fizika və müasir həyat" }
+          ]
+        }
+      ],
+      "Riyaziyyat": [
+        {
+          id: "I",
+          title: "Bölmə 1. Çoxhədlilər",
+          lessons: [
+            { code: "1.1", title: "Çoxhədlilər və əsas anlayışlar", file: "data/11/riyaziyyat/1-1-coxhadliler-esas-anlayislar.json" },
+            { code: "1.2", title: "Çoxhədlinin çoxhədliyə bölünməsi və sintetik bölmə", file: "data/11/riyaziyyat/1-2-coxhadlinin-bolunmesi.json" },
+            { code: "1.3", title: "Qalıq haqqında teorem (Bezu teoremi)" },
+            { code: "1.4", title: "Çoxhədlinin vuruqları haqqında teorem" },
+            { code: "1.5", title: "Rasional köklərin tapılması" },
+            { code: "1.6", title: "Kompleks ədədlər haqqında" },
+            { code: "1.7", title: "Cəbrin əsas teoremi" },
+            { code: "1.8", title: "Çoxhədli funksiya" },
+            { code: "1.9", title: "Rasional funksiya" }
+          ]
+        },
+        { id: "II", title: "Bölmə 2. Fəzada vektorlar", lessons: [{ code: "2", title: "Fəzada vektorlar" }] },
+        { id: "III", title: "Bölmə 3. Limit", lessons: [{ code: "3", title: "Limit" }] },
+        { id: "IV", title: "Bölmə 4. Fırlanma fiqurları. Silindr, konus, kürə", lessons: [{ code: "4", title: "Fırlanma fiqurları. Silindr, konus, kürə" }] },
+        { id: "V", title: "Bölmə 5. Funksiyanın törəməsi", lessons: [{ code: "5", title: "Funksiyanın törəməsi" }] },
+        { id: "VI", title: "Bölmə 6. Fırlanma fiqurlarının həcmi", lessons: [{ code: "6", title: "Fırlanma fiqurlarının həcmi" }] },
+        { id: "VII", title: "Bölmə 7. Törəmənin tətbiqi ilə funksiyanın araşdırılması", lessons: [{ code: "7", title: "Törəmənin tətbiqi ilə funksiyanın araşdırılması" }] },
+        { id: "VIII", title: "Bölmə 8. İnteqral", lessons: [{ code: "8", title: "İnteqral" }] },
+        { id: "IX", title: "Bölmə 9. Statistika və ehtimal", lessons: [{ code: "9", title: "Statistika və ehtimal" }] },
+        { id: "X", title: "Bölmə 10. Tənliklər, bərabərsizliklər, tənliklər sistemi", lessons: [{ code: "10", title: "Tənliklər, bərabərsizliklər, tənliklər sistemi" }] }
       ]
     }
   },

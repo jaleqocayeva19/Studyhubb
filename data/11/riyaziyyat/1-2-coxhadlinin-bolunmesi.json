@@ -1,0 +1,46 @@
+{
+  "title": "Çoxhədlinin çoxhədliyə bölünməsi və sintetik bölmə",
+  "chapter": "Bölmə 1. Çoxhədlilər",
+  "duration": "18 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Çoxhədlinin bölünmə qaydası",
+      "content": "P(x) çoxhədlisini sıfırdan fərqli B(x) çoxhədliyinə böldükdə yeganə Q(x) qisməti və R(x) qalığı alınır və P(x) = B(x)·Q(x) + R(x) bərabərliyi ödənir. Qalıq sıfır ola bilər və ya dərəcəsi bölənin dərəcəsindən kiçik olmalıdır: R(x) = 0 və ya dərəcə R < dərəcə B."
+    },
+    {
+      "title": "Budaqlı bölmə",
+      "content": "Budaqlı bölmədə hədləri azalan dərəcələrə görə düzülmüş çoxhədlilərdən istifadə edilir. Əvvəl bölünənin baş həddi bölənin baş həddinə bölünür və qismətin növbəti həddi tapılır. Bu hədd bölənə vurulub bölünəndən çıxılır; alınan fərqlə proses təkrarlanır. Buraxılmış dərəcələrin əmsalları sıfır kimi nəzərə alınmalıdır."
+    },
+    {
+      "title": "Hörnerin sintetik bölmə sxemi",
+      "content": "Bölən x − a olduqda bölmə əmsallarla qısa sxemlə aparıla bilər. Əvvəl a ədədi yazılır, sonra bölünənin əmsalları (buraxılmış qüvvət göstəriciləri üçün sıfır əlavə etməklə) sıraya düzülür. İlk əmsal aşağı endirilir; hər addımda alınan ədəd a-ya vurulub növbəti əmsalla toplanır. Son alınan ədəd qalıq, əvvəlkilər isə qismətin əmsallarıdır."
+    },
+    {
+      "title": "Misal və yoxlama",
+      "content": "P(x) = 2x³ − 3x² + 4x − 5 çoxhədlisini x − 2-yə bölək. Hörner sxemində əmsallar 2, −3, 4, −5 və a = 2-dir: 2 aşağı enir, 2·2 − 3 = 1, 1·2 + 4 = 6, 6·2 − 5 = 7. Deməli, Q(x) = 2x² + x + 6, R = 7. Yoxlama: (x − 2)(2x² + x + 6) + 7 = P(x)."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Çoxhədlinin bölünməsi zamanı hansı bərabərlik doğrudur?",
+      "options": [
+        "P(x) = B(x) + Q(x) + R(x)",
+        "P(x) = B(x)·Q(x) + R(x)",
+        "P(x) = B(x)·R(x) + Q(x)",
+        "P(x) = Q(x) − B(x)·R(x)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Hörner sxemində P(x)-i x − a-ya böldükdə sxemin sonuncu alınan ədədi nəyi göstərir?",
+      "options": [
+        "Bölənin dərəcəsini",
+        "Qismətin baş əmsalını",
+        "Qalığı",
+        "Bölünənin sərbəst həddini"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

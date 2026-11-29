@@ -1,0 +1,46 @@
+{
+  "title": "Funksiya və onun verilmə üsulları",
+  "chapter": "Bölmə 1. Funksiyalar",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Funksiya anlayışı",
+      "content": "Əgər X çoxluğunun hər bir x elementinə Y çoxluğundan yeganə y elementi uyğun qoyulursa, bu uyğunluq funksiya adlanır və y = f(x) kimi yazılır. x sərbəst dəyişən və ya arqument, y isə funksiyanın qiymətidir. Funksiya hər arqumentə yalnız bir qiymət uyğun qoymalıdır."
+    },
+    {
+      "title": "Təyin oblastı və qiymətlər çoxluğu",
+      "content": "Funksiyanın təyin olunduğu bütün arqumentlərin çoxluğu onun təyin oblastıdır və D(f) ilə işarə edilir. Funksiyanın aldığı bütün qiymətlərin çoxluğu isə qiymətlər çoxluğu adlanır və E(f) ilə işarə olunur. Məsələn, f(x) = x² funksiyası bütün həqiqi x-lər üçün təyin olunub, ona görə D(f) = ℝ; qiymətləri mənfi olmadığı üçün E(f) = [0; +∞)."
+    },
+    {
+      "title": "Funksiyanın verilmə üsulları",
+      "content": "Funksiya cədvəl, analitik düstur və qrafik üsulları ilə verilə bilər. Cədvəldə arqument və uyğun qiymətlər sətir və ya sütunlarda göstərilir. Analitik üsulda uyğunluq düsturla ifadə edilir, məsələn f(x) = 2x + 1. Qrafik üsulda koordinat müstəvisində (x; f(x)) nöqtələrinin yaratdığı qrafik təsvir olunur."
+    },
+    {
+      "title": "Qrafik və şaquli xətt testi",
+      "content": "Funksiyanın qrafiki arqumentlə onun qiyməti arasındakı uyğunluğu göstərir. Qrafikin funksiya olub-olmadığını yoxlamaq üçün şaquli xətt testi tətbiq edilir: x oxuna paralel olmayan istənilən şaquli düz xətt qrafiki ən çoxu bir nöqtədə kəsməlidir. Eyni x qiymətinə iki müxtəlif y qiyməti uyğun gələrsə, həmin qrafik funksiya qrafiki deyil."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Funksiyanın təyin oblastı D(f) nəyi göstərir?",
+      "options": [
+        "Funksiyanın ala bildiyi qiymətləri",
+        "Funksiyanın təyin olunduğu arqumentləri",
+        "Funksiyanın qrafikinin uzunluğunu",
+        "Funksiyanın sıfırlarını"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Qrafik şaquli xətt testindən keçirsə, bu nə deməkdir?",
+      "options": [
+        "Hər arqumentə ən çoxu bir funksiya qiyməti uyğun gəlir",
+        "Funksiya yalnız müsbət qiymətlər alır",
+        "Funksiya bütün həqiqi ədədlər üçün təyin olunub",
+        "Qrafik mütləq düz xətdir"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "title": "Elektrik yükü. Elektromaqnit sahəsi",
+  "chapter": "I fəsil. Elektromaqnit sahəsi",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Elektrik yükü",
+      "content": "Elektrik yükü cisimlərin və zərrəciklərin elektromaqnit qarşılıqlı təsirini xarakterizə edən fiziki kəmiyyətdir. Təbiətdə iki növ elektrik yükü mövcuddur: müsbət və mənfi. Eyni işarəli yüklər bir-birini itələyir, əks işarəli yüklər isə cəzb edir. Elektrik yükünün SI vahidi kulondur (C)."
+    },
+    {
+      "title": "Yükün saxlanması və elementar yük",
+      "content": "Qapalı sistemdə elektrik yüklərinin cəbri cəmi dəyişmir: q₁ + q₂ + ... = sabit. Elektrik yükü diskretdir: hər bir sərbəst zərrəciyin yükü elementar yükün tam mislidir. Elektronun yükü −e, protonun yükü +e-dir; elementar yükün modulu e ≈ 1,6 × 10⁻¹⁹ C-dir. Neytral cisimdə müsbət və mənfi yüklərin cəmi bərabər olur."
+    },
+    {
+      "title": "Elektromaqnit sahəsi",
+      "content": "Elektrik yükləri və cərəyanlar bir-biri ilə elektromaqnit sahəsi vasitəsilə qarşılıqlı təsir göstərir. Elektromaqnit sahəsinin elektrik və maqnit təzahürləri vardır. Sükunətdə olan yükün ətrafında elektrik sahəsi yaranır; hərəkət edən yüklər və elektrik cərəyanları isə maqnit sahəsi ilə əlaqəlidir. Sahə maddi obyekt olub enerji daşıyır və başqa yüklərə qüvvə ilə təsir edə bilir."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "Cisimdə 5 × 10¹² artıq elektron varsa, onun yükü q = −Ne düsturu ilə tapılır. q = −(5 × 10¹²)(1,6 × 10⁻¹⁹ C) = −8 × 10⁻⁷ C. Mənfi işarə cisimdə elektron artıqlığını göstərir."
+    },
+    {
+      "title": "Həyatla əlaqə",
+      "content": "Saçın daraqla daranmasından sonra darağın kağız qırıntılarını cəzb etməsi elektrik yüklənməsinə nümunədir. Sürtünmə zamanı elektronların bir cisimdən digərinə keçməsi nəticəsində cisimlərdə əks işarəli yüklər yaranır."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Eyni işarəli elektrik yükləri necə qarşılıqlı təsir edir?",
+      "options": [
+        "Bir-birini cəzb edir",
+        "Bir-birini itələyir",
+        "Qarşılıqlı təsir göstərmir",
+        "Həmişə neytrallaşır"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Qapalı sistemdə elektrik yüklərinin cəbri cəmi necə dəyişir?",
+      "options": [
+        "Zamanla artır",
+        "Zamanla azalır",
+        "Sabit qalır",
+        "Həmişə sıfır olur"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

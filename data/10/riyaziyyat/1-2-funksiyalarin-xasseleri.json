@@ -1,0 +1,46 @@
+{
+  "title": "Funksiyaların xassələri",
+  "chapter": "Bölmə 1. Funksiyalar",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Funksiyanın sıfırları",
+      "content": "f(x₀) = 0 bərabərliyini ödəyən x₀ arqumentinə funksiyanın sıfırı deyilir. Qrafikdə funksiyanın sıfırları onun x oxu ilə kəsişmə nöqtələrinin absisləridir. Məsələn, f(x) = x² − 4 funksiyasının sıfırlarını x² − 4 = 0 tənliyindən tapırıq: x = −2 və x = 2."
+    },
+    {
+      "title": "Artan və azalan funksiyalar",
+      "content": "Əgər intervaldakı istənilən x₁ < x₂ üçün f(x₁) < f(x₂) olarsa, funksiya həmin intervalda artandır. Əgər x₁ < x₂ olduqda f(x₁) > f(x₂) olarsa, funksiya azalandır. Artan funksiyada arqument böyüdükcə funksiya qiyməti də böyüyür; azalan funksiyada isə kiçilir."
+    },
+    {
+      "title": "Ekstremumlar",
+      "content": "Funksiya müəyyən nöqtənin ətrafında ən böyük qiymətini alırsa, həmin qiymət lokal maksimum, ən kiçik qiymətini alırsa, lokal minimum adlanır. Maksimum və minimum nöqtələri birlikdə ekstremum nöqtələri adlanır. Qrafikdə maksimum zirvəyə, minimum isə çökəkliyə uyğun gəlir."
+    },
+    {
+      "title": "Misal və xassələrin müəyyən edilməsi",
+      "content": "f(x) = −(x − 1)² + 4 funksiyasına baxaq. Kvadrat ifadə sıfırdan kiçik ola bilmədiyi üçün f(x) ≤ 4; bərabərlik x = 1-də baş verir. Deməli, x = 1-də funksiyanın maksimumu 4-dür. Parabola bu nöqtəyədək artır, ondan sonra azalır. Sıfırları −(x − 1)² + 4 = 0 tənliyindən x = −1 və x = 3 alınır."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "f(x₀) = 0 bərabərliyini ödəyən x₀ necə adlanır?",
+      "options": [
+        "Funksiyanın maksimumu",
+        "Funksiyanın sıfırı",
+        "Funksiyanın qiymətlər çoxluğu",
+        "Funksiyanın arqumenti"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "İntervalda x₁ < x₂ olduqda f(x₁) < f(x₂) isə funksiya necədir?",
+      "options": [
+        "Azalan",
+        "Sabit",
+        "Artan",
+        "Cüt"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}
