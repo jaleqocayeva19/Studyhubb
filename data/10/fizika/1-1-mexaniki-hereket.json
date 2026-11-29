@@ -1,0 +1,46 @@
+{
+  "title": "Mexaniki hərəkət və onun təsviri",
+  "chapter": "I fəsil. Kinematikanın əsasları",
+  "duration": "12 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Əsas anlayışlar və təriflər",
+      "content": "Mexaniki hərəkət cismin başqa cisimlərə nəzərən zaman keçdikcə fəzadakı vəziyyətinin dəyişməsidir. Mexanikanın hərəkəti təsvir edən bölməsi kinematika adlanır. Hərəkəti öyrənərkən maddi nöqtə, hesablama cismi və hesablama sistemi anlayışlarından istifadə olunur."
+    },
+    {
+      "title": "Addım-addım izah və düsturlar",
+      "content": "1. Hərəkətini öyrəndiyin cismi müəyyən et. 2. Cismin ölçülərinin məsələdəki məsafələrlə müqayisədə nəzərə alınmayacaq qədər kiçik olub-olmadığını yoxla; belə halda cismi maddi nöqtə saymaq olar. 3. Vəziyyəti müqayisə etmək üçün hesablama cismi seç. 4. Hesablama cismi ilə bağlı koordinat sistemi və saat seçərək hesablama sistemi qur. Hərəkətin təsviri seçilmiş hesablama sistemindən asılıdır."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "Bakıdan Gəncəyə gedən qatarın hərəkətini araşdıraq. Qatarın uzunluğu şəhərlər arasındakı məsafədən çox kiçik olduğuna görə, marşrutun təsvirində qatarı maddi nöqtə qəbul etmək olar. Qatarın vaqonlarının bir-birinə nəzərən hərəkətini araşdıranda isə bu yaxınlaşma uyğun deyil."
+    },
+    {
+      "title": "Həyatla əlaqə",
+      "content": "Xəritədə avtomobilin şəhərlərarası marşrutunu hesablamaq üçün avtomobili maddi nöqtə kimi götürürük. Avtomobil dayanacaq yerinə daxil olarkən onun ölçüləri vacib olur və bu model artıq kifayət etmir."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Mexaniki hərəkət nədir?",
+      "options": [
+        "Cismin temperaturunun dəyişməsi",
+        "Cismin başqa cisimlərə nəzərən vəziyyətinin zamanla dəyişməsi",
+        "Cismin kütləsinin dəyişməsi",
+        "Cismin formasının dəyişməməsi"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Hansı halda cismi maddi nöqtə kimi qəbul etmək olar?",
+      "options": [
+        "Cismin ölçüləri öyrənilən məsafələrlə müqayisədə nəzərə alınmayacaq qədər kiçik olduqda",
+        "Cisim mütləq hərəkətsiz olduqda",
+        "Cismin kütləsi sıfır olduqda",
+        "Cismin forması dəyişdikdə"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}

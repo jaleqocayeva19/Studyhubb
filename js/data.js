@@ -12,6 +12,98 @@ window.STUDYHUB_DATA = {
     { number: 10, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Riyaziyyat", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] },
     { number: 11, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Riyaziyyat", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] }
   ],
+  curricula: {
+    "10": {
+      "Fizika": [
+        {
+          id: "I",
+          title: "I fəsil. Kinematikanın əsasları",
+          lessons: [
+            { code: "1.1", title: "Mexaniki hərəkət və onun təsviri", file: "data/10/fizika/1-1-mexaniki-hereket.json" },
+            { code: "1.2", title: "Yol və yerdəyişmə", file: "data/10/fizika/1-2-yol-ve-yerdeyisme.json" },
+            { code: "1.3", title: "Düzxətli bərabərsürətli hərəkət. Sürət", file: "data/10/fizika/1-3-duzxetli-berabersuretli.json" },
+            { code: "1.4", title: "Düzxətli dəyişənsürətli hərəkət. Təcil", file: "data/10/fizika/1-4-deyisensuretli-tecil.json" },
+            { code: "1.5", title: "Düzxətli bərabərtəcilli hərəkətdə sürət və yerdəyişmə" },
+            { code: "1.6", title: "Cismin sərbəstdüşməsi" },
+            { code: "1.7", title: "Mexaniki hərəkətin nisbiliyi" },
+            { code: "1.8", title: "Çevrə üzrə bərabərsürətli hərəkət" }
+          ]
+        },
+        {
+          id: "II",
+          title: "II fəsil. Dinamikanın əsasları",
+          lessons: [
+            { code: "2.1", title: "Dinamikanın əsas məsələsi. Qüvvə. Əvəzləyici qüvvə. Kütlə" },
+            { code: "2.2", title: "Ətalətlə hərəkət: Nyutonun I qanunu" },
+            { code: "2.3", title: "Dinamikanın əsas qanunu: Nyutonun II qanunu" },
+            { code: "2.4", title: "Təsir və əks-təsir. Nyutonun III qanunu" },
+            { code: "2.5", title: "Ümumdünya cazibə qanunu" },
+            { code: "2.6", title: "Ağırlıq qüvvəsi. Qravitasiya sahəsinin intensivliyi" },
+            { code: "2.7", title: "Çəki və çəkisizlik" },
+            { code: "2.8", title: "Elastiklik qüvvəsi" },
+            { code: "2.9", title: "Sürtünmə qüvvəsi. Sürtünmə qüvvəsinin təsiri altında hərəkət" },
+            { code: "2.10", title: "Cismin tarazlıq şərtləri" }
+          ]
+        },
+        {
+          id: "III",
+          title: "III fəsil. Saxlanma qanunları",
+          lessons: [
+            { code: "3.1", title: "Qapalı sistem. İmpulsun saxlanması qanunu" },
+            { code: "3.2", title: "Mexaniki iş və güc" },
+            { code: "3.3", title: "Sistemin işgörmə qabiliyyəti – enerjidir. Kinetik enerji" },
+            { code: "3.4", title: "Potensial enerji" },
+            { code: "3.5", title: "Tam mexaniki enerji. Enerjinin saxlanması qanunu" },
+            { code: "3.6", title: "Azərbaycanda alternativ enerji mənbələrindən istifadə (Təqdimat dərs)" }
+          ]
+        },
+        {
+          id: "IV",
+          title: "IV fəsil. Mexaniki rəqslər və dalğalar",
+          lessons: [
+            { code: "4.1", title: "Rəqsi hərəkət. Sərbəst rəqslər" },
+            { code: "4.2", title: "Yaylı rəqqasda harmonik rəqslər" },
+            { code: "4.3", title: "Riyazi rəqqasda harmonik rəqslər" },
+            { code: "4.4", title: "Harmonik rəqslərdə enerji çevrilmələri (Təqdimat dərs)" },
+            { code: "4.5", title: "Məcburi rəqslər. Rezonans" },
+            { code: "4.6", title: "Rəqslərin elastik mühitdə yayılması: mexaniki dalğa" }
+          ]
+        },
+        {
+          id: "V",
+          title: "V fəsil. Relyativistik mexanika",
+          lessons: [
+            { code: "5.1", title: "Nisbilik nəzəriyyəsinin əsasları" },
+            { code: "5.2", title: "Enerji ilə kütlə arasında qarşılıqlı əlaqə qanunu" }
+          ]
+        },
+        {
+          id: "VI",
+          title: "VI fəsil. Molekulyar-kinetik nəzəriyyə",
+          lessons: [
+            { code: "6.1", title: "Molekulyar-kinetik nəzəriyyə və onun əsas müddəaları" },
+            { code: "6.2", title: "İdeal qaz. İdeal qazın molekulyar-kinetik nəzəriyyəsinin əsas tənliyi" },
+            { code: "6.3", title: "İstilik tarazlığı – temperatur" },
+            { code: "6.4", title: "İdeal qazın hal tənliyi" },
+            { code: "6.5", title: "Qaz qanunları" },
+            { code: "6.6", title: "Buxarların xassələri: doyan və doymayan buxar" },
+            { code: "6.7", title: "Havanın rütubətliliyi. Şeh nöqtəsi" },
+            { code: "6.8", title: "Mayelərin səthi gərilməsi. Kapilyar hadisələr" },
+            { code: "6.9", title: "Bərk cisimlər və onların bəzi xassələri" }
+          ]
+        },
+        {
+          id: "VII",
+          title: "VII fəsil. Termodinamikanın əsasları",
+          lessons: [
+            { code: "7.1", title: "Termodinamik sistem. Daxili enerji" },
+            { code: "7.2", title: "Termodinamikanın birinci qanunu" },
+            { code: "7.3", title: "Termodinamikanın ikinci qanunu. İstilik mühərriklərinin iş prinsipi" }
+          ]
+        }
+      ]
+    }
+  },
   lessons: {
     "8": {
       "Riyaziyyat": [

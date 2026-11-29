@@ -131,6 +131,32 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .lesson-footer .primary-button { color: white; background: var(--green); }
 .lesson-footer .primary-button:disabled { cursor: default; opacity: .8; }
 .completion-message { margin: 20px 0 0; border-radius: 12px 6px 12px 6px; padding: 12px 14px; color: #226F39; background: #EAF6EC; font-size: 12px; font-weight: 700; }
+.chapter-list { display: grid; gap: 16px; margin-top: 25px; }
+.chapter-card { overflow: hidden; border: 1px solid rgba(32,35,45,.055); border-radius: 24px 10px 24px 10px; background: white; box-shadow: 0 5px 16px rgba(37,39,51,.025); }
+.chapter-heading { display: flex; align-items: center; gap: 14px; padding: 20px 22px; background: #F7F6F3; }
+.chapter-index { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; border-radius: 15px 8px 15px 8px; color: var(--indigo); background: #E9ECFF; font: 800 14px "Manrope", sans-serif; }
+.chapter-heading h2 { margin: 0; font: 800 16px "Manrope", sans-serif; }
+.chapter-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.chapter-lessons { padding: 5px 18px; }
+.curriculum-lesson { display: flex; width: 100%; align-items: center; gap: 14px; border: 0; border-bottom: 1px solid #F0EEE9; padding: 14px 4px; background: transparent; text-align: left; cursor: pointer; transition: background .2s ease; }
+.curriculum-lesson:last-child { border-bottom: 0; }
+.curriculum-lesson:hover { background: #FAFAF8; }
+.curriculum-lesson .lesson-number { width: 40px; height: 40px; border-radius: 13px 7px 13px 7px; font-size: 10px; }
+.curriculum-lesson .lesson-detail { min-width: 0; }
+.curriculum-lesson .lesson-detail strong { display: block; font: 700 12px/1.5 "Manrope", sans-serif; }
+.curriculum-availability { flex: 0 0 auto; color: var(--indigo); font-size: 10px; font-weight: 700; }
+.curriculum-lesson:not(.available) .curriculum-availability { color: #8A8C95; }
+.curriculum-lesson-body { margin-top: 20px; }
+.lesson-section + .lesson-section { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 22px; }
+.lesson-section h2 { margin-bottom: 10px; }
+.quiz-question { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 16px 8px 16px 8px; padding: 16px; }
+.quiz-question legend { padding: 0 5px; font: 700 13px/1.6 "Manrope", sans-serif; }
+.quiz-option { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0; color: #555866; cursor: pointer; font-size: 12px; line-height: 1.5; }
+.quiz-option input { margin-top: 3px; accent-color: var(--indigo); }
+.quiz-check { min-height: 35px; margin-top: 5px; padding: 0 13px; font-size: 11px; }
+.quiz-feedback { min-height: 18px; margin: 8px 0 0; color: #B54708; font-size: 11px; font-weight: 700; }
+.quiz-feedback.correct { color: var(--green); }
+.retry-button { margin-top: 15px; }
 .content-card { padding: 22px; }
 .content-card.interactive { cursor: pointer; transition: transform .22s ease, box-shadow .22s ease; }
 .content-card .card-icon { display: grid; width: 43px; height: 43px; place-items: center; margin-bottom: 17px; border-radius: 15px 8px 15px 8px; color: var(--card-color, var(--indigo)); background: var(--card-tint, #EEF0FF); font-size: 20px; }
@@ -237,6 +263,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .site-footer { align-items: flex-start; flex-direction: column; gap: 7px; padding: 18px 0; }
   .lesson-footer { align-items: stretch; flex-direction: column-reverse; }
   .lesson-footer button { width: 100%; }
+  .chapter-heading { padding: 16px; }
+  .chapter-lessons { padding-right: 12px; padding-left: 12px; }
+  .curriculum-lesson { gap: 9px; }
+  .curriculum-availability { max-width: 95px; text-align: right; line-height: 1.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {

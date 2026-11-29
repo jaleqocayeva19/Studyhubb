@@ -1,0 +1,46 @@
+{
+  "title": "Düzxətli bərabərsürətli hərəkət. Sürət",
+  "chapter": "I fəsil. Kinematikanın əsasları",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Əsas anlayışlar və təriflər",
+      "content": "Cisim bərabər zaman intervallarında bərabər yerdəyişmələr edirsə, onun hərəkəti bərabərsürətlidir. Düz xətt boyunca baş verən belə hərəkətdə sürət vektoru sabit qalır. Sürət yerdəyişmənin zamana nisbətidir və istiqaməti yerdəyişmənin istiqaməti ilə eynidir."
+    },
+    {
+      "title": "Addım-addım izah və düsturlar",
+      "content": "Sürətin qiyməti v = s/t düsturu ilə tapılır; burada s — yerdəyişmənin modulu, t — hərəkət müddətidir. Ox boyunca hərəkət üçün koordinat tənliyi x = x₀ + vₓ·t şəklində yazılır. x₀ başlanğıc koordinat, vₓ isə sürətin seçilmiş ox üzərindəki proyeksiyasıdır. Koordinat-zaman qrafikində xəttin meyilliliyi vₓ-i göstərir; sürət-zaman qrafikində qrafikin altında qalan sahə yerdəyişmənin proyeksiyasına bərabərdir."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "Cisim x₀ = 2 m nöqtəsindən vₓ = 3 m/s sürətlə düz xətt üzrə hərəkətə başlayır. 4 saniyədən sonra koordinatı x = x₀ + vₓ·t = 2 + 3·4 = 14 m olar. İlk və son koordinatların fərqi 12 m yerdəyişmə verir."
+    },
+    {
+      "title": "Həyatla əlaqə",
+      "content": "Düz yolda sabit sürətlə hərəkət edən lent konveyeri bərabərsürətli hərəkətə nümunədir. Konveyer üzərindəki əşyanın mövqeyi hər saniyə eyni qədər dəyişir."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Düzxətli bərabərsürətli hərəkətdə sürətin qiyməti necə hesablanır?",
+      "options": [
+        "v = s/t",
+        "v = s·t",
+        "v = t/s",
+        "v = s + t"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "question": "x = x₀ + vₓ·t tənliyində x₀ nəyi göstərir?",
+      "options": [
+        "Son sürəti",
+        "Başlanğıc koordinatı",
+        "Hərəkət müddətini",
+        "Təcilin qiymətini"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

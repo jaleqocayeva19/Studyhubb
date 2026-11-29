@@ -1,0 +1,46 @@
+{
+  "title": "Yol və yerdəyişmə",
+  "chapter": "I fəsil. Kinematikanın əsasları",
+  "duration": "12 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Əsas anlayışlar və təriflər",
+      "content": "Hərəkət edən cismin fəzada cızdığı xətt trayektoriya adlanır. Trayektoriyanın uzunluğu gedilən yol l-dir. Cismin başlanğıc vəziyyətindən son vəziyyətinə çəkilən istiqamətlənmiş parça yerdəyişmə vektoru s adlanır. Yol skalyar, yerdəyişmə isə vektorial kəmiyyətdir."
+    },
+    {
+      "title": "Addım-addım izah və düsturlar",
+      "content": "1. Cismin başlanğıc və son mövqelərini qeyd et. 2. Trayektoriyanın uzunluğunu hesabla: bu gedilən yol l-dir və istiqaməti yoxdur. 3. Başlanğıc mövqedən son mövqeyə istiqamətlənmiş parçanı çək: bu yerdəyişmə vektoru s-dir. Düzxətli, istiqaməti dəyişməyən hərəkətdə yolun qiyməti yerdəyişmənin moduluna bərabər olur. Qapalı trayektoriya üzrə hərəkətdə son mövqe başlanğıc mövqeyə qayıdır və yerdəyişmə sıfır olur."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "Şagird 3 m şərqə, sonra 4 m şimala gedir. Gedilən yol l = 3 + 4 = 7 m-dir. Yerdəyişmənin modulu düzbucaqlı üçbucağın hipotenuzudur: |s| = √(3² + 4²) = 5 m. Deməli, yol 7 m, yerdəyişmənin modulu isə 5 m-dir."
+    },
+    {
+      "title": "Həyatla əlaqə",
+      "content": "Gündəlik addım sayğacı adətən gedilən yolun uzunluğunu göstərir. Naviqasiya tətbiqində başlanğıc və son nöqtələr arasındakı düz istiqamət isə yerdəyişmənin təsvirinə uyğundur; seçilən real marşrutun uzunluğu çox vaxt bundan böyük olur."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Trayektoriyanın uzunluğu hansı kəmiyyətdir?",
+      "options": [
+        "Yerdəyişmə",
+        "Gedilən yol",
+        "Sürət",
+        "Təcil"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Cisim tam dövr etdikdən sonra başlanğıc nöqtəsinə qayıdırsa, yerdəyişməsi nə qədərdir?",
+      "options": [
+        "Trayektoriyanın uzunluğuna bərabərdir",
+        "Sıfırdır",
+        "Cismin sürətinə bərabərdir",
+        "Həmişə mənfidir"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

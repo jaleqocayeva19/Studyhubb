@@ -1,0 +1,46 @@
+{
+  "title": "Düzxətli dəyişənsürətli hərəkət. Təcil",
+  "chapter": "I fəsil. Kinematikanın əsasları",
+  "duration": "15 dəq",
+  "xp": 20,
+  "sections": [
+    {
+      "title": "Əsas anlayışlar və təriflər",
+      "content": "Sürətin qiyməti və ya istiqaməti zamanla dəyişirsə, hərəkət dəyişənsürətlidir. Orta sürət bütün hərəkət ərzində gedilən yolun zamana nisbətidir: v_or = l/t. Sürətin dəyişmə sürətini təcil xarakterizə edir."
+    },
+    {
+      "title": "Addım-addım izah və düsturlar",
+      "content": "Orta sürəti tapmaq üçün ümumi yolu ümumi zamana böl: v_or = l/t. Orta təcil a = (v − v₀)/t düsturu ilə hesablanır; burada v₀ başlanğıc, v isə son sürətdir. Təcilin BS vahidi m/san²-dir. Bərabərtəcilli hərəkətdə təcil sabit olur, sürət v = v₀ + a·t, yerdəyişmənin proyeksiyası isə sₓ = v₀ₓ·t + aₓ·t²/2 düsturları ilə tapılır."
+    },
+    {
+      "title": "Misal və həlli",
+      "content": "Velosipedçinin sürəti 4 saniyədə 2 m/s-dən 10 m/s-ə yüksəlir. Təcil a = (10 − 2)/4 = 2 m/san²-dir. Başlanğıc sürət istiqamətində bərabərtəcilli hərəkət etdiyini qəbul etsək, bu müddətdə yerdəyişməsi s = 2·4 + 2·4²/2 = 24 m olar."
+    },
+    {
+      "title": "Həyatla əlaqə",
+      "content": "Avtomobil svetofordan hərəkətə başlayanda sürətlənir, əyləc etdikdə isə sürətinin qiyməti azalır. Sürətin zamana görə necə dəyişdiyini təcil göstərir; sürətlənmə və yavaşıma təcilin istiqamətindən asılıdır."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Orta sürət hansı düsturla hesablanır?",
+      "options": [
+        "v_or = l/t",
+        "v_or = l·t",
+        "v_or = t/l",
+        "v_or = l + t"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "question": "Təcilin BS vahidi hansıdır?",
+      "options": [
+        "m/san",
+        "san/m",
+        "m/san²",
+        "kg·m"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

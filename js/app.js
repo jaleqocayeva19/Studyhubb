@@ -69,6 +69,16 @@
     return `${number}-${suffixes[number] || "ci"} sinif`;
   }
 
+  function getCurriculum(grade, subject) {
+    const gradeCurricula = data.curricula[String(grade)];
+    return gradeCurricula ? gradeCurricula[subject] || null : null;
+  }
+
+  function findCurriculumLesson(chapters, chapterId, lessonCode) {
+    const chapter = chapters.find((item) => item.id === chapterId);
+    return chapter ? chapter.lessons.find((item) => item.code === lessonCode) || null : null;
+  }
+
   function recordStudy() {
     const today = todayKey();
     if (progress.lastStudyDate !== today) {
@@ -145,10 +155,18 @@
     if (!grade) return renderHome();
     const cards = grade.subjects.map((subject, index) => {
       const tone = subjectTones[index % subjectTones.length];
+      const curriculum = getCurriculum(grade.number, subject);
       const count = (data.lessons[String(grade.number)] || {})[subject] || [];
+      const lessonCount = curriculum
+        ? curriculum.reduce((total, chapter) => total + chapter.lessons.length, 0)
+        : count.length;
+      const description = curriculum
+        ? `${curriculum.length} fəsil və ${lessonCount} dərs`
+        : count.length ? `${count.length} nümunə dərs hazırdır.` : "Mövzuları kəşf etməyə başla.";
+      const label = curriculum ? `${curriculum.length} fəsil` : `${count.length || "Yeni"} dərs`;
       return `<button class="subject-card" type="button" data-action="select-subject" data-value="${escapeHtml(subject)}" style="--subject-color:${tone[0]};--subject-tint:${tone[1]}">
         <span class="subject-icon" aria-hidden="true">${subjectIcons[subject] || "✦"}</span>
-        <span><h3>${escapeHtml(subject)}</h3><p>${count.length ? `${count.length} nümunə dərs hazırdır.` : "Mövzuları kəşf etməyə başla."}</p><span class="subject-count">${count.length || "Yeni"} dərs <span aria-hidden="true">→</span></span></span>
+        <span><h3>${escapeHtml(subject)}</h3><p>${description}</p><span class="subject-count">${label} <span aria-hidden="true">→</span></span></span>
       </button>`;
     }).join("");
     return `${breadcrumb([{ label: "Dərslər", action: "go-home" }, { label: gradeLabel(grade.number), current: true }])}
@@ -160,6 +178,8 @@
   function renderLessons() {
     const grade = data.grades.find((item) => item.number === state.grade);
     if (!grade || !grade.subjects.includes(state.subject)) return renderHome();
+    const curriculum = getCurriculum(grade.number, state.subject);
+    if (curriculum) return renderCurriculum(grade, curriculum);
     const lessons = ((data.lessons[String(state.grade)] || {})[state.subject] || []);
     const rows = lessons.length ? lessons.map((lesson, index) => `
       <article class="lesson-card">
@@ -178,7 +198,108 @@
       <section class="lesson-list" aria-label="${escapeHtml(state.subject)} dərsləri">${rows}</section>`;
   }
 
+  function renderCurriculum(grade, chapters) {
+    const chapterMarkup = chapters.map((chapter) => `
+      <article class="chapter-card">
+        <div class="chapter-heading">
+          <span class="chapter-index">${escapeHtml(chapter.id)}</span>
+          <div><h2>${escapeHtml(chapter.title)}</h2><p>${chapter.lessons.length} dərs</p></div>
+        </div>
+        <div class="chapter-lessons">${chapter.lessons.map((lesson) => `
+          <button class="curriculum-lesson${lesson.file ? " available" : ""}" type="button" data-action="select-curriculum-lesson" data-chapter-id="${escapeHtml(chapter.id)}" data-lesson-code="${escapeHtml(lesson.code)}">
+            <span class="lesson-number">${escapeHtml(lesson.code)}</span>
+            <span class="lesson-detail"><strong>${escapeHtml(lesson.title)}</strong></span>
+            <span class="curriculum-availability">${lesson.file ? "Dərsə bax →" : "Tezliklə əlavə olunacaq"}</span>
+          </button>`).join("")}</div>
+      </article>`).join("");
+    return `${breadcrumb([
+      { label: "Dərslər", action: "go-home" },
+      { label: gradeLabel(grade.number), action: "go-grade", value: String(grade.number) },
+      { label: state.subject, current: true }
+    ])}
+      <h1 class="page-title">${escapeHtml(state.subject)} kurikulumu</h1>
+      <p class="page-intro">${gradeLabel(grade.number)} üzrə fəsilləri və dərsləri seç. Hazır dərslər ayrıca məzmun faylından yüklənir.</p>
+      <section class="chapter-list" aria-label="${escapeHtml(state.subject)} fəsilləri">${chapterMarkup}</section>`;
+  }
+
+  function renderCurriculumLesson() {
+    const curriculum = getCurriculum(state.grade, state.subject);
+    const lesson = state.curriculumLesson;
+    if (!curriculum || !lesson) return renderLessons();
+    const chapter = curriculum.find((item) => item.id === state.chapterId);
+    if (!chapter) return renderLessons();
+
+    let lessonContent = "";
+    if (!lesson.file) {
+      lessonContent = '<div class="empty-state"><strong>Tezliklə əlavə olunacaq</strong>Bu dərsin məzmunu hazırlandıqdan sonra burada görünəcək.</div>';
+    } else if (state.loadingLesson) {
+      lessonContent = '<div class="empty-state" role="status"><strong>Dərs yüklənir</strong>Məzmun faylı oxunur.</div>';
+    } else if (state.lessonLoadError) {
+      lessonContent = `<div class="empty-state" role="alert"><strong>Dərsi yükləmək mümkün olmadı</strong>${escapeHtml(state.lessonLoadError)}<br><button class="secondary-button retry-button" type="button" data-action="retry-curriculum-lesson">Yenidən yoxla</button></div>`;
+    } else if (state.curriculumLessonData) {
+      const lessonData = state.curriculumLessonData;
+      const sectionMarkup = lessonData.sections.map((section) => `
+        <section class="lesson-section">
+          <h2>${escapeHtml(section.title)}</h2>
+          <p>${escapeHtml(section.content)}</p>
+        </section>`).join("");
+      const quizMarkup = lessonData.quiz.map((question, questionIndex) => `
+        <fieldset class="quiz-question">
+          <legend>${questionIndex + 1}. ${escapeHtml(question.question)}</legend>
+          ${question.options.map((option, optionIndex) => `
+            <label class="quiz-option"><input type="radio" name="quiz-${questionIndex}" value="${optionIndex}"><span>${escapeHtml(option)}</span></label>`).join("")}
+          <button class="secondary-button quiz-check" type="button" data-action="check-quiz" data-question-index="${questionIndex}">Yoxla</button>
+          <p class="quiz-feedback" id="quiz-feedback-${questionIndex}" role="status"></p>
+        </fieldset>`).join("");
+      lessonContent = `<article class="lesson-body curriculum-lesson-body">
+        ${sectionMarkup}
+        <section class="lesson-section quiz-section"><h2>Yoxla özünü</h2>${quizMarkup}</section>
+      </article>`;
+    }
+
+    const lessonData = state.curriculumLessonData;
+    return `<div class="lesson-view">
+      ${breadcrumb([
+        { label: "Dərslər", action: "go-home" },
+        { label: gradeLabel(state.grade), action: "go-grade", value: String(state.grade) },
+        { label: state.subject, action: "go-subject" },
+        { label: chapter.title, action: "go-subject" },
+        { label: lesson.title, current: true }
+      ])}
+      <h1 class="page-title">${escapeHtml(lessonData ? lessonData.title : lesson.title)}</h1>
+      <div class="lesson-meta">
+        <span class="meta-pill">${escapeHtml(chapter.title)}</span>
+        ${lessonData ? `<span class="meta-pill">⏱ ${escapeHtml(lessonData.duration)}</span><span class="meta-pill">✦ ${escapeHtml(lessonData.xp)} XP</span>` : ""}
+      </div>
+      ${lessonContent}
+    </div>`;
+  }
+
+  async function loadCurriculumLesson(lesson) {
+    try {
+      const response = await fetch(lesson.file, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const lessonData = await response.json();
+      if (!lessonData || !Array.isArray(lessonData.sections) || !Array.isArray(lessonData.quiz)) {
+        throw new Error("Dərs faylının formatı düzgün deyil.");
+      }
+      if (state.curriculumLesson !== lesson) return;
+      state.curriculumLessonData = lessonData;
+      state.loadingLesson = false;
+      state.lessonLoadError = null;
+      render();
+    } catch (error) {
+      if (state.curriculumLesson !== lesson) return;
+      state.loadingLesson = false;
+      state.lessonLoadError = location.protocol === "file:"
+        ? "JSON dərslərini fetch ilə yükləmək üçün layihəni HTTP server üzərindən aç."
+        : error instanceof Error ? error.message : "Naməlum xəta";
+      render();
+    }
+  }
+
   function renderLesson() {
+    if (getCurriculum(state.grade, state.subject) && state.curriculumLesson) return renderCurriculumLesson();
     const grade = data.grades.find((item) => item.number === state.grade);
     const lesson = ((data.lessons[String(state.grade)] || {})[state.subject] || [])[state.lesson];
     if (!grade || !lesson) return renderLessons();
@@ -347,6 +468,9 @@
       case "select-subject":
         state.subject = value;
         state.lesson = null;
+        state.chapterId = null;
+        state.curriculumLesson = null;
+        state.curriculumLessonData = null;
         render();
         break;
       case "select-lesson":
@@ -366,9 +490,52 @@
         break;
       case "go-subject":
         state.lesson = null;
+        state.chapterId = null;
+        state.curriculumLesson = null;
+        state.curriculumLessonData = null;
+        state.loadingLesson = false;
+        state.lessonLoadError = null;
         lessonCompleted = false;
         render();
         break;
+      case "select-curriculum-lesson": {
+        const curriculum = getCurriculum(state.grade, state.subject);
+        const curriculumLesson = curriculum && findCurriculumLesson(curriculum, actionButton.dataset.chapterId, actionButton.dataset.lessonCode);
+        if (!curriculumLesson) break;
+        state.lesson = curriculumLesson.code;
+        state.chapterId = actionButton.dataset.chapterId;
+        state.curriculumLesson = curriculumLesson;
+        state.curriculumLessonData = null;
+        state.loadingLesson = Boolean(curriculumLesson.file);
+        state.lessonLoadError = null;
+        render();
+        if (curriculumLesson.file) loadCurriculumLesson(curriculumLesson);
+        break;
+      }
+      case "retry-curriculum-lesson":
+        if (state.curriculumLesson && state.curriculumLesson.file) {
+          state.loadingLesson = true;
+          state.lessonLoadError = null;
+          render();
+          loadCurriculumLesson(state.curriculumLesson);
+        }
+        break;
+      case "check-quiz": {
+        const questionIndex = Number(actionButton.dataset.questionIndex);
+        const question = state.curriculumLessonData && state.curriculumLessonData.quiz[questionIndex];
+        const feedback = document.getElementById(`quiz-feedback-${questionIndex}`);
+        const answer = app.querySelector(`input[name="quiz-${questionIndex}"]:checked`);
+        if (!question || !feedback) break;
+        if (!answer) {
+          feedback.textContent = "Əvvəlcə cavab variantını seç.";
+          feedback.classList.remove("correct");
+          break;
+        }
+        const isCorrect = Number(answer.value) === question.correctIndex;
+        feedback.textContent = isCorrect ? "Düzgün cavab!" : "Bu cavab düzgün deyil. Yenidən düşün.";
+        feedback.classList.toggle("correct", isCorrect);
+        break;
+      }
       case "continue-learning":
         document.querySelector(".grade-grid").scrollIntoView({ behavior: "smooth", block: "start" });
         break;
