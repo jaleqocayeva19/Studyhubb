@@ -1,5 +1,6 @@
 (() => {
   const data = window.STUDYHUB_DATA;
+  const quizBank = window.STUDYHUB_QUIZZES;
   const app = document.getElementById("app-view");
   const nav = document.querySelector(".main-nav");
   const drawer = document.getElementById("mentor-drawer");
@@ -37,6 +38,10 @@
   let state = { section: "lessons", grade: null, subject: null, lesson: null };
   let lessonCompleted = false;
   let progress = readProgress();
+  const weekKey = getWeekKey();
+  let weeklyScore = readWeeklyScore();
+  let quizSession = null;
+  let quizFilters = { grade: "all", subject: "all" };
 
   function readProgress() {
     try {
@@ -62,6 +67,32 @@
   function todayKey() {
     const now = new Date();
     return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
+
+  function getWeekKey() {
+    const date = new Date();
+    const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return [monday.getFullYear(), String(monday.getMonth() + 1).padStart(2, "0"), String(monday.getDate()).padStart(2, "0")].join("-");
+  }
+
+  function readWeeklyScore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("studyhub-weekly-score") || "{}");
+      return saved.week === weekKey && Number.isFinite(saved.points)
+        ? { week: weekKey, points: Math.max(0, saved.points) }
+        : { week: weekKey, points: 0 };
+    } catch (error) {
+      return { week: weekKey, points: 0 };
+    }
+  }
+
+  function saveWeeklyScore() {
+    try {
+      localStorage.setItem("studyhub-weekly-score", JSON.stringify(weeklyScore));
+    } catch (error) {
+      showNotice("Həftəlik xalını yadda saxlamaq mümkün olmadı.");
+    }
   }
 
   function gradeLabel(number) {
@@ -384,6 +415,167 @@
       </section>`;
   }
 
+  function renderLeaderboard() {
+    const standings = quizBank.getLeaderboard(weekKey, weeklyScore.points);
+    return `<article class="quiz-panel leaderboard-panel">
+      <div class="quiz-panel-heading"><div><p class="eyebrow">BU HƏFTƏ</p><h2>Həftəlik reytinq</h2></div><span class="leaderboard-score">${weeklyScore.points} XP</span></div>
+      <ol class="leaderboard-list">${standings.map((entry) => `
+        <li class="leaderboard-row${entry.isStudent ? " is-student" : ""}">
+          <span class="leaderboard-rank">${entry.rank}</span>
+          <span class="leaderboard-name">${escapeHtml(entry.name)}${entry.isStudent ? '<small>Sənin nəticən</small>' : ""}</span>
+          <strong>${entry.points} XP</strong>
+        </li>`).join("")}</ol>
+      <p class="leaderboard-note">Digər iştirakçılar nümunə məktəbli profilləridir.</p>
+    </article>`;
+  }
+
+  function renderQuizResult(pack) {
+    const result = quizSession.result;
+    const review = pack.questions.map((question, index) => {
+      const correct = quizSession.answers[index] === question.answer;
+      return `<article class="quiz-review-item${correct ? " is-correct" : " is-incorrect"}">
+        <div class="quiz-review-heading"><span>${correct ? "Düzgün" : "Səhv"} · ${index + 1}-ci sual</span><strong>${correct ? "✓" : "×"}</strong></div>
+        <h3>${escapeHtml(question.prompt)}</h3>
+        <p><strong>Düzgün cavab:</strong> ${escapeHtml(question.options[question.answer])}</p>
+        <p class="quiz-explanation">${escapeHtml(question.explanation)}</p>
+      </article>`;
+    }).join("");
+    return `<div class="quiz-page">
+      <button class="quiz-back-button" type="button" data-action="exit-quiz">← Sınaqlara qayıt</button>
+      <div class="quiz-heading"><div><p class="hero-kicker">${escapeHtml(pack.category)} · ${gradeLabel(pack.grade)} ${escapeHtml(pack.subject)}</p><h1 class="page-title">${escapeHtml(pack.title)}</h1></div></div>
+      <section class="quiz-result-card">
+        <p class="eyebrow">SINAQ TAMAMLANDI</p>
+        <h2>Nəticən hazırdır!</h2>
+        <div class="quiz-result-stats">
+          <div><strong>${result.correct}</strong><span>Düzgün</span></div>
+          <div><strong>${result.incorrect}</strong><span>Səhv</span></div>
+          <div><strong>+${result.xp}</strong><span>Qazanılan XP</span></div>
+        </div>
+        <p class="quiz-result-total">Ümumi XP: <strong>${progress.xp}</strong>${quizSession.isWeekly ? ` · Həftəlik xal: <strong>${weeklyScore.points}</strong>` : ""}</p>
+        <button class="primary-button" type="button" data-action="retry-quiz" data-pack-id="${escapeHtml(pack.id)}"${quizSession.isWeekly ? ' data-weekly="true"' : ""}>Yenidən sına</button>
+      </section>
+      <section class="quiz-review"><div class="quiz-panel-heading"><div><p class="eyebrow">CAVABLARIN İZAHI</p><h2>Sual-sual təhlil</h2></div></div>${review}</section>
+    </div>`;
+  }
+
+  function renderQuizSession() {
+    const pack = quizBank.getPack(quizSession.packId);
+    if (!pack) {
+      quizSession = null;
+      return renderChallenges();
+    }
+    if (quizSession.result) return renderQuizResult(pack);
+    const questionIndexes = quizSession.mode === "single"
+      ? [quizSession.currentQuestion]
+      : pack.questions.map((question, index) => index);
+    const questionMarkup = questionIndexes.map((questionIndex) => {
+      const question = pack.questions[questionIndex];
+      return `<fieldset class="quiz-question-card">
+        <legend><span>Sual ${questionIndex + 1} / ${pack.questions.length}</span>${escapeHtml(question.prompt)}</legend>
+        <div class="quiz-options">${question.options.map((option, optionIndex) => `
+          <label class="quiz-answer-option${quizSession.answers[questionIndex] === optionIndex ? " selected" : ""}">
+            <input type="radio" name="quiz-answer-${questionIndex}" value="${optionIndex}" data-quiz-answer data-question-index="${questionIndex}"${quizSession.answers[questionIndex] === optionIndex ? " checked" : ""}>
+            <span class="quiz-option-letter">${String.fromCharCode(65 + optionIndex)}</span><span>${escapeHtml(option)}</span>
+          </label>`).join("")}</div>
+      </fieldset>`;
+    }).join("");
+    const answered = quizSession.answers.filter((answer) => answer !== null).length;
+    const navigation = quizSession.mode === "single"
+      ? `<div class="quiz-navigation">
+          <button class="secondary-button" type="button" data-action="previous-question"${quizSession.currentQuestion === 0 ? " disabled" : ""}>← Əvvəlki</button>
+          ${quizSession.currentQuestion === pack.questions.length - 1
+            ? '<button class="primary-button" type="button" data-action="finish-quiz">Sınağı bitir ✓</button>'
+            : '<button class="primary-button" type="button" data-action="next-question">Növbəti →</button>'}
+        </div>`
+      : '<button class="primary-button quiz-finish-button" type="button" data-action="finish-quiz">Sınağı bitir ✓</button>';
+    return `<div class="quiz-page">
+      <button class="quiz-back-button" type="button" data-action="exit-quiz">← Sınaqlara qayıt</button>
+      <div class="quiz-heading"><div><p class="hero-kicker">${escapeHtml(pack.category)} · ${gradeLabel(pack.grade)} ${escapeHtml(pack.subject)}</p><h1 class="page-title">${escapeHtml(pack.title)}</h1><p class="page-intro">${escapeHtml(pack.description)}</p></div><span class="quiz-xp-badge">★ ${pack.xp} XP-dək</span></div>
+      <div class="quiz-controls">
+        <div class="quiz-progress-copy"><strong>${answered} / ${pack.questions.length}</strong><span>cavablandırılıb</span></div>
+        <div class="quiz-mode-toggle" role="group" aria-label="Sual görünüşü">
+          <button type="button" data-action="set-quiz-mode" data-mode="single" class="${quizSession.mode === "single" ? "selected" : ""}" aria-pressed="${quizSession.mode === "single"}">Bir-bir</button>
+          <button type="button" data-action="set-quiz-mode" data-mode="list" class="${quizSession.mode === "list" ? "selected" : ""}" aria-pressed="${quizSession.mode === "list"}">Siyahı ilə</button>
+        </div>
+      </div>
+      <div class="quiz-progress-track"><span style="width:${answered / pack.questions.length * 100}%"></span></div>
+      ${quizSession.error ? `<p class="quiz-validation-error" role="alert">${escapeHtml(quizSession.error)}</p>` : ""}
+      <div class="quiz-question-list">${questionMarkup}</div>
+      ${navigation}
+    </div>`;
+  }
+
+  function renderChallenges() {
+    if (quizSession) return renderQuizSession();
+    const weeklyPack = quizBank.getWeeklyPack(weekKey);
+    const visiblePacks = quizBank.packs.filter((pack) =>
+      (quizFilters.grade === "all" || String(pack.grade) === quizFilters.grade)
+      && (quizFilters.subject === "all" || pack.subject === quizFilters.subject)
+    );
+    const packCards = visiblePacks.map((pack) => `<article class="quiz-pack-card">
+      <div class="quiz-pack-top"><span class="quiz-category">${escapeHtml(pack.category)}</span><span class="quiz-xp-badge">★ ${pack.xp} XP</span></div>
+      <p class="eyebrow">${gradeLabel(pack.grade)} · ${escapeHtml(pack.subject)}</p>
+      <h2>${escapeHtml(pack.title)}</h2><p>${escapeHtml(pack.description)}</p>
+      <div class="quiz-pack-footer"><span>${pack.questions.length} sual</span><button class="secondary-button" type="button" data-action="start-quiz" data-pack-id="${escapeHtml(pack.id)}">Sınağa başla →</button></div>
+    </article>`).join("");
+    return `<div class="quiz-page">
+      <div class="section-heading quiz-section-heading" style="margin-top:0"><div><p class="hero-kicker">ÖZÜNÜ SINA · XP QAZAN</p><h1 class="page-title">${sections.challenges}</h1><p class="page-intro">${sectionDescriptions.challenges}</p></div><span class="quiz-total-xp">Ümumi XP <strong>${progress.xp}</strong></span></div>
+      <section class="quiz-dashboard">
+        <article class="weekly-challenge-card">
+          <span class="weekly-challenge-icon" aria-hidden="true">🏆</span><p class="eyebrow">HƏFTƏNİN ÇAĞIRIŞI</p>
+          <h2>${escapeHtml(weeklyPack.title)}</h2><p>${gradeLabel(weeklyPack.grade)} ${escapeHtml(weeklyPack.subject)} · ${weeklyPack.questions.length} sual</p>
+          <div class="weekly-challenge-footer"><span>Bu həftəki xalın <strong>${weeklyScore.points} XP</strong></span><button class="primary-button" type="button" data-action="start-quiz" data-pack-id="${escapeHtml(weeklyPack.id)}" data-weekly="true">Çağırışa başla →</button></div>
+        </article>
+        ${renderLeaderboard()}
+      </section>
+      <div class="quiz-panel-heading quiz-packs-heading"><div><p class="eyebrow">HAZIR SINAQLAR</p><h2>Mövzu və ümumi sınaqlar</h2></div>
+        <div class="quiz-filters">
+          <label><span class="sr-only">Sinif seç</span><select data-quiz-filter="grade" aria-label="Sinif seç"><option value="all"${quizFilters.grade === "all" ? " selected" : ""}>Bütün siniflər</option><option value="10"${quizFilters.grade === "10" ? " selected" : ""}>10-cu sinif</option><option value="11"${quizFilters.grade === "11" ? " selected" : ""}>11-ci sinif</option></select></label>
+          <label><span class="sr-only">Fənn seç</span><select data-quiz-filter="subject" aria-label="Fənn seç"><option value="all"${quizFilters.subject === "all" ? " selected" : ""}>Bütün fənlər</option><option value="Fizika"${quizFilters.subject === "Fizika" ? " selected" : ""}>Fizika</option><option value="Riyaziyyat"${quizFilters.subject === "Riyaziyyat" ? " selected" : ""}>Riyaziyyat</option></select></label>
+        </div>
+      </div>
+      <section class="quiz-pack-grid">${packCards || '<div class="empty-state">Bu seçimə uyğun sınaq tapılmadı.</div>'}</section>
+    </div>`;
+  }
+
+  function startQuiz(packId, isWeekly) {
+    const pack = quizBank.getPack(packId);
+    if (!pack) return;
+    quizSession = {
+      packId,
+      isWeekly,
+      mode: "single",
+      currentQuestion: 0,
+      answers: pack.questions.map(() => null),
+      error: null,
+      result: null
+    };
+    render();
+  }
+
+  function finishQuiz() {
+    if (!quizSession || quizSession.result) return;
+    const pack = quizBank.getPack(quizSession.packId);
+    if (!pack) return;
+    const unanswered = quizSession.answers.filter((answer) => answer === null).length;
+    if (unanswered) {
+      quizSession.error = `${unanswered} sual cavabsız qalıb. Sınağı bitirmək üçün bütün sualları cavablandır.`;
+      render();
+      return;
+    }
+    const correct = quizSession.answers.reduce((total, answer, index) => total + (answer === pack.questions[index].answer ? 1 : 0), 0);
+    const earnedXp = Math.round(pack.xp * correct / pack.questions.length);
+    progress.xp += earnedXp;
+    saveProgress();
+    if (quizSession.isWeekly) {
+      weeklyScore.points += earnedXp;
+      saveWeeklyScore();
+    }
+    quizSession.error = null;
+    quizSession.result = { correct, incorrect: pack.questions.length - correct, xp: earnedXp };
+    render();
+  }
+
   function renderSection() {
     if (state.section === "lessons") {
       if (state.lesson !== null) return renderLesson();
@@ -391,6 +583,7 @@
       if (state.grade !== null) return renderSubjects();
       return renderHome();
     }
+    if (state.section === "challenges") return renderChallenges();
     if (state.section === "planner") return renderPlanner();
     if (state.section === "profile") return renderProfile();
     return `<div class="section-heading" style="margin-top:0"><div><h1 class="page-title">${sections[state.section]}</h1><p class="page-intro">${sectionDescriptions[state.section]}</p></div></div><section class="content-grid">${sectionCards(state.section)}</section>`;
@@ -460,6 +653,40 @@
     if (!actionButton) return;
     const value = actionButton.dataset.value;
     switch (actionButton.dataset.action) {
+      case "start-quiz":
+        startQuiz(actionButton.dataset.packId, actionButton.dataset.weekly === "true");
+        break;
+      case "exit-quiz":
+        quizSession = null;
+        render();
+        break;
+      case "set-quiz-mode":
+        if (quizSession && (actionButton.dataset.mode === "single" || actionButton.dataset.mode === "list")) {
+          quizSession.mode = actionButton.dataset.mode;
+          render();
+        }
+        break;
+      case "previous-question":
+        if (quizSession && quizSession.currentQuestion > 0) {
+          quizSession.currentQuestion -= 1;
+          render();
+        }
+        break;
+      case "next-question":
+        if (quizSession) {
+          const pack = quizBank.getPack(quizSession.packId);
+          if (pack && quizSession.currentQuestion < pack.questions.length - 1) {
+            quizSession.currentQuestion += 1;
+            render();
+          }
+        }
+        break;
+      case "finish-quiz":
+        finishQuiz();
+        break;
+      case "retry-quiz":
+        startQuiz(actionButton.dataset.packId, actionButton.dataset.weekly === "true");
+        break;
       case "select-grade":
         state = { section: "lessons", grade: Number(value), subject: null, lesson: null };
         lessonCompleted = false;
@@ -556,6 +783,35 @@
         const expanded = nav.classList.toggle("nav-open");
         actionButton.setAttribute("aria-expanded", String(expanded));
         break;
+      }
+    }
+  });
+
+  document.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.matches("[data-quiz-answer]") && quizSession && !quizSession.result) {
+      const questionIndex = Number(target.dataset.questionIndex);
+      const pack = quizBank.getPack(quizSession.packId);
+      if (!pack || !Number.isInteger(questionIndex) || !pack.questions[questionIndex]) return;
+      quizSession.answers[questionIndex] = Number(target.value);
+      quizSession.error = null;
+      app.querySelectorAll(".quiz-answer-option").forEach((option) => {
+        option.classList.toggle("selected", option.querySelector("input").checked);
+      });
+      const answered = quizSession.answers.filter((answer) => answer !== null).length;
+      const progressCopy = app.querySelector(".quiz-progress-copy strong");
+      const progressBar = app.querySelector(".quiz-progress-track span");
+      const validationError = app.querySelector(".quiz-validation-error");
+      if (progressCopy) progressCopy.textContent = `${answered} / ${pack.questions.length}`;
+      if (progressBar) progressBar.style.width = `${answered / pack.questions.length * 100}%`;
+      if (validationError) validationError.textContent = "";
+      return;
+    }
+    if (target.matches("[data-quiz-filter]")) {
+      const filter = target.dataset.quizFilter;
+      if (filter === "grade" || filter === "subject") {
+        quizFilters[filter] = target.value;
+        render();
       }
     }
   });
