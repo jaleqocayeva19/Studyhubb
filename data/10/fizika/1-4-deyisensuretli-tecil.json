@@ -42,5 +42,18 @@
       ],
       "correctIndex": 2
     }
-  ]
+  ],
+  "labType": "acceleration",
+  "simUrl": "https://phet.colorado.edu/sims/html/moving-man/latest/moving-man_all.html",
+  "graphConfig": {
+    "type": "acceleration",
+    "title": "T?cil: s?r?t v? zaman",
+    "xLabel": "Zaman, t (s)",
+    "yLabel": "S?r?t, v (m/s)",
+    "xMin": 0,
+    "xMax": 10,
+    "yMin": -10,
+    "yMax": 30,
+    "expression": "velocity"
+  }
 }

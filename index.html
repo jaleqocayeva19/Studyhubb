@@ -3,15 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FAF8F5">
+  <meta name="theme-color" content="#3B5BDB">
   <meta name="description" content="StudyHub ilə dərslərini öyrən, məşq et və məqsədlərinə doğru irəlilə.">
+  <link rel="manifest" href="manifest.json">
   <title>StudyHub — öyrənməyə davam et</title>
+  <script src="js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/data.js" defer></script>
   <script src="js/quizzes.js" defer></script>
+  <script src="js/labs.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="js/planner.js" defer></script>
+  <script src="js/profile.js" defer></script>
+  <script src="js/ecosystem.js" defer></script>
+  <script src="js/ai-mentor.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/auth.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -32,6 +43,9 @@
         <button class="nav-link" type="button" data-section="profile">Profilim</button>
       </nav>
       <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" data-theme-toggle aria-label="Qaranlıq rejimi aktivləşdir" title="Tema dəyiş">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+        </button>
         <span class="connection-status" id="connection-status" role="status">
           <span class="status-dot"></span>
           <span id="connection-label">Onlayn</span>
@@ -40,19 +54,80 @@
           <span class="mentor-sparkle" aria-hidden="true">✦</span>
           AI Mentor
         </button>
+        <button class="account-button" id="account-button" type="button" data-auth-open><span data-auth-label>Giriş / Hesab</span></button>
+        <button class="logout-button" id="logout-button" type="button" data-auth-logout hidden>Çıxış</button>
         <button class="mobile-menu-button" type="button" aria-label="Naviqasiyanı aç" aria-expanded="false" data-action="toggle-nav">
           <span></span><span></span>
         </button>
       </div>
     </header>
 
-    <main id="app-view" class="main-content" tabindex="-1"></main>
+    <main id="app-view" class="main-content page-section active" tabindex="-1"></main>
 
     <footer class="site-footer">
       <span class="footer-mark">studyhub</span>
       <span>Öyrənmək hər gün bir addım irəlidə olmaqdır.</span>
-      <span>© 2025 StudyHub</span>
+      <span>© 2026 StudyHub</span>
+      <span id="offline-cache-status" role="status">Oflayn keş yoxlanılır...</span>
     </footer>
+  </div>
+
+  <div class="auth-modal-backdrop" id="auth-modal-backdrop" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <button class="auth-modal-close" id="auth-modal-close" type="button" aria-label="Pəncərəni bağla">×</button>
+      <p class="hero-kicker">STUDYHUB HESABI</p>
+      <h2 id="auth-modal-title">Öyrənmə profilin</h2>
+      <p class="auth-modal-intro">Məlumatların bu brauzerdə saxlanılır və başqa cihazlarla sinxronlaşmır.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Hesab əməliyyatı">
+        <button type="button" role="tab" id="auth-register-tab" aria-controls="auth-register-form" aria-selected="true" data-auth-mode="register">Qeydiyyat</button>
+        <button type="button" role="tab" id="auth-login-tab" aria-controls="auth-login-form" aria-selected="false" data-auth-mode="login">Giriş</button>
+      </div>
+      <form class="auth-form" id="auth-register-form">
+        <label>Hesab növü<select name="role" id="auth-register-role" required><option value="student">Şagird</option><option value="teacher">Müəllim</option></select></label>
+        <div class="auth-name-fields">
+          <label>Ad<input name="firstName" type="text" maxlength="40" autocomplete="given-name" required></label>
+          <label>Soyad<input name="lastName" type="text" maxlength="50" autocomplete="family-name" required></label>
+        </div>
+        <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
+        <div data-register-student-fields>
+          <label>İstifadəçi adı<input name="username" type="text" minlength="3" maxlength="30" autocomplete="username" required></label>
+          <div class="auth-name-fields">
+          <label>Sinif<select name="grade" required>
+            <option value="1">1-ci sinif</option><option value="2">2-ci sinif</option>
+            <option value="3">3-cü sinif</option><option value="4">4-cü sinif</option>
+            <option value="5">5-ci sinif</option><option value="6">6-cı sinif</option>
+            <option value="7">7-ci sinif</option><option value="8">8-ci sinif</option>
+            <option value="9">9-cu sinif</option><option value="10">10-cu sinif</option>
+            <option value="11">11-ci sinif</option>
+          </select></label>
+          <label>Məktəb adı<input name="schoolName" type="text" maxlength="90" autocomplete="organization" required></label>
+          </div>
+        </div>
+        <div class="auth-teacher-fields" data-register-teacher-fields hidden>
+          <label>Status<select name="teacherStatus" required disabled><option value="Tələbə-müəllim">Tələbə-müəllim</option><option value="Orta məktəb müəllimi">Orta məktəb müəllimi</option><option value="Repetitor">Repetitor</option></select></label>
+          <label>Tədris etdiyi fənn(lər)<input name="subjects" type="text" maxlength="180" placeholder="Məsələn, Riyaziyyat, Fizika" required disabled></label>
+          <div class="auth-name-fields">
+            <label>Təcrübə ili<input name="experienceYears" type="number" min="0" max="60" step="1" required disabled></label>
+            <label>1 dərsin qiyməti (AZN)<input name="price" type="number" min="0" max="10000" step="0.5" required disabled></label>
+          </div>
+          <div class="auth-name-fields">
+            <label>Dərs formatı<select name="format" required disabled><option value="Onlayn">Onlayn</option><option value="Əyani">Əyani</option><option value="Hər ikisi">Hər ikisi</option></select></label>
+          </div>
+          <label>Qısa bio<textarea name="bio" rows="3" maxlength="600" required disabled></textarea></label>
+          <label>Portfolio / LinkedIn / GitHub linki<input name="portfolioUrl" type="url" maxlength="300" placeholder="https://" disabled></label>
+          <label>CV / Sertifikat siyahısı<textarea name="credentials" rows="3" maxlength="800" placeholder="Hər sətirdə bir sənəd və ya sertifikat" disabled></textarea></label>
+        </div>
+        <label>Şifrə<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+        <button class="primary-button auth-submit" type="submit">Hesab yarat</button>
+      </form>
+      <form class="auth-form" id="auth-login-form" hidden>
+        <label>Email və ya istifadəçi adı<input name="identity" type="text" autocomplete="username" required></label>
+        <label>Şifrə<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+        <button class="primary-button auth-submit" type="submit">Daxil ol</button>
+      </form>
+      <p class="auth-status" id="auth-status" role="status"></p>
+      <button class="guest-button" id="guest-button" type="button" data-auth-guest>Qonaq kimi davam et</button>
+    </section>
   </div>
 
   <div class="drawer-backdrop" id="drawer-backdrop" data-action="close-mentor"></div>
@@ -67,7 +142,20 @@
       </div>
       <button class="icon-button" type="button" aria-label="Mentoru bağla" data-action="close-mentor">×</button>
     </div>
-    <div class="mentor-status"><span class="status-dot"></span> Söhbətə hazıram</div>
+    <div class="mentor-status"><span class="status-dot"></span> <span id="mentor-status">Söhbətə hazıram</span></div>
+    <div class="mentor-tools">
+      <button class="mentor-explain-button" type="button" data-ai-explain>Bu səhifəni izah et</button>
+      <button class="mentor-settings-toggle" type="button" data-ai-settings-toggle aria-expanded="false" aria-controls="ai-settings-panel" aria-label="Gemini API Key ayarları">⚙️ API Key</button>
+    </div>
+    <form class="ai-settings-panel" id="ai-settings-form" hidden>
+      <label for="ai-api-key">Google AI Studio Gemini API Key</label>
+      <input id="ai-api-key" name="apiKey" type="password" autocomplete="off" placeholder="Açarı bu brauzerdə saxla">
+      <div class="ai-settings-actions">
+        <button class="primary-button" type="submit">Açarı saxla</button>
+        <button class="secondary-button" type="button" data-ai-key-clear>Açarı sil</button>
+      </div>
+      <p id="ai-settings-status" role="status">Açar yalnız bu brauzerin localStorage yaddaşında saxlanır.</p>
+    </form>
     <div class="chat-messages" id="chat-messages" aria-live="polite">
       <div class="chat-message mentor-message">Salam! Mən sənin AI Mentorunam. Hansı mövzuda kömək edim?</div>
     </div>

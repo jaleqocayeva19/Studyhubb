@@ -42,5 +42,18 @@
       ],
       "correctIndex": 0
     }
-  ]
+  ],
+  "labType": "motion-reference",
+  "simUrl": "https://phet.colorado.edu/sims/html/moving-man/latest/moving-man_all.html",
+  "graphConfig": {
+    "type": "position-time",
+    "title": "M?vqe?zaman qrafiki",
+    "xLabel": "Zaman, t (s)",
+    "yLabel": "M?vqe, x (m)",
+    "xMin": 0,
+    "xMax": 10,
+    "yMin": -10,
+    "yMax": 10,
+    "expression": "motion"
+  }
 }

@@ -42,5 +42,18 @@
       ],
       "correctIndex": 0
     }
-  ]
+  ],
+  "labType": "function-forms",
+  "simUrl": "",
+  "graphConfig": {
+    "type": "function",
+    "title": "Funksiyan?n qrafiki",
+    "xLabel": "Arqument, x",
+    "yLabel": "Qiym?t, f(x)",
+    "xMin": -6,
+    "xMax": 6,
+    "yMin": -8,
+    "yMax": 8,
+    "expression": "linear"
+  }
 }

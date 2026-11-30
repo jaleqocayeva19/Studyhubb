@@ -42,5 +42,18 @@
       ],
       "correctIndex": 2
     }
-  ]
+  ],
+  "labType": "polynomial-division",
+  "simUrl": "",
+  "graphConfig": {
+    "type": "polynomial-division",
+    "title": "B?l?n?n ?oxh?dli v? k?k",
+    "xLabel": "Arqument, x",
+    "yLabel": "Qiym?t, P(x)",
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -12,
+    "yMax": 12,
+    "expression": "division"
+  }
 }

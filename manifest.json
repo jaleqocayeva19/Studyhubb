@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "StudyHub — öyrənməyə davam et",
+  "short_name": "StudyHub",
+  "description": "Dərslər, sınaqlar və öyrənmə planın bir yerdə.",
+  "lang": "az",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#3B5BDB",
+  "background_color": "#FAF8F5",
+  "categories": ["education"]
+}

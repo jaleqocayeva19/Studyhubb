@@ -42,5 +42,18 @@
       ],
       "correctIndex": 2
     }
-  ]
+  ],
+  "labType": "function-properties",
+  "simUrl": "",
+  "graphConfig": {
+    "type": "function-properties",
+    "title": "Parabola: s?f?rlar v? ekstremum",
+    "xLabel": "Arqument, x",
+    "yLabel": "Qiym?t, f(x)",
+    "xMin": -6,
+    "xMax": 6,
+    "yMin": -8,
+    "yMax": 8,
+    "expression": "quadratic"
+  }
 }

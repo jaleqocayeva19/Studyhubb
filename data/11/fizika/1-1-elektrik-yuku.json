@@ -46,5 +46,18 @@
       ],
       "correctIndex": 2
     }
-  ]
+  ],
+  "labType": "electric-charge",
+  "simUrl": "https://phet.colorado.edu/sims/html/charges-and-fields/latest/charges-and-fields_all.html",
+  "graphConfig": {
+    "type": "electric-charge",
+    "title": "Y?k v? elektrik sah?si",
+    "xLabel": "M?saf?, r (m)",
+    "yLabel": "Sah?, E (nisbi vahid)",
+    "xMin": 1,
+    "xMax": 10,
+    "yMin": -1,
+    "yMax": 10,
+    "expression": "inverse-square"
+  }
 }

@@ -42,5 +42,18 @@
       ],
       "correctIndex": 1
     }
-  ]
+  ],
+  "labType": "path-displacement",
+  "simUrl": "https://phet.colorado.edu/sims/html/moving-man/latest/moving-man_all.html",
+  "graphConfig": {
+    "type": "path-displacement",
+    "title": "Yol v? yerd?yi?m?",
+    "xLabel": "??rq istiqam?ti, x (m)",
+    "yLabel": "?imal istiqam?ti, y (m)",
+    "xMin": -8,
+    "xMax": 8,
+    "yMin": -8,
+    "yMax": 8,
+    "expression": "displacement"
+  }
 }

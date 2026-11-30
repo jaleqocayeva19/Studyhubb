@@ -42,6 +42,7 @@
   let weeklyScore = readWeeklyScore();
   let quizSession = null;
   let quizFilters = { grade: "all", subject: "all" };
+  let workspaceLayout = { left: 46, top: 50 };
 
   function readProgress() {
     try {
@@ -49,10 +50,17 @@
       return {
         xp: Number.isFinite(saved.xp) ? saved.xp : 0,
         streak: Number.isFinite(saved.streak) ? saved.streak : 0,
-        lastStudyDate: typeof saved.lastStudyDate === "string" ? saved.lastStudyDate : null
+        lastStudyDate: typeof saved.lastStudyDate === "string" ? saved.lastStudyDate : null,
+        activity: Array.isArray(saved.activity) ? saved.activity.filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date)).map((day) => ({
+          date: day.date,
+          lessons: Number.isFinite(day.lessons) ? Math.max(0, day.lessons) : 0,
+          quizzes: Number.isFinite(day.quizzes) ? Math.max(0, day.quizzes) : 0,
+          tasks: Number.isFinite(day.tasks) ? Math.max(0, day.tasks) : 0,
+          labs: Number.isFinite(day.labs) ? Math.max(0, day.labs) : 0
+        })) : []
       };
     } catch (error) {
-      return { xp: 0, streak: 0, lastStudyDate: null };
+      return { xp: 0, streak: 0, lastStudyDate: null, activity: [] };
     }
   }
 
@@ -67,6 +75,31 @@
   function todayKey() {
     const now = new Date();
     return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
+
+  function updateStudyStreak() {
+    const today = todayKey();
+    if (progress.lastStudyDate === today) return;
+    const previous = new Date();
+    previous.setDate(previous.getDate() - 1);
+    const yesterday = [previous.getFullYear(), String(previous.getMonth() + 1).padStart(2, "0"), String(previous.getDate()).padStart(2, "0")].join("-");
+    progress.streak = progress.lastStudyDate === yesterday ? progress.streak + 1 : 1;
+    progress.lastStudyDate = today;
+  }
+
+  function recordActivity(type) {
+    if (!["lessons", "quizzes", "tasks", "labs"].includes(type)) return;
+    const today = todayKey();
+    let activity = progress.activity.find((item) => item.date === today);
+    if (!activity) {
+      activity = { date: today, lessons: 0, quizzes: 0, tasks: 0, labs: 0 };
+      progress.activity.push(activity);
+    }
+    activity[type] += 1;
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 90);
+    const cutoffKey = [cutoff.getFullYear(), String(cutoff.getMonth() + 1).padStart(2, "0"), String(cutoff.getDate()).padStart(2, "0")].join("-");
+    progress.activity = progress.activity.filter((item) => item.date >= cutoffKey);
   }
 
   function getWeekKey() {
@@ -111,14 +144,8 @@
   }
 
   function recordStudy() {
-    const today = todayKey();
-    if (progress.lastStudyDate !== today) {
-      const previous = new Date();
-      previous.setDate(previous.getDate() - 1);
-      const yesterday = [previous.getFullYear(), String(previous.getMonth() + 1).padStart(2, "0"), String(previous.getDate()).padStart(2, "0")].join("-");
-      progress.streak = progress.lastStudyDate === yesterday ? progress.streak + 1 : 1;
-      progress.lastStudyDate = today;
-    }
+    updateStudyStreak();
+    recordActivity("lessons");
     progress.xp += 20;
     saveProgress();
   }
@@ -127,6 +154,19 @@
     return String(value).replace(/[&<>"']/g, (character) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[character]);
+  }
+
+  function getAuthUser() {
+    return window.STUDYHUB_AUTH ? window.STUDYHUB_AUTH.getUser() : null;
+  }
+
+  function getQuizPacks() {
+    const customPacks = window.STUDYHUB_ECOSYSTEM ? window.STUDYHUB_ECOSYSTEM.getCustomQuizzes() : [];
+    return [...customPacks, ...quizBank.packs];
+  }
+
+  function getQuizPack(id) {
+    return getQuizPacks().find((pack) => pack.id === id) || null;
   }
 
   function setSection(section) {
@@ -148,6 +188,9 @@
   }
 
   function renderHome() {
+    const user = getAuthUser();
+    const firstName = user ? user.name.trim().split(/\s+/)[0] : "";
+    const isTeacher = Boolean(user && user.role === "teacher");
     const gradeCards = data.grades.map((grade, index) => `
       <button class="grade-card" type="button" data-action="select-grade" data-value="${grade.number}">
         <span class="grade-card-top">
@@ -163,14 +206,14 @@
       <section class="hero">
         <div class="hero-copy">
           <p class="hero-kicker">Hər gün bir az daha irəli</p>
-          <h1>Öyrənmək sənin<br>super gücündür.</h1>
-          <p>Bu gün maraqlandığın mövzunu seç və öz tempinlə kəşf etməyə başla.</p>
-          <button class="primary-button" type="button" data-action="continue-learning">Dərslərə bax <span aria-hidden="true">→</span></button>
+          <h1>${user ? `Salam, ${escapeHtml(firstName)}!` : "Öyrənmək sənin"}<br>${isTeacher ? "təcrübənlə paylaş." : "super gücündür."}</h1>
+          <p>${isTeacher ? `${escapeHtml(user.teacherStatus)} · ${escapeHtml(user.subjects.join(", "))} müəllim profili.` : user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${escapeHtml(user.schoolName)} məktəbində öyrənməyə davam et.` : "Bu gün maraqlandığın mövzunu seç və öz tempinlə kəşf etməyə başla."}</p>
+          <button class="primary-button" type="button" data-action="${isTeacher ? "open-planner" : "continue-learning"}">${isTeacher ? "Dərs cədvəlimə bax" : "Dərslərə bax"} <span aria-hidden="true">→</span></button>
         </div>
         <div class="hero-art" aria-hidden="true"><span>✦</span></div>
       </section>
       <div class="section-heading">
-        <div><h2>Hansı sinifdə oxuyursan?</h2><p>Sənin üçün hazırlanmış mövzular səni gözləyir.</p></div>
+        <div><h2>${isTeacher ? "Tədris üçün sinif seç" : "Hansı sinifdə oxuyursan?"}</h2><p>Sənin üçün hazırlanmış mövzular səni gözləyir.</p></div>
         <span class="heading-link">1–11-ci sinif</span>
       </div>
       <section class="grade-grid" aria-label="Sinif seçimi">${gradeCards}</section>
@@ -253,6 +296,436 @@
       <section class="chapter-list" aria-label="${escapeHtml(state.subject)} fəsilləri">${chapterMarkup}</section>`;
   }
 
+  function getWorkspacePanels() {
+    if (!state.workspacePanels) state.workspacePanels = { explanation: true, simulation: true, graph: true };
+    return state.workspacePanels;
+  }
+
+  function getLabControls(labType) {
+    if (labType === "motion-reference" || labType === "constant-velocity") {
+      return [
+        { key: "v0", label: "Sürət v₀", min: -5, max: 5, step: 0.5, value: 3, unit: "m/s" },
+        { key: "a", label: "Təcil a", min: -2, max: 2, step: 0.2, value: 0, unit: "m/s²" },
+        { key: "time", label: "Zaman t", min: 1, max: 10, step: 1, value: 5, unit: "s" }
+      ];
+    }
+    if (labType === "acceleration") {
+      return [
+        { key: "v0", label: "Başlanğıc sürət v₀", min: 0, max: 10, step: 0.5, value: 2, unit: "m/s" },
+        { key: "a", label: "Təcil a", min: -2, max: 2, step: 0.2, value: 1, unit: "m/s²" },
+        { key: "time", label: "Zaman t", min: 1, max: 10, step: 1, value: 5, unit: "s" }
+      ];
+    }
+    if (labType === "path-displacement") {
+      return [
+        { key: "x", label: "Şərqə x", min: -6, max: 6, step: 1, value: 3, unit: "m" },
+        { key: "y", label: "Şimala y", min: -6, max: 6, step: 1, value: 4, unit: "m" }
+      ];
+    }
+    if (labType === "electric-charge" || labType === "electric-field") {
+      return [
+        { key: "charge", label: "Yük q", min: -5, max: 5, step: 1, value: 2, unit: "nisbi vahid" },
+        { key: "distance", label: "Məsafə r", min: 1, max: 8, step: 0.5, value: 3, unit: "m" }
+      ];
+    }
+    if (labType === "function-forms") {
+      return [
+        { key: "a", label: "Meyil a", min: -3, max: 3, step: 0.5, value: 1, unit: "" },
+        { key: "b", label: "Sərbəst hədd b", min: -5, max: 5, step: 1, value: 1, unit: "" }
+      ];
+    }
+    if (labType === "function-properties") {
+      return [
+        { key: "a", label: "Əyrilik a", min: -2, max: 2, step: 0.25, value: -1, unit: "" },
+        { key: "b", label: "Təpə nöqtəsi x₀", min: -3, max: 3, step: 0.5, value: 1, unit: "" },
+        { key: "c", label: "Maksimum/minimum c", min: -5, max: 5, step: 1, value: 4, unit: "" }
+      ];
+    }
+    if (labType === "polynomial") {
+      return [
+        { key: "a", label: "x³ əmsalı a", min: -2, max: 2, step: 0.5, value: 1, unit: "" },
+        { key: "b", label: "x² əmsalı b", min: -3, max: 3, step: 1, value: 0, unit: "" },
+        { key: "c", label: "x əmsalı c", min: -5, max: 5, step: 1, value: -1, unit: "" }
+      ];
+    }
+    return [
+      { key: "a", label: "x³ əmsalı a", min: -3, max: 3, step: 1, value: 2, unit: "" },
+      { key: "b", label: "x² əmsalı b", min: -5, max: 5, step: 1, value: -3, unit: "" },
+      { key: "c", label: "x əmsalı c", min: -5, max: 5, step: 1, value: 4, unit: "" },
+      { key: "d", label: "Sərbəst hədd d", min: -8, max: 8, step: 1, value: -5, unit: "" },
+      { key: "root", label: "Bölənin kökü a", min: -3, max: 3, step: 1, value: 2, unit: "" }
+    ];
+  }
+
+  function getWorkspaceValues() {
+    const values = {};
+    app.querySelectorAll("[data-sim-param]").forEach((input) => {
+      values[input.dataset.simParam] = Number(input.value);
+    });
+    return values;
+  }
+
+  function graphValue(config, values, x) {
+    switch (config.expression) {
+      case "motion":
+        return values.x0 + values.v0 * x + 0.5 * values.a * x * x;
+      case "velocity":
+        return values.v0 + values.a * x;
+      case "displacement":
+        return values.y * x / (values.x || 1);
+      case "quadratic":
+        return values.a * (x - values.b) ** 2 + values.c;
+      case "cubic":
+        return values.a * x ** 3 + values.b * x ** 2 + values.c * x;
+      case "division":
+        return values.a * x ** 3 + values.b * x ** 2 + values.c * x + values.d;
+      case "inverse-square":
+        return values.charge / (x * x);
+      default:
+        return values.a * x + values.b;
+    }
+  }
+
+  function canvasContext(canvas) {
+    const bounds = canvas.getBoundingClientRect();
+    if (bounds.width < 10 || bounds.height < 10) return null;
+    const ratio = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.round(bounds.width * ratio);
+    canvas.height = Math.round(bounds.height * ratio);
+    const context = canvas.getContext("2d");
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { context, width: bounds.width, height: bounds.height };
+  }
+
+  function drawGraph(canvas, config, labType, values) {
+    const surface = canvasContext(canvas);
+    if (!surface) return;
+    const { context: ctx, width, height } = surface;
+    const styles = getComputedStyle(document.documentElement);
+    const foreground = styles.getPropertyValue("--ink").trim() || "#20232D";
+    const muted = styles.getPropertyValue("--muted").trim() || "#777987";
+    const gridColor = styles.getPropertyValue("--line").trim() || "#ECE9E3";
+    const pad = { left: 44, right: 12, top: 14, bottom: 34 };
+    const plotWidth = width - pad.left - pad.right;
+    const plotHeight = height - pad.top - pad.bottom;
+    const xMin = config.xMin;
+    const xMax = config.xMax;
+    const yMin = config.yMin;
+    const yMax = config.yMax;
+    const toX = (value) => pad.left + (value - xMin) / (xMax - xMin) * plotWidth;
+    const toY = (value) => pad.top + (yMax - value) / (yMax - yMin) * plotHeight;
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = "10px DM Sans, sans-serif";
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    for (let index = 0; index <= 8; index += 1) {
+      const x = pad.left + plotWidth * index / 8;
+      const y = pad.top + plotHeight * index / 8;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, height - pad.bottom);
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(width - pad.right, y);
+      ctx.stroke();
+    }
+    const axisX = toX(Math.max(xMin, Math.min(0, xMax)));
+    const axisY = toY(Math.max(yMin, Math.min(0, yMax)));
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(axisX, pad.top);
+    ctx.lineTo(axisX, height - pad.bottom);
+    ctx.moveTo(pad.left, axisY);
+    ctx.lineTo(width - pad.right, axisY);
+    ctx.stroke();
+    ctx.fillStyle = muted;
+    ctx.textAlign = "center";
+    for (let index = 0; index <= 4; index += 1) {
+      const xValue = xMin + (xMax - xMin) * index / 4;
+      const yValue = yMin + (yMax - yMin) * index / 4;
+      ctx.fillText(Number(xValue.toFixed(1)).toString(), toX(xValue), height - pad.bottom + 14);
+      ctx.textAlign = "right";
+      ctx.fillText(Number(yValue.toFixed(1)).toString(), pad.left - 6, toY(yValue) + 3);
+      ctx.textAlign = "center";
+    }
+    ctx.fillStyle = foreground;
+    ctx.fillText(config.xLabel, pad.left + plotWidth / 2, height - 5);
+    ctx.save();
+    ctx.translate(11, pad.top + plotHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(config.yLabel, 0, 0);
+    ctx.restore();
+    ctx.strokeStyle = "#3B5BDB";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let activePath = false;
+    for (let index = 0; index <= 240; index += 1) {
+      const x = xMin + (xMax - xMin) * index / 240;
+      const y = graphValue(config, values, x);
+      if (!Number.isFinite(y) || y < yMin - (yMax - yMin) * 2 || y > yMax + (yMax - yMin) * 2) {
+        activePath = false;
+        continue;
+      }
+      const screenX = toX(x);
+      const screenY = toY(y);
+      if (!activePath) {
+        ctx.moveTo(screenX, screenY);
+        activePath = true;
+      } else {
+        ctx.lineTo(screenX, screenY);
+      }
+    }
+    ctx.stroke();
+    if (labType === "path-displacement") {
+      const startX = toX(0);
+      const startY = toY(0);
+      const endX = toX(values.x);
+      const endY = toY(values.y);
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#2B9348";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#F77F00";
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(endX, startY);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+      ctx.fillStyle = "#2B9348";
+      ctx.beginPath();
+      ctx.arc(endX, endY, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawSimulation(canvas, labType, values) {
+    const surface = canvasContext(canvas);
+    if (!surface) return;
+    const { context: ctx, width, height } = surface;
+    const styles = getComputedStyle(document.documentElement);
+    const foreground = styles.getPropertyValue("--ink").trim() || "#20232D";
+    const muted = styles.getPropertyValue("--muted").trim() || "#777987";
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = muted;
+    ctx.font = "11px DM Sans, sans-serif";
+    ctx.textAlign = "center";
+
+    if (labType === "path-displacement") {
+      const originX = width * 0.2;
+      const originY = height * 0.75;
+      const scale = Math.min(width * 0.48 / 7, height * 0.58 / 7);
+      ctx.strokeStyle = muted;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.08, originY);
+      ctx.lineTo(width * 0.9, originY);
+      ctx.moveTo(originX, height * 0.12);
+      ctx.lineTo(originX, height * 0.9);
+      ctx.stroke();
+      const targetX = originX + values.x * scale;
+      const targetY = originY - values.y * scale;
+      ctx.strokeStyle = "#F77F00";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(targetX, originY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#2B9348";
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#3B5BDB";
+      ctx.beginPath();
+      ctx.arc(targetX, targetY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = foreground;
+      ctx.fillText(`Yol: ${Math.abs(values.x) + Math.abs(values.y)} m · |s|: ${Math.hypot(values.x, values.y).toFixed(1)} m`, width / 2, 20);
+      return;
+    }
+
+    if (labType === "electric-charge" || labType === "electric-field") {
+      const centerX = width / 2;
+      const centerY = height / 2 + 5;
+      const charge = values.charge;
+      const radius = Math.max(18, Math.min(width, height) * (0.13 + values.distance / 28));
+      ctx.strokeStyle = "rgba(59,91,219,.28)";
+      ctx.fillStyle = "#3B5BDB";
+      for (let ring = 1; ring <= 3; ring += 1) {
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius * ring * 0.58, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let index = 0; index < 12; index += 1) {
+        const angle = index * Math.PI / 6;
+        const endX = centerX + Math.cos(angle) * radius * 1.65;
+        const endY = centerY + Math.sin(angle) * radius * 1.65;
+        ctx.strokeStyle = "#7950F2";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(centerX + Math.cos(angle) * 13, centerY + Math.sin(angle) * 13);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        const direction = charge < 0 ? 1 : -1;
+        const tipX = endX + Math.cos(angle) * direction * 7;
+        const tipY = endY + Math.sin(angle) * direction * 7;
+        ctx.fillStyle = "#7950F2";
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = charge < 0 ? "#F77F00" : "#3B5BDB";
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "white";
+      ctx.font = "bold 15px DM Sans, sans-serif";
+      ctx.fillText(charge < 0 ? "−" : "+", centerX, centerY + 5);
+      ctx.fillStyle = foreground;
+      ctx.font = "11px DM Sans, sans-serif";
+      ctx.fillText(`q = ${charge} · r = ${values.distance} m · E ∝ q/r²`, width / 2, height - 10);
+      return;
+    }
+
+    if (labType === "motion-reference" || labType === "constant-velocity" || labType === "acceleration") {
+      const startX = width * 0.1;
+      const endX = width * 0.9;
+      const trackY = height * 0.62;
+      const totalTime = Math.max(1, values.time || 1);
+      const currentTime = totalTime;
+      const position = values.v0 * currentTime + 0.5 * values.a * currentTime * currentTime;
+      const distanceScale = Math.max(12, Math.abs(values.v0 * totalTime) + Math.abs(0.5 * values.a * totalTime * totalTime));
+      const objectX = Math.max(startX + 8, Math.min(endX - 8, startX + (position / distanceScale + 1) * (endX - startX) / 2));
+      ctx.strokeStyle = muted;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(startX, trackY);
+      ctx.lineTo(endX, trackY);
+      ctx.stroke();
+      ctx.fillStyle = "#F77F00";
+      ctx.beginPath();
+      ctx.arc(objectX, trackY, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#3B5BDB";
+      ctx.fillStyle = "#3B5BDB";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(objectX, trackY - 18);
+      ctx.lineTo(objectX + Math.sign(values.v0 + values.a * currentTime || 1) * 42, trackY - 18);
+      ctx.stroke();
+      const arrowEnd = objectX + Math.sign(values.v0 + values.a * currentTime || 1) * 42;
+      ctx.beginPath();
+      ctx.moveTo(arrowEnd, trackY - 18);
+      ctx.lineTo(arrowEnd - Math.sign(values.v0 + values.a * currentTime || 1) * 7, trackY - 23);
+      ctx.lineTo(arrowEnd - Math.sign(values.v0 + values.a * currentTime || 1) * 7, trackY - 13);
+      ctx.fill();
+      ctx.fillStyle = foreground;
+      ctx.font = "11px DM Sans, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`t = ${currentTime} s · x = ${position.toFixed(1)} m · v = ${(values.v0 + values.a * currentTime).toFixed(1)} m/s`, width / 2, 20);
+      ctx.fillStyle = muted;
+      ctx.fillText("başlanğıc", startX, trackY + 27);
+      ctx.fillText("hərəkət istiqaməti", width / 2, trackY + 27);
+      ctx.fillText("son", endX, trackY + 27);
+      return;
+    }
+
+    const config = state.curriculumLessonData.graphConfig;
+    drawGraph(canvas, config, labType, values);
+    let message = "Parametrləri dəyiş və nəticəni müşahidə et";
+    if (labType === "function-forms") message = `f(x) = ${values.a}x + ${values.b}`;
+    if (labType === "function-properties") message = `f(x) = ${values.a}(x − ${values.b})² + ${values.c}`;
+    if (labType === "polynomial") message = `P(x) = ${values.a}x³ + ${values.b}x² + ${values.c}x`;
+    if (labType === "polynomial-division") message = `P(x) = ${values.a}x³ + ${values.b}x² + ${values.c}x + ${values.d} · bölən: x − ${values.root}`;
+    if (labType === "motion-reference" || labType === "constant-velocity" || labType === "acceleration") {
+      const position = values.v0 * values.time + 0.5 * values.a * values.time ** 2;
+      message = `t = ${values.time} s · yerdəyişmə ≈ ${position.toFixed(1)} m`;
+    }
+    ctx.fillStyle = foreground;
+    ctx.font = "11px DM Sans, sans-serif";
+    ctx.fillText(message, width / 2, 20);
+  }
+
+  function refreshWorkspaceCanvases() {
+    if (!state.curriculumLessonData || !state.curriculumLessonData.graphConfig) return;
+    const values = getWorkspaceValues();
+    const simulation = app.querySelector("[data-simulation-canvas]");
+    if (simulation) drawSimulation(simulation, state.curriculumLessonData.labType, values);
+    const graph = app.querySelector("[data-graph-canvas]");
+    if (graph) drawGraph(graph, state.curriculumLessonData.graphConfig, state.curriculumLessonData.labType, values);
+  }
+
+  function renderWorkspacePanel(type, title, content) {
+    return `<section class="workspace-panel workspace-panel-${type}" aria-labelledby="workspace-${type}-title">
+      <header class="workspace-panel-header">
+        <h2 id="workspace-${type}-title">${title}</h2>
+        <button type="button" class="workspace-close" data-action="workspace-close" data-panel="${type}" aria-label="${title} panelini bağla">×</button>
+      </header>
+      <div class="workspace-panel-content">${content}</div>
+    </section>`;
+  }
+
+  function renderSimulation(lessonData) {
+    const controls = getLabControls(lessonData.labType);
+    const controlMarkup = controls.map((control) => `<label class="workspace-control">
+      <span>${escapeHtml(control.label)} <output data-sim-output="${control.key}">${control.value}${control.unit ? ` ${escapeHtml(control.unit)}` : ""}</output></span>
+      <input type="range" min="${control.min}" max="${control.max}" step="${control.step}" value="${control.value}" data-sim-param="${control.key}" data-sim-unit="${escapeHtml(control.unit)}">
+    </label>`).join("");
+    const externalLink = lessonData.simUrl
+      ? `<a class="workspace-external-link" href="${escapeHtml(lessonData.simUrl)}" target="_blank" rel="noopener noreferrer">PhET simulyasiyasını aç ↗</a>`
+      : "";
+    return `<div class="workspace-simulation">
+      <canvas class="workspace-canvas simulation-canvas" data-simulation-canvas aria-label="${escapeHtml(lessonData.title)} üçün interaktiv simulyasiya"></canvas>
+      <div class="workspace-controls">${controlMarkup}</div>
+      ${externalLink}
+    </div>`;
+  }
+
+  function renderGraph(lessonData) {
+    const config = lessonData.graphConfig;
+    return `<div class="workspace-graph">
+      <canvas class="workspace-canvas graph-canvas" data-graph-canvas aria-label="${escapeHtml(config.title)} qrafiki"></canvas>
+      <p class="workspace-graph-caption">${escapeHtml(config.title)} · qrafik parametrlər dəyişdikcə yenilənir.</p>
+    </div>`;
+  }
+
+  function renderWorkspace(lessonContent, lessonData) {
+    const panels = getWorkspacePanels();
+    const leftPanel = panels.explanation
+      ? `<div class="workspace-left">${renderWorkspacePanel("explanation", "Mövzu izahı və test", lessonContent)}</div>`
+      : "";
+    const rightParts = [];
+    if (panels.simulation) rightParts.push(renderWorkspacePanel("simulation", "İnteraktiv simulyasiya", renderSimulation(lessonData)));
+    if (panels.simulation && panels.graph) rightParts.push('<div class="workspace-splitter workspace-splitter-horizontal" role="separator" aria-orientation="horizontal" aria-label="Simulyasiya və qrafik panellərinin ölçüsünü dəyiş" tabindex="0" data-workspace-split="horizontal"></div>');
+    if (panels.graph) rightParts.push(renderWorkspacePanel("graph", "Qrafik lövhəsi", renderGraph(lessonData)));
+    const rightPanel = rightParts.length
+      ? `<div class="workspace-right-stack">${rightParts.join("")}</div>`
+      : "";
+    const verticalSplitter = panels.explanation && rightPanel
+      ? '<div class="workspace-splitter workspace-splitter-vertical" role="separator" aria-orientation="vertical" aria-label="İzah və laboratoriya panellərinin ölçüsünü dəyiş" tabindex="0" data-workspace-split="vertical"></div>'
+      : "";
+    const classes = ["lesson-workspace"];
+    if (!panels.explanation) classes.push("workspace-no-left");
+    if (!panels.simulation || !panels.graph) classes.push("workspace-one-right");
+    return `<div class="workspace-toolbar" role="toolbar" aria-label="Dərs panelləri">
+      <span>İş sahəsi</span>
+      ${!panels.explanation ? '<button type="button" data-action="workspace-open" data-panel="explanation">+ İzah</button>' : ""}
+      ${!panels.simulation ? '<button type="button" data-action="workspace-open" data-panel="simulation">+ Simulyasiya</button>' : ""}
+      ${!panels.graph ? '<button type="button" data-action="workspace-open" data-panel="graph">+ Qrafik</button>' : ""}
+    </div>
+    <div class="${classes.join(" ")}" style="--workspace-left:${workspaceLayout.left}%;--workspace-top:${workspaceLayout.top}%">
+      ${leftPanel}${verticalSplitter}${rightPanel}
+      ${!leftPanel && !rightPanel ? '<div class="workspace-empty">Bütün panellər bağlıdır. Yuxarıdakı düymələrdən panel əlavə et.</div>' : ""}
+    </div>`;
+  }
+
   function renderCurriculumLesson() {
     const curriculum = getCurriculum(state.grade, state.subject);
     const lesson = state.curriculumLesson;
@@ -289,7 +762,15 @@
     }
 
     const lessonData = state.curriculumLessonData;
-    return `<div class="lesson-view">
+    const title = lessonData ? lessonData.title : lesson.title;
+    const meta = `<div class="lesson-meta">
+      <span class="meta-pill">${escapeHtml(chapter.title)}</span>
+      ${lessonData ? `<span class="meta-pill">⏱ ${escapeHtml(lessonData.duration)}</span><span class="meta-pill">✦ ${escapeHtml(lessonData.xp)} XP</span>` : ""}
+    </div>`;
+    const workspace = lessonData && lessonData.labType && lessonData.graphConfig
+      ? renderWorkspace(lessonContent, lessonData)
+      : lessonContent;
+    return `<div class="lesson-view curriculum-workspace-page">
       ${breadcrumb([
         { label: "Dərslər", action: "go-home" },
         { label: gradeLabel(state.grade), action: "go-grade", value: String(state.grade) },
@@ -297,12 +778,9 @@
         { label: chapter.title, action: "go-subject" },
         { label: lesson.title, current: true }
       ])}
-      <h1 class="page-title">${escapeHtml(lessonData ? lessonData.title : lesson.title)}</h1>
-      <div class="lesson-meta">
-        <span class="meta-pill">${escapeHtml(chapter.title)}</span>
-        ${lessonData ? `<span class="meta-pill">⏱ ${escapeHtml(lessonData.duration)}</span><span class="meta-pill">✦ ${escapeHtml(lessonData.xp)} XP</span>` : ""}
-      </div>
-      ${lessonContent}
+      <h1 class="page-title">${escapeHtml(title)}</h1>
+      ${meta}
+      ${workspace}
     </div>`;
   }
 
@@ -395,34 +873,28 @@
   }
 
   function renderPlanner() {
-    const today = new Intl.DateTimeFormat("az", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
-    const plan = [
-      ["📘", "Bir fənn seç və 15 dəqiqə öyrən", "Gündəlik öyrənmə", "15 dəq"],
-      ["✦", "AI Mentordan sual soruş", "Maraqlandığın mövzu", "5 dəq"],
-      ["🔥", "Seriyanı qorumaq üçün dərsi tamamla", "Ardıcıl öyrənmə", "20 XP"]
-    ];
-    return `<div class="section-heading" style="margin-top:0"><div><p class="hero-kicker" style="color:var(--indigo)">${escapeHtml(today)}</p><h1 class="page-title">${sections.planner}</h1><p class="page-intro">${sectionDescriptions.planner}</p></div></div>
-      <section class="lesson-list">${plan.map((item) => `<article class="lesson-card"><span class="lesson-number">${item[0]}</span><div class="lesson-detail"><h3>${item[1]}</h3><p>${item[2]}</p></div><span class="meta-pill">${item[3]}</span></article>`).join("")}</section>
-      <div class="content-card" style="margin-top:18px"><h3>Kiçik addımlar, böyük nəticələr</h3><p>Bugünkü dərsə başlamaq üçün Dərslər bölməsindən sinfini və fənnini seç. Tamamladığın hər dərs üçün 20 XP qazanacaqsan.</p><button class="secondary-button" style="margin-top:16px" type="button" data-section="lessons">Dərslərə keç →</button></div>`;
+    return window.STUDYHUB_PLANNER.render();
+  }
+
+  function renderLabs() {
+    return window.STUDYHUB_LABS.render(progress.xp);
   }
 
   function renderProfile() {
-    const initial = "Ş";
-    return `<div class="section-heading" style="margin-top:0"><div><h1 class="page-title">${sections.profile}</h1><p class="page-intro">${sectionDescriptions.profile}</p></div></div>
-      <section class="profile-layout">
-        <article class="panel-card profile-card"><span class="profile-avatar">${initial}</span><h2>Şagird profili</h2><p>StudyHub-da yeni öyrənmə səyahəti</p><div class="profile-stats"><div class="profile-stat"><strong>${progress.xp}</strong><span>toplanan XP</span></div><div class="profile-stat"><strong>${progress.streak}</strong><span>günlük seriya</span></div></div></article>
-        <article class="panel-card profile-card"><h2>İrəliləyişin</h2><p>Dərsə başladıqca burada nailiyyətlərin görünəcək.</p><div class="progress-track" style="margin-top:20px"><span style="width:${Math.min(progress.xp / 5, 100)}%"></span></div><div class="profile-stats"><div class="profile-stat"><strong>${Math.floor(progress.xp / 20)}</strong><span>tamamlanmış dərs</span></div><div class="profile-stat"><strong>${data.grades.length}</strong><span>sinif proqramı</span></div></div></article>
-      </section>`;
+    return window.STUDYHUB_PROFILE.render(progress);
   }
 
   function renderLeaderboard() {
     const standings = quizBank.getLeaderboard(weekKey, weeklyScore.points);
+    const user = getAuthUser();
+    const currentEntry = standings.find((entry) => entry.isStudent);
+    if (currentEntry) currentEntry.name = user ? user.name : "Qonaq";
     return `<article class="quiz-panel leaderboard-panel">
       <div class="quiz-panel-heading"><div><p class="eyebrow">BU HƏFTƏ</p><h2>Həftəlik reytinq</h2></div><span class="leaderboard-score">${weeklyScore.points} XP</span></div>
       <ol class="leaderboard-list">${standings.map((entry) => `
         <li class="leaderboard-row${entry.isStudent ? " is-student" : ""}">
           <span class="leaderboard-rank">${entry.rank}</span>
-          <span class="leaderboard-name">${escapeHtml(entry.name)}${entry.isStudent ? '<small>Sənin nəticən</small>' : ""}</span>
+          <span class="leaderboard-name">${escapeHtml(entry.name)}${entry.isStudent ? `<small>${user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${escapeHtml(user.schoolName)} · ${escapeHtml(user.teamName)}` : "Qonaq nəticəsi"}</small>` : ""}</span>
           <strong>${entry.points} XP</strong>
         </li>`).join("")}</ol>
       <p class="leaderboard-note">Digər iştirakçılar nümunə məktəbli profilləridir.</p>
@@ -459,7 +931,7 @@
   }
 
   function renderQuizSession() {
-    const pack = quizBank.getPack(quizSession.packId);
+    const pack = getQuizPack(quizSession.packId);
     if (!pack) {
       quizSession = null;
       return renderChallenges();
@@ -508,14 +980,16 @@
   function renderChallenges() {
     if (quizSession) return renderQuizSession();
     const weeklyPack = quizBank.getWeeklyPack(weekKey);
-    const visiblePacks = quizBank.packs.filter((pack) =>
+    const allPacks = getQuizPacks();
+    const visiblePacks = allPacks.filter((pack) =>
       (quizFilters.grade === "all" || String(pack.grade) === quizFilters.grade)
       && (quizFilters.subject === "all" || pack.subject === quizFilters.subject)
     );
+    const availableGrades = [...new Set(allPacks.map((pack) => String(pack.grade)))].sort((a, b) => Number(a) - Number(b));
     const packCards = visiblePacks.map((pack) => `<article class="quiz-pack-card">
       <div class="quiz-pack-top"><span class="quiz-category">${escapeHtml(pack.category)}</span><span class="quiz-xp-badge">★ ${pack.xp} XP</span></div>
       <p class="eyebrow">${gradeLabel(pack.grade)} · ${escapeHtml(pack.subject)}</p>
-      <h2>${escapeHtml(pack.title)}</h2><p>${escapeHtml(pack.description)}</p>
+      <h2>${escapeHtml(pack.title)}</h2><p>${escapeHtml(pack.description)}</p>${pack.author ? `<span class="teacher-experience">Müəllif: ${escapeHtml(pack.author)}</span>` : ""}
       <div class="quiz-pack-footer"><span>${pack.questions.length} sual</span><button class="secondary-button" type="button" data-action="start-quiz" data-pack-id="${escapeHtml(pack.id)}">Sınağa başla →</button></div>
     </article>`).join("");
     return `<div class="quiz-page">
@@ -530,16 +1004,17 @@
       </section>
       <div class="quiz-panel-heading quiz-packs-heading"><div><p class="eyebrow">HAZIR SINAQLAR</p><h2>Mövzu və ümumi sınaqlar</h2></div>
         <div class="quiz-filters">
-          <label><span class="sr-only">Sinif seç</span><select data-quiz-filter="grade" aria-label="Sinif seç"><option value="all"${quizFilters.grade === "all" ? " selected" : ""}>Bütün siniflər</option><option value="10"${quizFilters.grade === "10" ? " selected" : ""}>10-cu sinif</option><option value="11"${quizFilters.grade === "11" ? " selected" : ""}>11-ci sinif</option></select></label>
-          <label><span class="sr-only">Fənn seç</span><select data-quiz-filter="subject" aria-label="Fənn seç"><option value="all"${quizFilters.subject === "all" ? " selected" : ""}>Bütün fənlər</option><option value="Fizika"${quizFilters.subject === "Fizika" ? " selected" : ""}>Fizika</option><option value="Riyaziyyat"${quizFilters.subject === "Riyaziyyat" ? " selected" : ""}>Riyaziyyat</option></select></label>
+          <label><span class="sr-only">Sinif seç</span><select data-quiz-filter="grade" aria-label="Sinif seç"><option value="all"${quizFilters.grade === "all" ? " selected" : ""}>Bütün siniflər</option>${availableGrades.map((grade) => `<option value="${grade}"${quizFilters.grade === grade ? " selected" : ""}>${gradeLabel(Number(grade))}</option>`).join("")}</select></label>
+          <label><span class="sr-only">Fənn seç</span><select data-quiz-filter="subject" aria-label="Fənn seç"><option value="all"${quizFilters.subject === "all" ? " selected" : ""}>Bütün fənlər</option>${[...new Set(allPacks.map((pack) => pack.subject))].map((subject) => `<option value="${escapeHtml(subject)}"${quizFilters.subject === subject ? " selected" : ""}>${escapeHtml(subject)}</option>`).join("")}</select></label>
         </div>
       </div>
+      ${window.STUDYHUB_ECOSYSTEM.renderTeacherQuizForm()}
       <section class="quiz-pack-grid">${packCards || '<div class="empty-state">Bu seçimə uyğun sınaq tapılmadı.</div>'}</section>
     </div>`;
   }
 
   function startQuiz(packId, isWeekly) {
-    const pack = quizBank.getPack(packId);
+    const pack = getQuizPack(packId);
     if (!pack) return;
     quizSession = {
       packId,
@@ -555,7 +1030,7 @@
 
   function finishQuiz() {
     if (!quizSession || quizSession.result) return;
-    const pack = quizBank.getPack(quizSession.packId);
+    const pack = getQuizPack(quizSession.packId);
     if (!pack) return;
     const unanswered = quizSession.answers.filter((answer) => answer === null).length;
     if (unanswered) {
@@ -565,6 +1040,8 @@
     }
     const correct = quizSession.answers.reduce((total, answer, index) => total + (answer === pack.questions[index].answer ? 1 : 0), 0);
     const earnedXp = Math.round(pack.xp * correct / pack.questions.length);
+    updateStudyStreak();
+    recordActivity("quizzes");
     progress.xp += earnedXp;
     saveProgress();
     if (quizSession.isWeekly) {
@@ -583,16 +1060,37 @@
       if (state.grade !== null) return renderSubjects();
       return renderHome();
     }
+    if (state.section === "labs") return renderLabs();
     if (state.section === "challenges") return renderChallenges();
     if (state.section === "planner") return renderPlanner();
     if (state.section === "profile") return renderProfile();
+    if (["opportunities", "teachers", "schools"].includes(state.section)) {
+      return window.STUDYHUB_ECOSYSTEM.render(state.section);
+    }
     return `<div class="section-heading" style="margin-top:0"><div><h1 class="page-title">${sections[state.section]}</h1><p class="page-intro">${sectionDescriptions[state.section]}</p></div></div><section class="content-grid">${sectionCards(state.section)}</section>`;
   }
 
   function render() {
     app.innerHTML = renderSection();
+    refreshWorkspaceCanvases();
+    if (state.section === "profile") window.STUDYHUB_PROFILE.initCharts(progress);
+    if (state.section === "labs") {
+      window.STUDYHUB_LABS.initialize(() => {
+        updateStudyStreak();
+        recordActivity("labs");
+        progress.xp += 20;
+        saveProgress();
+        const totalXp = document.getElementById("labs-total-xp");
+        if (totalXp) totalXp.textContent = String(progress.xp);
+      });
+    } else {
+      window.STUDYHUB_LABS.initialize(null);
+    }
     document.querySelectorAll(".nav-link").forEach((link) => {
       const active = link.dataset.section === state.section;
+      if (link.dataset.section === "teachers") link.textContent = getAuthUser() && getAuthUser().role === "teacher"
+        ? "Şagirdlər"
+        : "Müəllimlər";
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -604,31 +1102,6 @@
     notice.className = "chat-message mentor-message";
     notice.textContent = message;
     chatMessages.append(notice);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-  }
-
-  function mentorReply(message) {
-    const text = message.toLocaleLowerCase("az");
-    if (text.includes("riyaziyyat") || text.includes("tənlik")) {
-      return "Riyaziyyatda əvvəlcə verilənləri müəyyən et, sonra uyğun qaydanı seç. 8-ci sinif Riyaziyyat bölməsində xətti tənliklər və nümunələr var. İstəsən, dərslərdən başlaya bilərik.";
-    }
-    if (text.includes("bu gün") || text.includes("nə öyrən")) {
-      return "Bu gün 15 dəqiqəlik bir dərs seç, əsas fikri öz sözlərinlə qeyd et və sonda bir nümunə həll et. Kiçik, davamlı addımlar öyrənmə seriyanı gücləndirir.";
-    }
-    return "Maraqlı sualdır! Mövzunu kiçik hissələrə ayır və bildiklərindən başla. Daha konkret kömək üçün fənni və mövzunu yaz, yaxud Dərslər bölməsində nümunə dərslərə bax.";
-  }
-
-  function sendMessage(message) {
-    const normalized = message.trim();
-    if (!normalized) return;
-    const user = document.createElement("div");
-    user.className = "chat-message user-message";
-    user.textContent = normalized;
-    chatMessages.append(user);
-    const reply = document.createElement("div");
-    reply.className = "chat-message mentor-message";
-    reply.textContent = mentorReply(normalized);
-    chatMessages.append(reply);
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
@@ -674,7 +1147,7 @@
         break;
       case "next-question":
         if (quizSession) {
-          const pack = quizBank.getPack(quizSession.packId);
+          const pack = getQuizPack(quizSession.packId);
           if (pack && quizSession.currentQuestion < pack.questions.length - 1) {
             quizSession.currentQuestion += 1;
             render();
@@ -686,6 +1159,22 @@
         break;
       case "retry-quiz":
         startQuiz(actionButton.dataset.packId, actionButton.dataset.weekly === "true");
+        break;
+      case "replan-goal":
+        window.STUDYHUB_PLANNER.replanGoal(actionButton.dataset.goalId);
+        render();
+        break;
+      case "delete-goal":
+        window.STUDYHUB_PLANNER.deleteGoal(actionButton.dataset.goalId);
+        render();
+        break;
+      case "delete-teacher-lesson":
+        window.STUDYHUB_PLANNER.deleteTeacherLesson(actionButton.dataset.lessonId);
+        render();
+        break;
+      case "remove-portfolio":
+        window.STUDYHUB_PROFILE.removePortfolioItem(Number(actionButton.dataset.index));
+        render();
         break;
       case "select-grade":
         state = { section: "lessons", grade: Number(value), subject: null, lesson: null };
@@ -733,6 +1222,7 @@
         state.chapterId = actionButton.dataset.chapterId;
         state.curriculumLesson = curriculumLesson;
         state.curriculumLessonData = null;
+        state.workspacePanels = { explanation: true, simulation: true, graph: true };
         state.loadingLesson = Boolean(curriculumLesson.file);
         state.lessonLoadError = null;
         render();
@@ -747,6 +1237,16 @@
           loadCurriculumLesson(state.curriculumLesson);
         }
         break;
+      case "workspace-close":
+      case "workspace-open": {
+        const panel = actionButton.dataset.panel;
+        if (["explanation", "simulation", "graph"].includes(panel)) {
+          const panels = getWorkspacePanels();
+          panels[panel] = actionButton.dataset.action === "workspace-open";
+          render();
+        }
+        break;
+      }
       case "check-quiz": {
         const questionIndex = Number(actionButton.dataset.questionIndex);
         const question = state.curriculumLessonData && state.curriculumLessonData.quiz[questionIndex];
@@ -765,6 +1265,9 @@
       }
       case "continue-learning":
         document.querySelector(".grade-grid").scrollIntoView({ behavior: "smooth", block: "start" });
+        break;
+      case "open-planner":
+        setSection("planner");
         break;
       case "complete-lesson":
         if (!lessonCompleted) {
@@ -789,9 +1292,19 @@
 
   document.addEventListener("change", (event) => {
     const target = event.target;
+    if (target.matches("[data-planner-task]")) {
+      const result = window.STUDYHUB_PLANNER.toggleTask(target.dataset.goalId, target.dataset.taskId, target.checked);
+      if (result.changed && result.completed) {
+        updateStudyStreak();
+        recordActivity("tasks");
+        saveProgress();
+      }
+      render();
+      return;
+    }
     if (target.matches("[data-quiz-answer]") && quizSession && !quizSession.result) {
       const questionIndex = Number(target.dataset.questionIndex);
-      const pack = quizBank.getPack(quizSession.packId);
+      const pack = getQuizPack(quizSession.packId);
       if (!pack || !Number.isInteger(questionIndex) || !pack.questions[questionIndex]) return;
       quizSession.answers[questionIndex] = Number(target.value);
       quizSession.error = null;
@@ -816,16 +1329,94 @@
     }
   });
 
-  document.querySelectorAll(".mentor-suggestions button").forEach((button) => {
-    button.addEventListener("click", () => sendMessage(button.dataset.prompt));
+  document.addEventListener("input", (event) => {
+    if (event.target.matches("[data-sim-param]")) {
+      const output = app.querySelector(`[data-sim-output="${event.target.dataset.simParam}"]`);
+      if (output) output.textContent = `${event.target.value}${event.target.dataset.simUnit ? ` ${event.target.dataset.simUnit}` : ""}`;
+      refreshWorkspaceCanvases();
+      return;
+    }
+    if (!event.target.matches("[data-planner-reflection]")) return;
+    const saved = window.STUDYHUB_PLANNER.saveReflection(event.target.value);
+    const status = document.getElementById("planner-reflection-status");
+    if (status) {
+      status.textContent = saved ? "Qeyd yadda saxlanıb." : "Qeydi yadda saxlamaq mümkün olmadı.";
+      status.setAttribute("role", saved ? "status" : "alert");
+    }
   });
 
-  document.getElementById("chat-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const input = document.getElementById("chat-input");
-    sendMessage(input.value);
-    input.value = "";
-    input.focus();
+  document.addEventListener("submit", (event) => {
+    if (event.target.id === "planner-goal-form") {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.target).entries());
+      const added = window.STUDYHUB_PLANNER.addGoal(values);
+      render();
+      if (!added) {
+        Object.keys(values).forEach((key) => {
+          const field = app.querySelector(`[name="${key}"]`);
+          if (field) field.value = values[key];
+        });
+      }
+      return;
+    }
+    if (event.target.id === "teacher-lesson-form") {
+      event.preventDefault();
+      const added = window.STUDYHUB_PLANNER.addTeacherLesson(Object.fromEntries(new FormData(event.target).entries()));
+      render();
+      if (!added) showNotice("Dərsi cədvələ əlavə etmək mümkün olmadı. Daxil etdiyin məlumatları yoxla.");
+      return;
+    }
+    if (event.target.id === "profile-edit-form") {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.target).entries());
+      const result = window.STUDYHUB_PROFILE.save(values);
+      render();
+      const status = app.querySelector("#profile-save-status");
+      if (status) {
+        status.textContent = result.message;
+        status.setAttribute("role", result.ok ? "status" : "alert");
+      }
+      return;
+    }
+    if (event.target.id === "teacher-profile-edit-form") {
+      event.preventDefault();
+      const result = window.STUDYHUB_PROFILE.saveTeacher(Object.fromEntries(new FormData(event.target).entries()));
+      render();
+      const status = app.querySelector("#profile-save-status");
+      if (status) {
+        status.textContent = result.message;
+        status.setAttribute("role", result.ok ? "status" : "alert");
+      }
+      return;
+    }
+    if (event.target.id === "teacher-portfolio-form") {
+      event.preventDefault();
+      const result = window.STUDYHUB_PROFILE.addPortfolioItem(Object.fromEntries(new FormData(event.target).entries()));
+      render();
+      if (!result.ok) showNotice(result.message);
+      return;
+    }
+    if (event.target.matches("[data-portfolio-edit]")) {
+      event.preventDefault();
+      const result = window.STUDYHUB_PROFILE.updatePortfolioItem(
+        Number(event.target.dataset.portfolioEdit),
+        Object.fromEntries(new FormData(event.target).entries())
+      );
+      render();
+      if (!result.ok) showNotice(result.message);
+    }
+  });
+
+  document.addEventListener("studyhub:ecosystem-updated", render);
+  document.addEventListener("studyhub:auth-updated", render);
+  document.addEventListener("studyhub:cloud-sync-status", (event) => {
+    const status = app.querySelector("#profile-save-status");
+    if (status) {
+      status.textContent = event.detail.message;
+      status.setAttribute("role", event.detail.ok ? "status" : "alert");
+    } else if (!event.detail.ok) {
+      showNotice(event.detail.message);
+    }
   });
 
   document.addEventListener("keydown", (event) => {
@@ -834,7 +1425,52 @@
       nav.classList.remove("nav-open");
       document.querySelector(".mobile-menu-button").setAttribute("aria-expanded", "false");
     }
+    if (event.target.matches("[data-workspace-split]") && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+      if (event.target.dataset.workspaceSplit === "vertical") {
+        workspaceLayout.left = Math.max(28, Math.min(68, workspaceLayout.left + direction * 3));
+        app.querySelector(".lesson-workspace").style.setProperty("--workspace-left", `${workspaceLayout.left}%`);
+      } else {
+        workspaceLayout.top = Math.max(25, Math.min(75, workspaceLayout.top + direction * 3));
+        app.querySelector(".lesson-workspace").style.setProperty("--workspace-top", `${workspaceLayout.top}%`);
+      }
+    }
   });
+
+  let activeWorkspaceSplitter = null;
+  document.addEventListener("pointerdown", (event) => {
+    const splitter = event.target.closest("[data-workspace-split]");
+    if (!splitter || window.matchMedia("(max-width: 760px)").matches) return;
+    activeWorkspaceSplitter = splitter;
+    splitter.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    if (!activeWorkspaceSplitter) return;
+    const workspace = activeWorkspaceSplitter.closest(".lesson-workspace");
+    if (!workspace) return;
+    const bounds = activeWorkspaceSplitter.dataset.workspaceSplit === "vertical"
+      ? workspace.getBoundingClientRect()
+      : workspace.querySelector(".workspace-right-stack").getBoundingClientRect();
+    if (activeWorkspaceSplitter.dataset.workspaceSplit === "vertical") {
+      workspaceLayout.left = Math.max(28, Math.min(68, (event.clientX - bounds.left) / bounds.width * 100));
+      workspace.style.setProperty("--workspace-left", `${workspaceLayout.left}%`);
+    } else {
+      workspaceLayout.top = Math.max(25, Math.min(75, (event.clientY - bounds.top) / bounds.height * 100));
+      workspace.style.setProperty("--workspace-top", `${workspaceLayout.top}%`);
+    }
+    refreshWorkspaceCanvases();
+  });
+
+  document.addEventListener("pointerup", () => {
+    activeWorkspaceSplitter = null;
+  });
+  document.addEventListener("pointercancel", () => {
+    activeWorkspaceSplitter = null;
+  });
+  window.addEventListener("resize", refreshWorkspaceCanvases);
 
   function updateConnection() {
     const online = navigator.onLine;
@@ -844,8 +1480,37 @@
     status.setAttribute("aria-label", online ? "İnternet bağlantısı aktivdir" : "İnternet bağlantısı yoxdur");
   }
 
+  function registerServiceWorker() {
+    const status = document.getElementById("offline-cache-status");
+    if (!("serviceWorker" in navigator)) {
+      status.textContent = "Oflayn keş bu brauzerdə dəstəklənmir.";
+      return;
+    }
+    if (location.protocol === "file:" || !window.isSecureContext) {
+      status.textContent = "Oflayn keş üçün HTTPS və ya localhost tələb olunur.";
+      return;
+    }
+    navigator.serviceWorker.register("./sw.js").then((registration) => {
+      const worker = registration.installing || registration.waiting || registration.active;
+      if (!worker) {
+        status.textContent = "Oflayn keş qeydiyyata alındı.";
+        return;
+      }
+      const updateStatus = () => {
+        if (worker.state === "activated") status.textContent = "Oflayn keş aktivdir.";
+        if (worker.state === "redundant") status.textContent = "Oflayn keş aktivləşmədi; səhifəni yenilə.";
+      };
+      updateStatus();
+      worker.addEventListener("statechange", updateStatus);
+    }).catch((error) => {
+      status.textContent = "Oflayn keş qeydiyyatı uğursuz oldu.";
+      console.error("Service Worker qeydiyyatı uğursuz oldu.", error);
+    });
+  }
+
   window.addEventListener("online", updateConnection);
   window.addEventListener("offline", updateConnection);
   updateConnection();
   render();
+  registerServiceWorker();
 })();

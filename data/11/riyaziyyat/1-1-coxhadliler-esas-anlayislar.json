@@ -42,5 +42,18 @@
       ],
       "correctIndex": 2
     }
-  ]
+  ],
+  "labType": "polynomial",
+  "simUrl": "",
+  "graphConfig": {
+    "type": "polynomial",
+    "title": "?oxh?dli funksiyan?n qrafiki",
+    "xLabel": "Arqument, x",
+    "yLabel": "Qiym?t, P(x)",
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -10,
+    "yMax": 10,
+    "expression": "cubic"
+  }
 }

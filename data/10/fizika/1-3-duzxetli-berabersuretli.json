@@ -42,5 +42,18 @@
       ],
       "correctIndex": 1
     }
-  ]
+  ],
+  "labType": "constant-velocity",
+  "simUrl": "https://phet.colorado.edu/sims/html/moving-man/latest/moving-man_all.html",
+  "graphConfig": {
+    "type": "velocity-time",
+    "title": "Sabit s?r?td? m?vqe?zaman",
+    "xLabel": "Zaman, t (s)",
+    "yLabel": "M?vqe, x (m)",
+    "xMin": 0,
+    "xMax": 10,
+    "yMin": -10,
+    "yMax": 30,
+    "expression": "motion"
+  }
 }

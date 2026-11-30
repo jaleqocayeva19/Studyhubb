@@ -46,5 +46,18 @@
       ],
       "correctIndex": 1
     }
-  ]
+  ],
+  "labType": "electric-field",
+  "simUrl": "https://phet.colorado.edu/sims/html/charges-and-fields/latest/charges-and-fields_all.html",
+  "graphConfig": {
+    "type": "electric-field",
+    "title": "N?qt?vi y?k?n sah? intensivliyi",
+    "xLabel": "M?saf?, r (m)",
+    "yLabel": "?ntensivlik, E (nisbi vahid)",
+    "xMin": 1,
+    "xMax": 10,
+    "yMin": -1,
+    "yMax": 10,
+    "expression": "inverse-square"
+  }
 }
