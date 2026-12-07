@@ -1,6 +1,6 @@
 (() => {
   const apiKeyStorageKey = "studyhub-gemini-api-key";
-  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"];
+  const models = ["gemini-3-flash-preview", "gemini-3.1-flash-lite-preview", "gemini-2.5-flash"];
   const messages = document.getElementById("chat-messages");
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
@@ -105,7 +105,7 @@
 
   async function askServerMentor(question, page) {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 28000);
+    const timeout = window.setTimeout(() => controller.abort(), 35000);
     try {
       const response = await fetch("/api/mentor", {
         method: "POST",
