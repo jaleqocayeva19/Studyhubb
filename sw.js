@@ -1,4 +1,4 @@
-const CACHE_NAME = "studyhub-shell-v8";
+const CACHE_NAME = "studyhub-shell-v11";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   "./css/style.css",
   "./js/data.js",
   "./js/quizzes.js",
+  "./js/simulations.js",
   "./js/labs.js",
   "./js/planner.js",
   "./js/profile.js",
@@ -21,6 +22,12 @@ const PRECACHE_URLS = [
   "./data/10/fizika/1-4-deyisensuretli-tecil.json",
   "./data/10/riyaziyyat/1-1-funksiya-verilme-usullari.json",
   "./data/10/riyaziyyat/1-2-funksiyalarin-xasseleri.json",
+  "./data/9/riyaziyyat/b1-kok-rasional-ust.json",
+  "./data/10/riyaziyyat/b1-funksiyalar.json",
+  "./data/11/riyaziyyat/b1-coxhadliler.json",
+  "./data/11/kimya/ch1-spirtler-fenollar.json",
+  "./data/9/azerbaycan-dili/unit-1-mekteb-ve-ferd.json",
+  "./data/11/azerbaycan-dili/unit-1-dil-ve-unsiyyet.json",
   "./data/11/fizika/1-1-elektrik-yuku.json",
   "./data/11/fizika/1-2-elektrostatik-sahe.json",
   "./data/11/riyaziyyat/1-1-coxhadliler-esas-anlayislar.json",

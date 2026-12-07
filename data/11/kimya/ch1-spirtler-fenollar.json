@@ -1,0 +1,53 @@
+{
+  "title": "Spirtlər və fenollar",
+  "chapter": "I Hissə. Oksigenli üzvi birləşmələr · Fəsil 1",
+  "duration": "50 dəq",
+  "xp": 40,
+  "sections": [
+    {
+      "title": "İlkin yoxlama",
+      "content": "Yoxla: 1) Üzvi birləşmələrin tərkibində karbon atomlarının rolu nədir? 2) Funksional qrup maddənin hansı xassələrinə təsir edir? 3) Su molekulunda oksigen hansı atomlarla rabitə yaradır?"
+    },
+    {
+      "title": "Giriş",
+      "content": "Bu dərsdə hidroksil qrupu (−OH) daşıyan oksigenli üzvi birləşmələri öyrənirik. Birləşmənin quruluşu onun fiziki xassələrinə, reaksiyalarına və tətbiqinə təsir edir. Eyni −OH qrupu spirtlərdə və fenollarda olsa da, onun karbon skeletinə birləşmə üsulu fərqlidir."
+    },
+    {
+      "title": "1.1. Doymuş biratomlu spirtlər",
+      "content": "Doymuş biratomlu spirtlərdə bir hidroksil qrupu doymuş karbon atomuna birləşir. Açıq zəncirli homolog sıranın ümumi formulu CₙH₂ₙ₊₁OH (n ≥ 1)-dir. Funksional qrup −OH, adlandırmada isə uyğun alkan adının sonuna “-ol” əlavə edilir: CH₃OH — metanol, C₂H₅OH — etanol, CH₃CH₂CH₂OH — propan-1-ol. −OH qrupunun yeri dəyişdikdə quruluş izomerləri yarana bilər.\nFiziki xassələr: aşağı molekullu spirtlər rəngsiz, uçucu mayelərdir; molekullar arasında hidrogen rabitələri yarandığından qaynama temperaturları oxşar mol kütləli karbohidrogenlərdən yüksək olur. Kiçik spirtlər su ilə yaxşı qarışır; karbon zənciri uzandıqca suda həllolma adətən azalır.\nKimyəvi xassələr və tənliklər:\n1) Natriumla: 2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑.\n2) Tam yanma: C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O.\n3) Oksidləşmə: CH₃CH₂OH + [O] → CH₃CHO + H₂O; CH₃CHO + [O] → CH₃COOH.\n4) Etanolun susuzlaşdırılması: C₂H₅OH → C₂H₄ + H₂O (konsentrat H₂SO₄, qızdırılma); uyğun şəraitdə iki etanol molekulundan dietil efiri də alına bilər: 2C₂H₅OH → C₂H₅OC₂H₅ + H₂O.\nTətbiq və təhlükəsizlik: etanol həlledici və bəzi istehsal proseslərində xammal kimi istifadə olunur. Metanol yüksək zəhərlidir; etanol da içmək üçün nəzərdə tutulmuş maddə deyil və sağlamlığa ciddi zərər verə bilər. Kimyəvi maddələr dadılmamalı, reaksiyalar yalnız müəllim nəzarəti və laboratoriya qaydaları ilə aparılmalıdır.\nNümunə: 0,5 mol etanolun tam yanması üçün tənliyə görə 1,5 mol O₂ tələb olunur; 1 mol etanoldan 2 mol CO₂ alınır."
+    },
+    {
+      "title": "1.2. Doymuş çoxatomlu spirtlər: etilenqlikol və qliserin",
+      "content": "Molekulunda iki və ya daha çox hidroksil qrupu olan birləşmələr çoxatomlu spirtlər adlanır. Etilenqlikolun quruluşu HO−CH₂−CH₂−OH, formulu C₂H₄(OH)₂; qliserinin quruluşu HO−CH₂−CH(OH)−CH₂−OH, formulu C₃H₅(OH)₃-dür.\nHidroksil qrupları arasında çoxsaylı hidrogen rabitələri yaranır. Buna görə bu maddələr öz uyğun biratomlu spirtlərindən daha qatı və yüksək qaynama temperaturlu olur; etilenqlikol və qliserin su ilə yaxşı qarışır. Etilenqlikol şirin dadlı ola bilər, lakin çox zəhərlidir və heç vaxt dadılmamalıdır.\nAktiv metalla reaksiyaya ümumi nümunə:\nHO−CH₂−CH₂−OH + 2Na → NaO−CH₂−CH₂−ONa + H₂↑.\nÇoxatomlu spirtlər təzə Cu(OH)₂ çöküntüsü ilə parlaq göy kompleks məhlul əmələ gətirə bilər; bu, bir neçə yaxın hidroksil qrupunun keyfiyyət reaksiyası kimi istifadə olunur.\nTətbiqlər: etilenqlikol bəzi soyuducu mayelərin və polimer xammalının istehsalında, qliserin isə nəmləndirici vasitələrdə, kosmetika və bəzi texniki məhsullarda istifadə edilir. İstifadə həmişə məhsulun təhlükəsizlik təlimatına uyğun olmalıdır.\nTapşırıq: etilenqlikol molekulunda neçə −OH qrupu olduğunu müəyyən et və onun suda həllolmasına hidrogen rabitələrinin təsirini izah et."
+    },
+    {
+      "title": "1.3. Fenollar: fenol",
+      "content": "Fenollarda hidroksil qrupu birbaşa aromatik halqanın karbonuna birləşir. Ən sadə nümayəndə fenol C₆H₅OH-dur. Fenol spirt deyil: −OH qrupunun aromatik halqaya birbaşa bağlı olması onun elektron quruluşunu və reaksiyalarını dəyişir.\nFenol saf halda rəngsiz kristallı maddədir; havada tədricən oksidləşə bilər və suda məhdud həll olur. Zəhərli və aşındırıcı olduğuna görə dəri və gözlə təmasdan qorunmalıdır.\nKimyəvi xassələr:\n1) Natriumla: 2C₆H₅OH + 2Na → 2C₆H₅ONa + H₂↑.\n2) Qələvi ilə: C₆H₅OH + NaOH → C₆H₅ONa + H₂O. Bu, fenolun zəif turşu xassəsini göstərir. Fenol karbon turşusundan zəif olduğuna görə NaHCO₃ ilə CO₂ ayırmır.\n3) Bromlu su ilə: C₆H₅OH + 3Br₂ → 2,4,6-C₆H₂Br₃OH↓ + 3HBr. Məhsul açıq rəngli çöküntüdür; bu çevrilmə aromatik halqanın aktivliyini göstərir.\nTətbiq: fenol və onun törəmələri polimer, qatran, boya və digər üzvi maddələrin istehsalında xammal ola bilər. Saf fenolla məktəb şəraitində sərbəst təcrübə aparmaq olmaz."
+    },
+    {
+      "title": "Müqayisə və tətbiq tapşırıqları",
+      "content": "Spirtlə fenolu fərqləndirən əsas struktur əlaməti −OH qrupunun hansı hissəyə birləşməsidir: etanolda doymuş karbon atomuna, fenolda isə aromatik halqaya. Bu fərq onların turşu xassələrində də görünür: fenol NaOH ilə reaksiyaya girir, etanol isə adi şəraitdə NaOH ilə duz əmələ gətirmir.\n1) Etanolun natriumla reaksiyasında hansı qaz ayrılır? Tənliyi tamamla.\n2) Etanolun yanma tənliyində atomların sayını hər iki tərəfdə yoxla.\n3) Etilenqlikol və qliserini hidroksil qruplarının sayına görə müqayisə et.\n4) Fenolun NaOH ilə reaksiyasını yaz və alınan duzun adını müəyyən et.\n5) Niyə metanol və etilenqlikolun dadına baxmaq olmaz? Təhlükəsizlik cavabı yaz."
+    },
+    {
+      "title": "Ümumi nəticələr",
+      "content": "Yadda saxla: spirt və fenolların funksional qrupu −OH olsa da, quruluşları fərqlidir. Doymuş biratomlu spirtlərin ümumi formulu CₙH₂ₙ₊₁OH-dir. Çoxatomlu spirtlərdə bir neçə hidroksil qrupu olur və onlar Cu(OH)₂ ilə rəngli kompleks əmələ gətirə bilər. Fenol zəif turşu xassəsi göstərir, qələvi və bromlu su ilə xarakterik reaksiyalara girir.\nÖzünü yoxla: 1) Etilenqlikolun formulu nədir? 2) Fenolun NaOH ilə reaksiyasını hansı xassə izah edir? 3) Hidrogen rabitəsi spirtlərin qaynama temperaturuna necə təsir edir?"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Doymuş biratomlu spirtlərin ümumi formulu hansıdır?",
+      "options": ["CₙH₂ₙ₊₂", "CₙH₂ₙ₊₁OH", "CₙH₂ₙO₂", "CₙH₂ₙ₋₂"],
+      "correctIndex": 1
+    },
+    {
+      "question": "Fenolu etanoldan fərqləndirən quruluş əlaməti nədir?",
+      "options": ["Tərkibində oksigen yoxdur", "−OH qrupu aromatik halqaya birbaşa bağlıdır", "Molekulunda karbon yoxdur", "Yalnız ion rabitəsi daşıyır"],
+      "correctIndex": 1
+    },
+    {
+      "question": "Etanolun natriumla reaksiyasında hansı qaz ayrılır?",
+      "options": ["O₂", "CO₂", "H₂", "N₂"],
+      "correctIndex": 2
+    }
+  ]
+}

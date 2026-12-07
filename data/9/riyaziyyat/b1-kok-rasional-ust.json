@@ -1,0 +1,53 @@
+{
+  "title": "n-ci dərəcədən kök və rasional üstlü qüvvət",
+  "chapter": "Bölmə 1. n-ci dərəcədən kök. Rasional üstlü qüvvət",
+  "duration": "45 dəq",
+  "xp": 40,
+  "sections": [
+    {
+      "title": "1. Həqiqi ədədlər və ədədi çoxluqlar",
+      "content": "Həqiqi ədədlər rasional və irrasional ədədlərin birləşməsidir və ℝ ilə işarə olunur. Rasional ədəd iki tam ədədin nisbəti kimi yazılır: a/b, burada b ≠ 0. Sonlu və ya dövri onluq kəsrlər rasionaldır. Dövri olmayan sonsuz onluq kəsrlər irrasionaldır; məsələn, √2 və π.\nƏsas daxilolmalar: ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ və ℚ ∪ I = ℝ. Burada ℕ natural, ℤ tam, ℚ rasional, I irrasional ədədlər çoxluğudur.\nNümunə: −4 ∈ ℤ və ℚ; 0,125 = 1/8 ∈ ℚ; √7 ∈ I. Hər rasional ədəd həqiqi ədəddir, lakin hər həqiqi ədəd rasional deyil.\nTapşırıqlar: 1) 3/5, −9, √11, 0,(27) ədədlərini uyğun çoxluqlara ayır. 2) ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ zəncirini sözlə izah et."
+    },
+    {
+      "title": "2. Ədəd oxu və sıralama",
+      "content": "Hər həqiqi ədədə ədəd oxunda bir nöqtə, hər nöqtəyə isə bir həqiqi ədəd uyğun gəlir. Ədəd oxunda sağda yerləşən ədəd daha böyükdür. a < b olduqda a nöqtəsi b nöqtəsindən soldadır.\nİki ədəd arasındakı məsafə |a − b|-dir. Məsələn, −2 ilə 5 arasındakı məsafə |−2 − 5| = 7-dir.\nNümunə: −√5 və −2-ni müqayisə edək. √5 ≈ 2,24 olduğundan −√5 ≈ −2,24 və buna görə −√5 < −2.\nÖyrənmə tapşırığı: −3, 0, √2, 2,5 və −√9 ədədlərini kiçikdən böyüyə düz. Tətbiq tapşırığı: temperatur səhər −4°C, günorta 3°C olarsa, dəyişmə neçə dərəcədir?"
+    },
+    {
+      "title": "3. Mütləq qiymət",
+      "content": "Ədədin mütləq qiyməti onun ədəd oxunda sıfırdan məsafəsidir və mənfi olmur. |a| = a, əgər a ≥ 0; |a| = −a, əgər a < 0. Buna görə |−6| = 6 və |0| = 0.\nƏsas xassələr: |ab| = |a||b|; |a/b| = |a|/|b| (b ≠ 0); |a + b| ≤ |a| + |b|. |x − a| ifadəsi x ilə a arasındakı məsafəni göstərir.\nNümunə: |x − 3| = 2 tənliyi x-in 3-dən məsafəsinin 2 olduğunu bildirir. Deməli x = 1 və ya x = 5.\nTapşırıqlar: 1) |−12| + |4 − 9|-u hesabla. 2) |x + 1| = 4 tənliyini həll et. 3) |x − 2| < 3 bərabərsizliyini interval şəklində yaz."
+    },
+    {
+      "title": "4. n-ci dərəcədən kök və kökün xassələri",
+      "content": "n natural ədəd olduqda ⁿ√a, n-ci qüvvəti a olan ədədin əsas köküdür. n cütdürsə, a ≥ 0 olmalıdır və əsas kök mənfi olmur; məsələn, √25 = 5. n təkdirsə, a istənilən həqiqi ədəd ola bilər; məsələn, ∛(−8) = −2.\nKökaltı ifadə mənfi olmayan və kökaltı məxrəc sıfır olmayan hallarda: ⁿ√(ab) = ⁿ√a · ⁿ√b; ⁿ√(a/b) = ⁿ√a / ⁿ√b. Həmçinin (ⁿ√a)ⁿ = a; n cüt olduqda ⁿ√(aⁿ) = |a|, n tək olduqda ⁿ√(aⁿ) = a.\nNümunə: √(9·16) = √9·√16 = 3·4 = 12. ∛(−125) = −5.\nTapşırıqlar: 1) √144, ∛64 və ⁴√81-i hesabla. 2) √(25·4)-ü iki yolla yoxla. 3) √(x − 2) ifadəsinin həqiqi olması üçün x-in şərtini yaz."
+    },
+    {
+      "title": "5. Vuruğun kök altından çıxarılması və kök altına daxil edilməsi",
+      "content": "Kökaltı ifadədə tam n-ci qüvvət olan vuruğu kökdən çıxarmaq kökü sadələşdirir. n cüt olduqda çıxarılan vuruğun mütləq qiyməti nəzərə alınır: √(a²b) = |a|√b (b ≥ 0). n tək olduqda ∛(a³b) = a∛b.\nƏks istiqamətdə, a ≥ 0 üçün a√b = √(a²b). Ümumi qayda: a·ⁿ√b = ⁿ√(aⁿb), şərtlər kök indeksindən asılıdır.\nNümunə: √72 = √(36·2) = 6√2. 3√5 = √(9·5) = √45. ∛(−24) = ∛(−8·3) = −2∛3.\nTətbiq tapşırıqları: 1) √98 və √200-ü sadələşdir. 2) 2√7 ifadəsini bir kök altında yaz. 3) √(x²) ifadəsini x = −4 və x = 4 üçün müqayisə et."
+    },
+    {
+      "title": "6. Rasional üstlü qüvvət",
+      "content": "a > 0 və m/n ixtiyari rasional üst olduqda a^(m/n) = ⁿ√(a^m) = (ⁿ√a)^m. Məsələn, 16^(3/4) = (⁴√16)³ = 2³ = 8. Mənfi üst tərs ədədi göstərir: a^(−r) = 1/a^r (a ≠ 0). Sıfırdan fərqli a üçün a⁰ = 1.\nMüsbət əsaslar üçün qüvvətin xassələri qüvvət göstəriciləri rasional olduqda da doğrudur: a^r·a^s = a^(r+s); a^r/a^s = a^(r−s); (a^r)^s = a^(rs); (ab)^r = a^r b^r.\nNümunə: 8^(2/3) = (∛8)² = 2² = 4. 25^(−1/2) = 1/√25 = 1/5.\nTapşırıqlar: 1) 27^(2/3), 32^(2/5), 9^(−1/2)-ni hesabla. 2) x^(1/2)·x^(3/2)-i bir qüvvət kimi yaz (x > 0)."
+    },
+    {
+      "title": "7. Bilikləri tətbiq et",
+      "content": "Həll nümunəsi: √48 + √75 = √(16·3) + √(25·3) = 4√3 + 5√3 = 9√3.\nHəll nümunəsi: 4^(3/2) = (√4)³ = 2³ = 8. Rasional üstlü qüvvəti hesablarkən əvvəl kökü, sonra qüvvəti tapmaq çox vaxt rahatdır.\nMüstəqil iş: 1) √125 − √20-ni sadələşdir. 2) 81^(3/4)-ü hesabla. 3) |x − 4| = 1 tənliyini həll et. 4) Aşağıdakı ifadənin təyin şərtini yaz: √(2x + 6). 5) Özün bir kökaltı ifadə qur, onu sadələşdir və hər addımın səbəbini izah et.\nYoxlama: cüt indeksli kökün kökaltısı niyə mənfi ola bilməz? Rasional üstlü qüvvətdə məxrəc hansı kök dərəcəsini bildirir?"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "√(x²) ifadəsi bütün həqiqi x-lər üçün nəyə bərabərdir?",
+      "options": ["x", "|x|", "x²", "−|x|"],
+      "correctIndex": 1
+    },
+    {
+      "question": "27^(2/3) neçədir?",
+      "options": ["3", "6", "9", "18"],
+      "correctIndex": 2
+    },
+    {
+      "question": "√(x − 5) ifadəsinin həqiqi olması üçün hansı şərt lazımdır?",
+      "options": ["x < 5", "x ≤ 5", "x ≥ 5", "x ≠ 5"],
+      "correctIndex": 2
+    }
+  ]
+}

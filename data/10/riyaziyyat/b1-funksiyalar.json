@@ -1,0 +1,57 @@
+{
+  "title": "Funksiyalar",
+  "chapter": "Bölmə 1. Funksiyalar",
+  "duration": "50 dəq",
+  "xp": 40,
+  "sections": [
+    {
+      "title": "1. Funksiya və verilmə üsulları",
+      "content": "X çoxluğunun hər bir x elementinə Y çoxluğunun yeganə elementi uyğun qoyulursa, bu uyğunluq funksiya adlanır: y = f(x). x arqument, f(x) funksiyanın qiymətidir. Funksiya düstur, cədvəl, qrafik və ya sözlə təsvir edilə bilər.\nQrafik funksiya olmalıdırsa, şaquli xətt onu ən çoxu bir nöqtədə kəsməlidir. Eyni x-ə iki müxtəlif y uyğun gəlirsə, uyğunluq funksiya deyil.\nNümunə: f(x) = 2x − 3 üçün f(4) = 8 − 3 = 5. Cədvəldə x = 0, 1, 2 olduqda y = −3, −1, 1 alınır.\nTapşırıq: g(x) = x² + 1 üçün g(−2), g(0), g(3)-ü hesabla və uyğun qiymət cütlərini yaz."
+    },
+    {
+      "title": "2. Funksiyanın xassələri",
+      "content": "Funksiyanı təhlil edərkən təyin oblastı D(f), qiymətlər çoxluğu E(f), sıfırları, müsbət və mənfi olduğu intervallar, artma-azalma sahələri, məhdudluğu və ekstremumları araşdırılır. f(x) = 0 tənliyinin kökləri funksiyanın sıfırlarıdır.\nFunksiya x₁ < x₂ olduqda f(x₁) < f(x₂) şərtini ödəyirsə, həmin intervalda artandır; bərabərsizlik əks istiqamətdədirsə, azalandır. Ən böyük və ən kiçik qiymətlər maksimum və minimum adlanır.\nNümunə: f(x) = x² funksiyası (−∞; 0]-da azalır, [0; +∞)-də artır; minimumu f(0)=0-dır. Sıfırı x=0-dır.\nTapşırıq: f(x)=−2x+6 funksiyasının sıfırını tap, artma və azalma xarakterini müəyyən et, f(0)-ı hesabla."
+    },
+    {
+      "title": "3. Cüt və tək funksiyalar",
+      "content": "Təyin oblastı sıfıra nəzərən simmetrikdirsə və bütün uyğun x-lər üçün f(−x)=f(x) olarsa, funksiya cütdür; qrafiki Oy oxuna görə simmetrikdir. f(−x)=−f(x) olarsa, funksiya təkdir; qrafiki koordinat başlanğıcına görə simmetrikdir.\nNümunə: f(x)=x⁴+2 cütdür, çünki f(−x)=x⁴+2=f(x). g(x)=x³−x təkdir, çünki g(−x)=−x³+x=−g(x). f(x)=x²+x isə nə cüt, nə təkdir.\nTapşırıq: x⁶−3x², 2x³+x və x²+x ifadələrinin təyin etdiyi funksiyaların cüt, tək və ya heç biri olmadığını əsaslandır."
+    },
+    {
+      "title": "4. Əsas funksiyaların qrafikləri",
+      "content": "Əsas qrafikləri tanımaq daha mürəkkəb funksiyaları oxumağa kömək edir.\ny = c — üfüqi düz xətt; y = x — başlanğıcdan keçən düz xətt; y = x² — təpəsi (0;0) olan parabola; y = |x| — V şəkilli qrafik; y = 1/x — hiperbola, x ≠ 0; y = √x — x ≥ 0 üçün başlayış nöqtəsi (0;0) olan qrafik.\nNümunə: y=(x−2)² qrafiki y=x² parabolasının 2 vahid sağa köçürülmüş formasıdır və təpə nöqtəsi (2;0)-dır.\nTapşırıq: y=|x−1| qrafikinin təpəsini tap. y=1/x funksiyasının təyin oblastında hansı ədəd yoxdur?"
+    },
+    {
+      "title": "5. Qrafiklərin çevrilmələri",
+      "content": "y=f(x)+b qrafiki f qrafikinin b vahid şaquli sürüşməsidir: b>0 olduqda yuxarı, b<0 olduqda aşağı. y=f(x−a) qrafiki a vahid sağa, y=f(x+a) isə |a| vahid sola sürüşür.\ny=−f(x) qrafiki Ox oxuna, y=f(−x) isə Oy oxuna görə əks etdirmədir. y=af(x) şaquli ölçünü |a| dəfə dəyişir; y=f(ax) üfüqi ölçünü 1/|a| dəfə dəyişir.\nNümunə: y=2(x−1)²+3 funksiyasında y=x² qrafiki 1 vahid sağa, 3 vahid yuxarı köçürülüb və şaquli istiqamətdə 2 dəfə dartılıb. Təpə nöqtəsi (1;3)-dür.\nTapşırıq: y=−(x+2)²−1 qrafikinin y=x² qrafikinə nəzərən çevrilmələrini ardıcıllıqla təsvir et."
+    },
+    {
+      "title": "6. Mürəkkəb və tərs funksiya",
+      "content": "f(g(x)) mürəkkəb funksiyadır: əvvəl x-ə g funksiyası, sonra alınan nəticəyə f funksiyası tətbiq olunur. Məsələn, f(x)=x² və g(x)=x+1 olduqda f(g(x))=(x+1)².\nTərs funksiya f⁻¹ ilə işarə olunur və f⁻¹(f(x))=x şərtini ödəyir. Tərs funksiyanın qrafiki y=x düz xəttinə görə ilkin qrafikin simmetriyasıdır. Tərs funksiyanın mövcudluğu üçün ilkin funksiya seçilmiş oblastda birqiymətli olmalıdır.\nNümunə: f(x)=3x−6 üçün y=3x−6 tənliyindən x-i ayırırıq: x=(y+6)/3. Deməli f⁻¹(x)=(x+6)/3.\nTapşırıqlar: 1) f(x)=2x+1, g(x)=x² üçün f(g(x))-i tap. 2) f(x)=5x−10 funksiyasının tərsini tap və nəticəni yoxla."
+    },
+    {
+      "title": "7. Təyin oblastı və qiymətlər çoxluğu",
+      "content": "Təyin oblastını taparkən məxrəc sıfır olmamalı, cüt dərəcəli kökün daxilindəki ifadə mənfi olmamalı, loqarifmin arqumenti müsbət olmalıdır. Bu şərtlərin hamısı eyni vaxtda ödənməlidir.\nNümunə 1: f(x)=1/(x−4) üçün x≠4, yəni D(f)=ℝ\\{4}. Nümunə 2: g(x)=√(2x+6) üçün 2x+6≥0, deməli D(g)=[−3;+∞), qiymətlər çoxluğu [0;+∞)-dir.\nKvadrat funksiya üçün qrafikin təpə nöqtəsi qiymətlər çoxluğunu tapmağa kömək edir. y=(x−1)²−4 funksiyasının minimumu −4-dür, buna görə E(f)=[−4;+∞).\nTapşırıq: h(x)=√(5−x) və p(x)=1/(x²−9) funksiyalarının təyin oblastlarını tap."
+    },
+    {
+      "title": "Müstəqil tətbiq",
+      "content": "1) f(x)=x²−4 funksiyasının sıfırlarını və qiymətlər çoxluğunu tap. 2) y=|x+3|−2 qrafikinin təpəsini müəyyən et. 3) g(x)=4x+8 funksiyasının tərsini tap. 4) h(x)=√(x−1)/(x−3) funksiyasının təyin oblastını yaz. 5) Özün cüt funksiya nümunəsi qur və f(−x)=f(x) bərabərliyi ilə yoxla.\nÖzünü yoxla: funksiya anlayışında “yeganə qiymət” nə üçün vacibdir? Qrafik çevrilmələrində əvvəl üfüqi, sonra şaquli sürüşməni təsvir etməyi bacarırsanmı?"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "f(x)=x² funksiyası hansı simmetriyaya malikdir?",
+      "options": ["Oy oxuna görə simmetrikdir", "Başlanğıca görə simmetrikdir", "Simmetriyası yoxdur", "Ox oxuna paraleldir"],
+      "correctIndex": 0
+    },
+    {
+      "question": "f(x)=3x−6 funksiyasının tərs funksiyası hansıdır?",
+      "options": ["3x+6", "(x+6)/3", "(x−6)/3", "6−3x"],
+      "correctIndex": 1
+    },
+    {
+      "question": "√(2x+4) funksiyasının təyin oblastı hansıdır?",
+      "options": ["x ≤ −2", "x ≥ −2", "x > 2", "Bütün həqiqi ədədlər"],
+      "correctIndex": 1
+    }
+  ]
+}

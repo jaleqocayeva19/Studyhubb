@@ -9,7 +9,13 @@
   ];
   const localTasks = [
     { id: "offline-function-graph", title: "Funksiya Qrafiki Qurucusu", subject: "Riyaziyyat", topic: "Kvadrat və xətti funksiyalar" },
-    { id: "offline-accelerated-motion", title: "Bərabərtəcilli Hərəkət Simulyatoru", subject: "Fizika", topic: "Başlanğıc sürət və təcil" }
+    { id: "offline-accelerated-motion", title: "Bərabərtəcilli Hərəkət Simulyatoru", subject: "Fizika", topic: "Başlanğıc sürət və təcil" },
+    { id: "organic-reaction-vial", title: "Üzvi Birləşmələrin Təyini Reaksiyaları", subject: "Kimya", topic: "Sınaq şüşəsində keyfiyyət reaksiyaları" },
+    { id: "ethanol-dehydration-reactor", title: "Spirtlərin Dehidratlaşma Temperatur Reaktoru", subject: "Kimya", topic: "Etanolun dehidratlaşması" },
+    { id: "function-transformations-lab", title: "Funksiyaların Qrafik Çevrilmələri Laboratoriyası", subject: "Riyaziyyat", topic: "Funksiya çevrilmələri" },
+    { id: "polynomial-roots-simulator", title: "Çoxhədlilərin Kökləri və Bezu Teoremi Simulyatoru", subject: "Riyaziyyat", topic: "Kub çoxhədlilər" },
+    { id: "number-line-roots-visualizer", title: "Ədəd Oxu, İntervallar və n-ci Dərəcədən Kök Vizualizatoru", subject: "Riyaziyyat", topic: "İntervallar və köklər" },
+    { id: "inclined-plane-friction", title: "Meyilli Müstəvidə Hərəkət və Sürtünmə Qüvvəsi", subject: "Fizika", topic: "Nyuton qanunları və sürtünmə" }
   ];
   let completedIds = [];
   let storageMessage = "";
@@ -43,7 +49,7 @@
   }
 
   function renderExternalCard(tool) {
-    return `<article class="lab-card external-lab-card">
+    return `<article class="lab-card external-lab-card" data-lab-subject="${escapeHtml(tool.subject)}">
       <div class="lab-card-heading"><span class="lab-tool-icon" style="--lab-accent:${tool.color}">${tool.icon}</span><span class="lab-provider">${escapeHtml(tool.provider)}</span></div>
       <p class="eyebrow">${escapeHtml(tool.subject)} · ${escapeHtml(tool.topic)}</p>
       <h3>${escapeHtml(tool.subject)} — ${escapeHtml(tool.topic)}</h3><p class="lab-description">${escapeHtml(tool.description)}</p>
@@ -52,7 +58,7 @@
   }
 
   function renderFunctionLab() {
-    return `<article class="lab-card offline-lab-card">
+    return `<article class="lab-card offline-lab-card" data-lab-subject="Riyaziyyat">
       <div class="lab-card-heading"><span class="lab-tool-icon" style="--lab-accent:#7950F2">∿</span><span class="offline-badge"><span></span> Oflayn · daxili simulyasiya</span></div>
       <p class="eyebrow">Riyaziyyat · Kvadrat və xətti funksiyalar</p>
       <h3>Funksiya Qrafiki Qurucusu</h3>
@@ -71,12 +77,13 @@
       </div>
       <p class="function-formula" id="function-graph-formula">y = 1.0x² + 0.0x + 0.0</p>
       <div class="lab-canvas-frame"><canvas id="function-graph-canvas" width="760" height="360" aria-label="Funksiya qrafikinin koordinat müstəvisində təsviri"></canvas></div>
+      <div class="motion-controls"><button class="secondary-button" type="button" data-function-action="reset">Sıfırla ↺</button></div>
       <div class="lab-completion-row"><p class="lab-task-status" data-lab-status="${localTasks[0].id}" role="status">${isCompleted(localTasks[0].id) ? "Tapşırıq tamamlanıb." : "Qrafiki dəyişmək üçün sürgülərdən istifadə et."}</p>${completionButton(localTasks[0].id, true)}</div>
     </article>`;
   }
 
   function renderMotionLab() {
-    return `<article class="lab-card offline-lab-card">
+    return `<article class="lab-card offline-lab-card" data-lab-subject="Fizika">
       <div class="lab-card-heading"><span class="lab-tool-icon" style="--lab-accent:#F77F00">↗</span><span class="offline-badge"><span></span> Oflayn · daxili simulyasiya</span></div>
       <p class="eyebrow">Fizika · Kinematika</p>
       <h3>Bərabərtəcilli Hərəkət Simulyatoru</h3>
@@ -104,12 +111,14 @@
     const tasks = externalTools.concat(localTasks);
     const completedCount = tasks.filter((task) => isCompleted(task.id)).length;
     const status = `<p class="lab-storage-error" role="${storageMessage ? "alert" : "status"}"${storageMessage ? "" : " hidden"}>${escapeHtml(storageMessage)}</p>`;
+    const newSimulations = window.STUDYHUB_SIMULATIONS.render(completionButton);
     return `<div class="labs-page">
       <div class="section-heading labs-section-heading" style="margin-top:0"><div><p class="hero-kicker">ARAŞDIR · SINA · KƏŞF ET</p><h1 class="page-title">Laboratoriyalar</h1><p class="page-intro">İnteraktiv alətlərlə fənləri araşdır və daxili simulyasiyaları internet olmadan sına.</p></div><div class="labs-progress-pill"><span>Ümumi XP</span><strong id="labs-total-xp">${Number(totalXp) || 0}</strong></div></div>
       ${status}
+      <div class="labs-filter-row"><label for="lab-subject-filter">Fənn üzrə süzgəc</label><select id="lab-subject-filter"><option value="all">Bütün fənlər</option><option value="Fizika">Fizika</option><option value="Kimya">Kimya</option><option value="Riyaziyyat">Riyaziyyat</option></select></div>
       <section class="offline-lab-section">
-        <div class="labs-section-title"><div><p class="eyebrow">İNTERNETSİZ İŞLƏYİR</p><h2>Daxili simulyasiyalar</h2><p>İki interaktiv laboratoriya bu səhifədə, internet bağlantısı olmadan da işləyir.</p></div><span class="labs-completion-count">${completedCount} / ${tasks.length} tamamlandı</span></div>
-        <div class="lab-grid internal-lab-grid">${renderFunctionLab()}${renderMotionLab()}</div>
+        <div class="labs-section-title"><div><p class="eyebrow">İNTERNETSİZ İŞLƏYİR</p><h2>Daxili simulyasiyalar</h2><p>Bütün daxili laboratoriyalar şəbəkə bağlantısı olmadan da işləyir.</p></div><span class="labs-completion-count">${completedCount} / ${tasks.length} tamamlandı</span></div>
+        <div class="lab-grid internal-lab-grid">${renderFunctionLab()}${renderMotionLab()}${newSimulations}</div>
       </section>
       <section class="external-lab-section">
         <div class="labs-section-title"><div><p class="eyebrow">XARİCİ İNTERAKTİV ALƏTLƏR</p><h2>Fənn laboratoriyaları</h2><p>Rəsmi PhET, GeoGebra və Desmos səhifələri yeni tabda açılır.</p></div></div>
@@ -187,6 +196,7 @@
     if (!canvas) return;
     const modeSelect = activeRoot.querySelector("#function-graph-mode");
     const formula = activeRoot.querySelector("#function-graph-formula");
+    const resetButton = activeRoot.querySelector('[data-function-action="reset"]');
     const sliders = [...activeRoot.querySelectorAll("[data-function-slider]")];
     const sets = [...activeRoot.querySelectorAll("[data-function-set]")];
     function values() {
@@ -270,6 +280,17 @@
     bind(modeSelect, "change", () => {
       sets.forEach((set) => { set.hidden = set.dataset.functionSet !== modeSelect.value; });
       draw();
+    });
+    bind(resetButton, "click", () => {
+      modeSelect.value = "quadratic";
+      sliders.forEach((slider) => { slider.value = slider.defaultValue; });
+      sets.forEach((set) => { set.hidden = set.dataset.functionSet !== "quadratic"; });
+      sliders.forEach((slider) => {
+        const output = activeRoot.querySelector(`[data-function-value="${slider.dataset.functionSlider}"]`);
+        if (output) output.value = Number(slider.value).toFixed(1);
+      });
+      draw();
+      markReady(localTasks[0].id, "Qrafik sıfırlandı. Sürgüləri dəyişib tapşırığı tamamla.");
     });
     bind(window, "resize", draw);
     draw();
@@ -428,8 +449,16 @@
     activeRoot.querySelectorAll("[data-lab-complete]").forEach((button) => {
       bind(button, "click", () => completeTask(button.dataset.labComplete));
     });
+    const subjectFilter = activeRoot.querySelector("#lab-subject-filter");
+    bind(subjectFilter, "change", () => {
+      activeRoot.querySelectorAll("[data-lab-subject]").forEach((card) => {
+        card.hidden = subjectFilter.value !== "all" && card.dataset.labSubject !== subjectFilter.value;
+      });
+    });
     initializeFunctionLab();
     initializeMotionLab();
+    const cleanupSimulations = window.STUDYHUB_SIMULATIONS.initialize(activeRoot, bind, markReady);
+    if (cleanupSimulations) eventBindings.push(cleanupSimulations);
   }
 
   window.STUDYHUB_LABS = { render, initialize };

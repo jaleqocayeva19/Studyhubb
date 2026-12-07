@@ -8,11 +8,31 @@ window.STUDYHUB_DATA = {
     { number: 6, subjects: ["Azərbaycan dili", "Riyaziyyat", "Təbiət", "İngilis dili", "Tarix", "İnformatika"] },
     { number: 7, subjects: ["Azərbaycan dili", "Cəbr", "Həndəsə", "Fizika", "Kimya", "Biologiya", "Tarix", "İngilis dili", "İnformatika"] },
     { number: 8, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Riyaziyyat", "Cəbr", "Həndəsə", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] },
-    { number: 9, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Cəbr", "Həndəsə", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] },
+    { number: 9, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Riyaziyyat", "Cəbr", "Həndəsə", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] },
     { number: 10, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Riyaziyyat", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] },
     { number: 11, subjects: ["Azərbaycan dili", "Ədəbiyyat", "Riyaziyyat", "Fizika", "Kimya", "Biologiya", "Tarix", "Coğrafiya", "İngilis dili", "İnformatika"] }
   ],
   curricula: {
+    "9": {
+      "Riyaziyyat": [
+        { id: "I", title: "Bölmə 1. n-ci dərəcədən kök. Rasional üstlü qüvvət", lessons: [{ code: "1", title: "Kök və rasional üstlü qüvvət — tam dərs", file: "data/9/riyaziyyat/b1-kok-rasional-ust.json" }] },
+        { id: "II", title: "Bölmə 2. Çevrə", lessons: [{ code: "2", title: "Çevrə" }] },
+        { id: "III", title: "Bölmə 3. Funksiyalar. Qrafiklər", lessons: [{ code: "3", title: "Funksiyalar və qrafiklər" }] },
+        { id: "IV", title: "Bölmə 4. Çevrənin tənliyi", lessons: [{ code: "4", title: "Çevrənin tənliyi" }] },
+        { id: "V", title: "Bölmə 5. Tənliklər. Tənliklər sistemi", lessons: [{ code: "5", title: "Tənliklər və tənliklər sistemi" }] },
+        { id: "VI", title: "Bölmə 6. Çoxbucaqlılar", lessons: [{ code: "6", title: "Çoxbucaqlılar" }] },
+        { id: "VII", title: "Bölmə 7. Bərabərsizliklər", lessons: [{ code: "7", title: "Bərabərsizliklər" }] },
+        { id: "VIII", title: "Bölmə 8. Vektorlar", lessons: [{ code: "8", title: "Vektorlar" }] },
+        { id: "IX", title: "Bölmə 9. Ədədi ardıcıllıqlar", lessons: [{ code: "9", title: "Ədədi ardıcıllıqlar" }] },
+        { id: "X", title: "Bölmə 10. Məlumatın təqdimi. Birləşmələr. Ehtimal", lessons: [{ code: "10", title: "Məlumat, birləşmələr və ehtimal" }] }
+      ],
+      "Azərbaycan dili": [
+        { id: "I", title: "Bölmə 1. Məktəb və fərd", lessons: [{ code: "1", title: "Məktəb və fərd — oxu, dil qaydaları və tapşırıqlar", file: "data/9/azerbaycan-dili/unit-1-mekteb-ve-ferd.json" }] },
+        { id: "II", title: "Bölmə 2. Cəmiyyət və mədəniyyət", lessons: [{ code: "2", title: "Cəmiyyət və mədəniyyət" }] },
+        { id: "III", title: "Bölmə 3. Tarixi abidələr", lessons: [{ code: "3", title: "Tarixi abidələr" }] },
+        { id: "IV", title: "Bölmə 4. Mənəviyyat cəmiyyətin təməlidir", lessons: [{ code: "4", title: "Mənəviyyat cəmiyyətin təməlidir" }] }
+      ]
+    },
     "10": {
       "Fizika": [
         {
@@ -106,17 +126,7 @@ window.STUDYHUB_DATA = {
         {
           id: "I",
           title: "Bölmə 1. Funksiyalar",
-          lessons: [
-            { code: "1.1", title: "Funksiya və onun verilmə üsulları", file: "data/10/riyaziyyat/1-1-funksiya-verilme-usullari.json" },
-            { code: "1.2", title: "Funksiyaların xassələri", file: "data/10/riyaziyyat/1-2-funksiyalarin-xasseleri.json" },
-            { code: "1.3", title: "Cüt funksiya, tək funksiya" },
-            { code: "1.4", title: "Bəzi funksiyaların qrafiki və xassələri" },
-            { code: "1.5", title: "Hissə-hissə verilmiş funksiyalar" },
-            { code: "1.6", title: "Qrafiklərin çevrilmələri" },
-            { code: "1.7", title: "Mürəkkəb funksiya" },
-            { code: "1.8", title: "Tərs funksiya" },
-            { code: "1.9", title: "Bəzi funksiyaların təyin oblastı və qiymətlər çoxluğu" }
-          ]
+          lessons: [{ code: "1", title: "Funksiyalar — bütün mövzuların izahı", file: "data/10/riyaziyyat/b1-funksiyalar.json" }]
         },
         { id: "II", title: "Bölmə 2. Fəzada nöqtə, düz xətt, müstəvi", lessons: [{ code: "2", title: "Fəzada nöqtə, düz xətt, müstəvi" }] },
         { id: "III", title: "Bölmə 3. Triqonometrik ifadələr və onların çevrilmələri", lessons: [{ code: "3", title: "Triqonometrik ifadələr və onların çevrilmələri" }] },
@@ -206,17 +216,7 @@ window.STUDYHUB_DATA = {
         {
           id: "I",
           title: "Bölmə 1. Çoxhədlilər",
-          lessons: [
-            { code: "1.1", title: "Çoxhədlilər və əsas anlayışlar", file: "data/11/riyaziyyat/1-1-coxhadliler-esas-anlayislar.json" },
-            { code: "1.2", title: "Çoxhədlinin çoxhədliyə bölünməsi və sintetik bölmə", file: "data/11/riyaziyyat/1-2-coxhadlinin-bolunmesi.json" },
-            { code: "1.3", title: "Qalıq haqqında teorem (Bezu teoremi)" },
-            { code: "1.4", title: "Çoxhədlinin vuruqları haqqında teorem" },
-            { code: "1.5", title: "Rasional köklərin tapılması" },
-            { code: "1.6", title: "Kompleks ədədlər haqqında" },
-            { code: "1.7", title: "Cəbrin əsas teoremi" },
-            { code: "1.8", title: "Çoxhədli funksiya" },
-            { code: "1.9", title: "Rasional funksiya" }
-          ]
+          lessons: [{ code: "1", title: "Çoxhədlilər — anlayışlar, düsturlar və teoremlər", file: "data/11/riyaziyyat/b1-coxhadliler.json" }]
         },
         { id: "II", title: "Bölmə 2. Fəzada vektorlar", lessons: [{ code: "2", title: "Fəzada vektorlar" }] },
         { id: "III", title: "Bölmə 3. Limit", lessons: [{ code: "3", title: "Limit" }] },
@@ -227,6 +227,34 @@ window.STUDYHUB_DATA = {
         { id: "VIII", title: "Bölmə 8. İnteqral", lessons: [{ code: "8", title: "İnteqral" }] },
         { id: "IX", title: "Bölmə 9. Statistika və ehtimal", lessons: [{ code: "9", title: "Statistika və ehtimal" }] },
         { id: "X", title: "Bölmə 10. Tənliklər, bərabərsizliklər, tənliklər sistemi", lessons: [{ code: "10", title: "Tənliklər, bərabərsizliklər, tənliklər sistemi" }] }
+      ],
+      "Kimya": [
+        {
+          id: "I",
+          title: "I Hissə. Oksigenli üzvi birləşmələr",
+          lessons: [
+            { code: "1", title: "Fəsil 1. Spirtlər və fenollar — tam dərs", file: "data/11/kimya/ch1-spirtler-fenollar.json" },
+            { code: "2", title: "Fəsil 2. Aldehidlər (Praktik iş - 1)" },
+            { code: "3", title: "Fəsil 3. Karbon turşuları və onların törəmələri: efirlər, yağlar, sabun" },
+            { code: "4", title: "Fəsil 4. Karbohidratlar (Praktik iş - 2)" }
+          ]
+        },
+        {
+          id: "II",
+          title: "II Hissə. Azotlu üzvi birləşmələr",
+          lessons: [{ code: "5", title: "Fəsil 5. Nitrobirləşmələr, aminlər (anilin), aminturşular və zülallar" }]
+        },
+        {
+          id: "III",
+          title: "III Hissə. İrimolekullu birləşmələr",
+          lessons: [{ code: "6", title: "Fəsil 6. Polimerlər, kauçuklar, liflər və ekologiya (Praktik iş - 3)" }]
+        }
+      ],
+      "Azərbaycan dili": [
+        { id: "I", title: "Bölmə 1. Dil və ünsiyyət", lessons: [{ code: "1", title: "Dil və ünsiyyət — mətnlər və ədəbi dil normaları", file: "data/11/azerbaycan-dili/unit-1-dil-ve-unsiyyet.json" }] },
+        { id: "II", title: "Bölmə 2. Təbiət və biz", lessons: [{ code: "2", title: "Təbiət və biz" }] },
+        { id: "III", title: "Bölmə 3. İnsan və cəmiyyət", lessons: [{ code: "3", title: "İnsan və cəmiyyət" }] },
+        { id: "IV", title: "Bölmə 4. Vətən, torpaq, yurd...", lessons: [{ code: "4", title: "Vətən, torpaq, yurd..." }] }
       ]
     }
   },

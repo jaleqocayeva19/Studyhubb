@@ -1,0 +1,61 @@
+{
+  "title": "Çoxhədlilər",
+  "chapter": "Bölmə 1. Çoxhədlilər",
+  "duration": "55 dəq",
+  "xp": 45,
+  "sections": [
+    {
+      "title": "1. Əsas anlayışlar və əməliyyatlar",
+      "content": "Bir dəyişənli çoxhədli P(x)=aₙxⁿ+aₙ₋₁xⁿ⁻¹+…+a₁x+a₀ şəklindədir; əmsallar sabit, qüvvət göstəriciləri mənfi olmayan tam ədədlərdir. Sıfırdan fərqli ən böyük qüvvət çoxhədlinin dərəcəsi, onun əmsalı baş əmsal, a₀ isə sərbəst həddir.\nEyni dərəcəli hədlər toplanır. Çoxhədliləri vurarkən paylama qanunu tətbiq edilir. deg(PQ)=deg(P)+deg(Q), əgər P və Q sıfır çoxhədli deyilsə.\nNümunə: (2x²−x+3)+(x²+4x−1)=3x²+3x+2. (x+2)(x−3)=x²−x−6.\nTapşırıq: P(x)=−3x⁴+2x−7 üçün dərəcə, baş əmsal və sərbəst həddi göstər; sonra P(1)-i hesabla."
+    },
+    {
+      "title": "2. Çoxhədlinin bölünməsi və Hörner sxemi",
+      "content": "P(x) çoxhədlisini sıfır olmayan D(x)-ə böldükdə yeganə P(x)=D(x)Q(x)+R(x) yazılışı alınır; R=0 və ya deg(R)<deg(D). Xətti x−a böləninə bölmədə Hörner sxemi əmsallarla sürətli hesablamadır.\nNümunə: P(x)=2x³−3x²+4x−5-i x−2-yə bölək. Hörner addımları: aşağı 2; 2·2=4, −3+4=1; 1·2=2, 4+2=6; 6·2=12, −5+12=7. Q(x)=2x²+x+6, qalıq 7. Yoxlama: (x−2)(2x²+x+6)+7=P(x).\nTapşırıq: x³−4x²+x+6-nı x−2-yə Hörner sxemi ilə böl və qisməti yoxla."
+    },
+    {
+      "title": "3. Qalıq teoremi və Bezu teoremi",
+      "content": "Qalıq teoremi: P(x) çoxhədlisini x−a-ya böldükdə qalıq P(a)-ya bərabərdir. Bezu teoreminə uyğun olaraq P(a)=0 olarsa, x−a P(x)-in vuruğudur.\nNümunə: P(x)=x³−4x+3 üçün P(1)=1−4+3=0. Deməli x−1 vuruqdur və P(x)=(x−1)(x²+x−3).\nBu teoremlər bölməni tam aparmadan qalıq və vuruq olub-olmamasını yoxlamağa imkan verir.\nTapşırıqlar: 1) P(x)=2x³+x−5 çoxhədlinin x−2-yə bölünməsindən qalığı tap. 2) x+1-in x³−1 çoxhədlinin vuruğu olub-olmadığını yoxla."
+    },
+    {
+      "title": "4. Vuruqlar teoremi",
+      "content": "x−a ifadəsi P(x)-in vuruğudursa və yalnız o halda P(a)=0 olur. Çoxhədlini vuruqlara ayırmaq üçün əvvəl mümkün tam kökləri yoxlamaq, sonra uyğun xətti vuruğu ayırmaq olar.\nNümunə: P(x)=x³−6x²+11x−6. P(1)=0 olduğuna görə x−1 vuruqdur. Bölmə nəticəsində x²−5x+6 alınır, o da (x−2)(x−3)-ə ayrılır. Beləliklə P(x)=(x−1)(x−2)(x−3).\nTapşırıq: x³−4x²+x+6 çoxhədlisini mümkün tam kökləri sınaqdan keçirərək vuruqlara ayır."
+    },
+    {
+      "title": "5. Rasional köklər",
+      "content": "Tam əmsallı aₙxⁿ+…+a₀ çoxhədlinin p/q şəklində yazılmış rasional kökü varsa, p sərbəst həddin, q isə baş əmsalın bölənidir; p və q qarşılıqlı sadə seçilir. Bu, mümkün namizədlərin siyahısını verir, lakin hər namizəd P(x)=0-da yoxlanmalıdır.\nNümunə: 2x³−3x²−8x+12 üçün tam kök namizədləri ±1, ±2, ±3, ±4, ±6, ±12-dir. P(2)=0 olduğundan 2 kökdür; sonra Hörner üsulu ilə qalan vuruqları tapmaq olar.\nTapşırıqlar: 1) x³−2x²−5x+6 üçün mümkün rasional kökləri sadala. 2) Sınaqla 1-in kök olduğunu yoxla və bölməni davam etdir."
+    },
+    {
+      "title": "6. Kompleks ədədlər",
+      "content": "i²=−1 şərtini ödəyən i xəyali vahiddir. Kompleks ədəd z=a+bi şəklində yazılır; a həqiqi, b xəyali hissənin əmsalıdır. İki kompleks ədəd yalnız uyğun həqiqi və xəyali hissələri bərabər olduqda eynidir.\nToplama: (a+bi)+(c+di)=(a+c)+(b+d)i. Vurma zamanı i²=−1 istifadə edilir. Qoşma ədəd z̄=a−bi, modul isə |z|=√(a²+b²)-dir.\nNümunə: (2+3i)(1−i)=2−2i+3i−3i²=5+i. |3−4i|=5.\nTapşırıqlar: 1) (4−i)+(−2+5i)-ni hesabla. 2) (1+2i)(3−i)-ni sadələşdir. 3) 2+7i ədədinin qoşmasını və modulunu tap."
+    },
+    {
+      "title": "7. Cəbrin əsas teoremi",
+      "content": "Cəbrin əsas teoreminə görə dərəcəsi n olan hər kompleks əmsallı çoxhədlinin kompleks ədədlər çoxluğunda çoxluğu nəzərə alınmaqla n kökü var. Həqiqi əmsallı çoxhədlinin qeyri-həqiqi kökləri qoşma cütlər şəklində yaranır.\nMəsələn, x²+1=0 tənliyinin həqiqi kökü yoxdur, kompleks kökləri i və −i-dir. x²−2x+1=(x−1)² çoxhədlisinin 1 kökü ikiqat kök kimi sayılır.\nTeorem köklərin mövcudluğunu bildirir; kökləri tapmaq üçün əlavə üsullar — vuruqlara ayırma, düstur və ya ədədi üsullar lazım ola bilər.\nTapşırıq: x²−4x+5=0 tənliyinin diskriminantını və kompleks köklərini tap."
+    },
+    {
+      "title": "8. Çoxhədli funksiyalar",
+      "content": "P(x) çoxhədli olduqda y=P(x) funksiyası çoxhədli funksiya adlanır. Hər çoxhədli funksiya bütün həqiqi x-lər üçün təyin olunub və qrafiki fasiləsizdir. P(x)=0 tənliyinin həqiqi kökləri qrafikin Ox oxu ilə kəsişmə nöqtələrinin absisləridir.\nBaş hədd yüksək |x| qiymətlərində davranışı müəyyən edir. Cüt dərəcədə hər iki ucdakı istiqamət baş əmsalın işarəsindən asılı olaraq eyni, tək dərəcədə isə əks olur.\nNümunə: P(x)=(x−1)(x+2) funksiyasının sıfırları 1 və −2-dir; qrafik Ox oxunu bu absislərdə kəsir.\nTapşırıq: x³−x funksiyasını vuruqlara ayır, sıfırlarını tap və qrafikin Ox ilə kəsişmələrini qeyd et."
+    },
+    {
+      "title": "9. Rasional funksiyalar və yekun tətbiq",
+      "content": "Rasional funksiya iki çoxhədlinin nisbətidir: f(x)=P(x)/Q(x), burada Q(x)≠0. Təyin oblastından məxrəci sıfır edən qiymətlər çıxarılır. Surət və məxrəcdə ortaq vuruq ixtisar olunsa belə, həmin ilkin qadağan qiymət oblastdan silinmiş qalır.\nNümunə: f(x)=(x²−1)/(x−1)=(x−1)(x+1)/(x−1)=x+1, lakin x≠1. Qrafikdə x=1-də boş nöqtə yaranır.\nMüstəqil iş: 1) x³−3x²−4x+12-ni mümkün tam köklərlə vuruqlara ayır. 2) x²+4=0 tənliyini kompleks ədədlərdə həll et. 3) (x²−9)/(x−3) funksiyasının oblastını və sadələşmiş ifadəsini yaz. 4) Teoremlərdən hansının kökü, hansının qalıq və vuruğu yoxlamağa kömək etdiyini izah et."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "P(x)-in x−a-ya bölünməsindən qalıq nədir?",
+      "options": ["P(−a)", "P(a)", "P′(a)", "0 həmişə"],
+      "correctIndex": 1
+    },
+    {
+      "question": "x−2 P(x)-in vuruğudursa, hansı bərabərlik doğrudur?",
+      "options": ["P(−2)=0", "P(2)=0", "P(0)=2", "P(2)=1"],
+      "correctIndex": 1
+    },
+    {
+      "question": "f(x)=(x²−4)/(x−2) funksiyasının ilkin təyin oblastında hansı x qadağandır?",
+      "options": ["−2", "0", "2", "4"],
+      "correctIndex": 2
+    }
+  ]
+}
