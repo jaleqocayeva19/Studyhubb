@@ -191,6 +191,9 @@
     const user = getAuthUser();
     const firstName = user ? user.name.trim().split(/\s+/)[0] : "";
     const isTeacher = Boolean(user && user.role === "teacher");
+    const teacherSubjects = isTeacher
+      ? user.subjects.map((subject) => `${subject.trim().charAt(0).toLocaleUpperCase("az-AZ")}${subject.trim().slice(1)}`).join(", ")
+      : "";
     const gradeCards = data.grades.map((grade, index) => `
       <button class="grade-card" type="button" data-action="select-grade" data-value="${grade.number}">
         <span class="grade-card-top">
@@ -206,8 +209,8 @@
       <section class="hero">
         <div class="hero-copy">
           <p class="hero-kicker">Hər gün bir az daha irəli</p>
-          <h1>${user ? `Salam, ${escapeHtml(firstName)}!` : "Öyrənmək sənin"}<br>${isTeacher ? "təcrübənlə paylaş." : "super gücündür."}</h1>
-          <p>${isTeacher ? `${escapeHtml(user.teacherStatus)} · ${escapeHtml(user.subjects.join(", "))} müəllim profili.` : user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${escapeHtml(user.schoolName)} məktəbində öyrənməyə davam et.` : "Bu gün maraqlandığın mövzunu seç və öz tempinlə kəşf etməyə başla."}</p>
+          <h1>${user ? `Salam, ${escapeHtml(firstName)}!` : "Öyrənmək sənin"}<br>${isTeacher ? "Təcrübəni paylaş." : "super gücündür."}</h1>
+          <p>${isTeacher ? `${escapeHtml(user.teacherStatus)} · ${escapeHtml(teacherSubjects)} müəllimi` : user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${escapeHtml(user.schoolName)} məktəbində öyrənməyə davam et.` : "Bu gün maraqlandığın mövzunu seç və öz tempinlə kəşf etməyə başla."}</p>
           <button class="primary-button" type="button" data-action="${isTeacher ? "open-planner" : "continue-learning"}">${isTeacher ? "Dərs cədvəlimə bax" : "Dərslərə bax"} <span aria-hidden="true">→</span></button>
         </div>
         <div class="hero-art" aria-hidden="true"><span>✦</span></div>

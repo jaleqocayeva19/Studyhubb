@@ -110,7 +110,7 @@
       const response = await fetch("/api/mentor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, page }),
+        body: JSON.stringify({ prompt: question, pageText: page.text, context: { title: page.title } }),
         signal: controller.signal
       });
       if (!response.ok) throw new Error(`StudyHub AI endpoint HTTP ${response.status}`);
