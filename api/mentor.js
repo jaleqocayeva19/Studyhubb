@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Yalnız POST sorğuları dəstəklənir." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({
       error: "AI Mentor server konfiqurasiyası tamamlanmayıb.",
@@ -68,7 +68,18 @@ module.exports = async function handler(req, res) {
 
       if (!response.ok) {
         const details = await response.text();
-        const error = new Error(`Gemini API HTTP ${response.status}${details ? `: ${details}` : ""}`);
+        let errorMessage = `Gemini API HTTP ${response.status}`;
+        if (details) {
+          try {
+            const result = JSON.parse(details);
+            if (result.error && typeof result.error.message === "string") {
+              errorMessage = result.error.message;
+            }
+          } catch (parseError) {
+            errorMessage = details;
+          }
+        }
+        const error = new Error(errorMessage);
         error.statusCode = response.status;
         throw error;
       }

@@ -113,8 +113,17 @@
         body: JSON.stringify({ prompt: question, pageText: page.text, context: { title: page.title } }),
         signal: controller.signal
       });
-      if (!response.ok) throw new Error(`StudyHub AI endpoint HTTP ${response.status}`);
-      const result = await response.json();
+      let result;
+      try {
+        result = await response.json();
+      } catch (error) {
+        if (!response.ok) throw new Error(`StudyHub AI endpoint HTTP ${response.status}`);
+        throw error;
+      }
+      if (!response.ok) {
+        const errorMessage = result && typeof result.error === "string" ? result.error.trim() : "";
+        throw new Error(errorMessage || `StudyHub AI endpoint HTTP ${response.status}`);
+      }
       if (typeof result.answer !== "string" || !result.answer.trim()) throw new Error("StudyHub AI endpoint boş cavab qaytardı.");
       return result.answer.trim();
     } finally {
@@ -143,20 +152,24 @@
         pending.textContent = await askServerMentor(normalized, page);
         status.textContent = "AI Mentor serveri ilə cavablandı";
       } catch (error) {
+        let fallbackError = null;
         if (key) {
           try {
             pending.textContent = await askGemini(key, normalized, page);
-            status.textContent = "Fərdi Gemini açarı ilə cavablandı";
+            status.textContent = `Server xətası (${error.message}) · fərdi Gemini açarı ilə cavablandı`;
             return;
-          } catch (fallbackError) {
-            console.error("Fərdi Gemini sorğusu alınmadı.", fallbackError);
-            error = fallbackError;
+          } catch (caughtFallbackError) {
+            console.error("Fərdi Gemini sorğusu alınmadı.", caughtFallbackError);
+            fallbackError = caughtFallbackError;
           }
         }
         pending.textContent = offlineExplanation(normalized, page);
+        const errorMessage = fallbackError
+          ? `${error.message}; fərdi açarla xəta: ${fallbackError.message}`
+          : error.message;
         status.textContent = error.name === "AbortError"
           ? "AI Mentor sorğusunun vaxtı keçdi · səhifə əsaslı oflayn cavab göstərilir"
-          : `AI Mentor sorğusu alınmadı (${error.message}) · səhifə əsaslı cavab göstərilir`;
+          : `AI Mentor sorğusu alınmadı (${errorMessage}) · səhifə əsaslı cavab göstərilir`;
         console.error("AI Mentor cavabı alınmadı.", error);
       }
     } finally {
