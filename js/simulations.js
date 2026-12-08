@@ -139,15 +139,19 @@
       ${completionRow(id, completionButton, "Parametrləri seç, hərəkəti başladıb vektorları müşahidə et.")}</article>`;
   }
 
-  function render(completionButton) {
-    return [
-      renderOrganic(completionButton),
-      renderDehydration(completionButton),
-      renderTransformations(completionButton),
-      renderPolynomial(completionButton),
-      renderNumberLine(completionButton),
-      renderIncline(completionButton)
-    ].join("");
+  function render(completionButton, excludedIds) {
+    const cards = [
+      [taskIds.organic, renderOrganic],
+      [taskIds.dehydration, renderDehydration],
+      [taskIds.transformations, renderTransformations],
+      [taskIds.polynomial, renderPolynomial],
+      [taskIds.numberLine, renderNumberLine],
+      [taskIds.incline, renderIncline]
+    ];
+    const excluded = excludedIds === false
+      ? [taskIds.organic, taskIds.dehydration]
+      : Array.isArray(excludedIds) ? excludedIds : [];
+    return cards.filter(([id]) => !excluded.includes(id)).map(([, renderCard]) => renderCard(completionButton)).join("");
   }
 
   function canvasSurface(canvas) {

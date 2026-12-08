@@ -351,8 +351,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .lab-grid { display: grid; gap: 14px; }
 .internal-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .external-lab-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.labs-filter-row { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; color: var(--muted); font-size: 11px; font-weight: 700; }
-.labs-filter-row select { min-width: 180px; min-height: 38px; border: 1px solid #E8E6E0; border-radius: 11px 6px 11px 6px; padding: 0 11px; color: var(--ink); background: #FFFEFC; font: 600 11px "DM Sans", sans-serif; }
+.labs-filter-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+.labs-filter-panel label { display: grid; min-width: 0; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.labs-filter-panel select, .labs-filter-panel input { width: 100%; min-width: 0; min-height: 40px; border: 1px solid #E8E6E0; border-radius: 11px 6px 11px 6px; padding: 0 11px; color: var(--ink); background: #FFFEFC; font: 600 11px "DM Sans", sans-serif; }
+.sim-card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.sim-card-badges span { display: inline-flex; min-height: 23px; align-items: center; border-radius: 9px 5px 9px 5px; padding: 3px 8px; font-size: 9px; font-weight: 800; }
+.sim-subject-badge { color: #6337C8; background: #F1ECFF; }
+.sim-grade-badge { color: #267A40; background: #EAF6EC; }
+.simulation-card-focused { outline: 3px solid rgba(121,80,242,.5); outline-offset: 3px; }
+.lesson-simulation-link { margin: 17px 0; }
+.lesson-simulation-link button { min-height: 42px; color: #6337C8; font-weight: 800; }
 .lab-card { min-width: 0; border: 1px solid rgba(32,35,45,.055); border-radius: 23px 9px 23px 9px; padding: 19px; background: white; box-shadow: 0 5px 16px rgba(37,39,51,.025); }
 .offline-lab-card { border-top: 3px solid var(--purple); }
 .lab-card-heading { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 13px; }
@@ -392,6 +400,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .motion-controls .primary-button { background: var(--purple); }
 .motion-controls button:disabled { cursor: default; opacity: .7; }
 .simulation-lab-card h3 { min-height: 2.8em; }
+.chemistry-actions { flex-wrap: wrap; }
+.chemistry-actions button { min-width: 90px; flex: 1 1 90px; }
+.math-simulation-card h3 { min-height: 2.8em; }
+.math-actions { flex-wrap: wrap; }
+.math-actions button { min-width: 90px; flex: 1 1 90px; }
 .simulation-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin: 13px 0; }
 .simulation-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
 .simulation-select-grid label, .simulation-select-control { display: grid; min-width: 0; gap: 5px; color: #555866; font-size: 10px; font-weight: 700; }
@@ -416,6 +429,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .simulation-readouts strong { display: block; margin-top: 3px; color: var(--ink); font-size: 10px; overflow-wrap: anywhere; }
 .simulation-controls-checkbox { display: flex !important; grid-column: 1 / -1; grid-template-columns: auto 1fr !important; align-items: center; }
 .simulation-controls-checkbox input { accent-color: var(--purple); }
+.physics-simulation-card h3 { min-height: 2.8em; }
+.physics-formula { margin: 10px 0; border-radius: 11px 6px 11px 6px; padding: 9px 10px; color: #6337C8; background: #F7F4FF; font-size: 10px; font-weight: 800; line-height: 1.55; overflow-wrap: anywhere; }
+.physics-canvas-frame canvas { display: block; width: 100%; height: 220px; }
+.physics-readouts { display: grid; gap: 5px; margin: 10px 0; border-radius: 11px 6px 11px 6px; padding: 10px; background: #F7F6F3; }
+.physics-readouts strong { color: var(--ink); font-size: 10px; line-height: 1.5; }
+.physics-readouts span { color: var(--muted); font-size: 9px; line-height: 1.55; overflow-wrap: anywhere; }
+.physics-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.physics-control { display: grid; min-width: 0; align-content: start; gap: 6px; color: #555866; font-size: 9px; font-weight: 700; }
+.physics-control > span { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 5px; }
+.physics-control output { color: var(--purple); font-weight: 800; text-align: right; }
+.physics-control input[type="range"] { width: 100%; margin: 4px 0 0; accent-color: var(--purple); cursor: pointer; }
+.physics-select-control select { width: 100%; min-width: 0; min-height: 35px; border: 1px solid #E8E6E0; border-radius: 10px 6px 10px 6px; padding: 0 8px; color: var(--ink); background: #FFFEFC; font: 600 9px "DM Sans", sans-serif; }
+.physics-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+.physics-actions button { min-height: 35px; flex: 1 1 85px; padding: 0 8px; font-size: 9px; }
+.physics-actions button:disabled { cursor: default; opacity: .6; }
 .lab-completion-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; }
 .lab-task-status { min-height: 15px; margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
 .lab-storage-error:empty { min-height: 0; margin: 0; }
@@ -542,14 +570,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .profile-identity-top h2 { font-size: 17px; }
   .labs-section-heading, .labs-section-title { align-items: flex-start; flex-direction: column; }
   .labs-progress-pill { justify-items: start; }
-  .labs-filter-row { align-items: stretch; flex-direction: column; }
-  .labs-filter-row select { width: 100%; }
+  .labs-filter-panel { grid-template-columns: 1fr; }
   .internal-lab-grid, .external-lab-grid { grid-template-columns: 1fr; }
   .lab-card { padding: 16px; }
   .function-slider-set { gap: 8px; }
-  .simulation-controls, .simulation-select-grid { grid-template-columns: 1fr; }
+  .simulation-controls, .simulation-select-grid, .physics-controls { grid-template-columns: 1fr; }
   .simulation-lab-card h3 { min-height: 0; }
   .simulation-canvas-frame canvas { height: 205px; }
+  .physics-simulation-card h3 { min-height: 0; }
+  .physics-canvas-frame canvas { height: 195px; }
+  .physics-actions button { flex-basis: 80px; }
   .motion-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lab-completion-row { align-items: flex-start; flex-direction: column; }
   .lab-complete-button { width: 100%; }
@@ -835,15 +865,23 @@ body.auth-modal-open { overflow: hidden; }
 [data-theme="dark"] .planner-goal-form select, [data-theme="dark"] .planner-goal-form textarea,
 [data-theme="dark"] .profile-edit-form input, [data-theme="dark"] .profile-edit-form select,
 [data-theme="dark"] .planner-reflection-card textarea, [data-theme="dark"] .function-lab-controls > label select,
-[data-theme="dark"] .labs-filter-row select, [data-theme="dark"] .simulation-controls > label select,
+[data-theme="dark"] .labs-filter-panel select, [data-theme="dark"] .labs-filter-panel input,
+[data-theme="dark"] .simulation-controls > label select,
 [data-theme="dark"] .simulation-controls > label input[type="number"],
-[data-theme="dark"] .simulation-select-grid select, [data-theme="dark"] .simulation-select-control select {
+[data-theme="dark"] .simulation-select-grid select, [data-theme="dark"] .simulation-select-control select,
+[data-theme="dark"] .physics-select-control select {
   border-color: var(--line);
   color: var(--ink);
   background-color: #172337;
 }
 [data-theme="dark"] .simulation-readouts > div, [data-theme="dark"] .simulation-readout { background-color: #172337; }
+[data-theme="dark"] .sim-subject-badge { color: #D6C7FF; background-color: #302850; }
+[data-theme="dark"] .sim-grade-badge { color: #B5E5C1; background-color: #173C2A; }
 [data-theme="dark"] .simulation-equation { color: #D6C7FF; background-color: #302850; }
+[data-theme="dark"] .physics-readouts { background-color: #172337; }
+[data-theme="dark"] .physics-formula { color: #D6C7FF; background-color: #302850; }
+[data-theme="dark"] .physics-control, [data-theme="dark"] .simulation-controls > label,
+[data-theme="dark"] .simulation-select-grid label, [data-theme="dark"] .simulation-select-control { color: var(--muted); }
 [data-theme="dark"] .example-box { border-left-color: var(--indigo); }
 [data-theme="dark"] .lesson-body p, [data-theme="dark"] .quiz-review-item p,
 [data-theme="dark"] .quiz-answer-option, [data-theme="dark"] .planner-task-copy strong,

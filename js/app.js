@@ -143,6 +143,90 @@
     return chapter ? chapter.lessons.find((item) => item.code === lessonCode) || null : null;
   }
 
+  function getSimulationTasks(subject) {
+    const modules = {
+      Fizika: window.STUDYHUB_PHYSICS_SIMULATIONS,
+      Kimya: window.STUDYHUB_CHEMISTRY_SIMULATIONS,
+      Riyaziyyat: window.STUDYHUB_MATH_SIMULATIONS
+    };
+    const module = modules[subject];
+    return module && Array.isArray(module.tasks) ? module.tasks : [];
+  }
+
+  function relatedSimulationId(subject, grade, title) {
+    const rules = {
+      Fizika: [
+        [["sərbəstdüş", "şaquli at"], "physics-vertical-motion"],
+        [["üfüq", "atılma bucağı"], "physics-projectile"],
+        [["çevrə", "dairəvi"], "physics-circular-motion"],
+        [["nyuton", "meyilli", "qüvvə"], "physics-newton-incline"],
+        [["yay", "huk"], "physics-spring-oscillator"],
+        [["rəqqas", "pendulum"], "physics-pendulum"],
+        [["impuls", "toqquş"], "physics-momentum"],
+        [["enerji", "təpəcik"], "physics-mechanical-energy"],
+        [["arximed", "üzmə"], "physics-archimedes"],
+        [["hidrostatik", "paskal"], "physics-hydrostatic-pressure"],
+        [["qaz", "molekulyar"], "physics-ideal-gas"],
+        [["istilik", "ərimə", "qaynama"], "physics-heat-transfer"],
+        [["kulon", "elektrostatik", "elektrik sahəsi"], "physics-coulomb-field"],
+        [["om qanunu", "dövrə", "cərəyan", "müqavimət"], "physics-ohm-circuit"],
+        [["maqnit", "lorens"], "physics-lorentz-force"],
+        [["linz", "xəyal"], "physics-lenses"],
+        [["sınma", "snell", "optika", "işıq"], "physics-refraction"],
+        [["hərəkət", "kinematika", "sürət", "təcil"], "physics-linear-motion"]
+      ],
+      Kimya: [
+        [["atom", "elektron konfiqurasiya"], "chem-atomic-structure"],
+        [["dövri cədvəl", "elektromənfilik"], "chem-periodic-trends"],
+        [["rabitə"], "chem-bond-types"],
+        [["qaz", "klapeyron"], "chem-gas-laws"],
+        [["qatılıq", "məhlul", "durulaşdır"], "chem-solution-concentration"],
+        [["titrləmə", "ph", "turşu", "əsas"], "chem-acid-base-titration"],
+        [["reaksiya sürəti", "katalizator"], "chem-reaction-rate"],
+        [["tarazlıq", "şatelye"], "chem-equilibrium"],
+        [["elektroliz"], "chem-electrolysis"],
+        [["qalvanik", "daniell", "batareya"], "chem-daniell-cell"],
+        [["karbohidrogen", "hibridləş", "izomer"], "chem-hydrocarbon-model"],
+        [["alken", "markovnikov", "hidratlaş"], "chem-alkene-hydration"],
+        [["dehidratlaş"], "ethanol-dehydration-reactor"],
+        [["efir", "sabunlaş"], "chem-esterification"],
+        [["karbohidrat", "qlükoza", "nişasta", "qıcqır"], "chem-carbohydrate-tests"],
+        [["spirt", "fenol", "üzvi birləşmə"], "organic-reaction-vial"]
+      ],
+      Riyaziyyat: [
+        [["çoxhədli", "bezu", "rasional kök"], "polynomial-roots-simulator"],
+        [["rasional funksiya", "asimptot"], "math-rational-asymptotes"],
+        [["üstlü", "loqarifm"], "math-exponential-log-symmetry"],
+        [["vahid çevrə", "sinus", "triqonometr"], "math-unit-circle-trig"],
+        [["kosinuslar teoremi", "sinuslar teoremi", "üçbucaq"], "math-sine-cosine-law"],
+        [["interval", "n-ci dərəcədən kök", "ədəd oxu"], "number-line-roots-visualizer"],
+        [["kompleks"], "math-complex-plane"],
+        [["vektor"], "math-vector-operations"],
+        [["çevrənin tənliyi", "toxunan"], "math-circle-tangent"],
+        [["çoxbucaqlı"], "math-regular-polygons"],
+        [["silindr", "konus", "kürə", "fırlanma fiqur"], "math-solids"],
+        [["limit", "kəsilməz"], "math-limits"],
+        [["törəmə", "toxunan"], "math-derivative-tangent"],
+        [["inteqral", "rieman"], "math-riemann-integral"],
+        [["ehtimal", "statistika"], "math-galton-board"],
+        [["parabola", "kvadratik"], "math-quadratic-parabola"],
+        [["funksiya", "qrafik"], grade === 10 ? "function-transformations-lab" : grade === 11 ? "math-rational-asymptotes" : "math-linear-function"]
+      ]
+    };
+    const tasks = getSimulationTasks(subject);
+    const lowerTitle = String(title).toLocaleLowerCase("az");
+    const matchingRule = (rules[subject] || []).find(([keywords]) => keywords.some((keyword) => lowerTitle.includes(keyword)));
+    if (matchingRule && tasks.some((task) => task.id === matchingRule[1])) return matchingRule[1];
+    const sameGrade = tasks.find((task) => String(task.grade) === String(grade));
+    return sameGrade ? sameGrade.id : tasks[0] ? tasks[0].id : null;
+  }
+
+  function renderSimulationLink(grade, subject, title) {
+    const simulationId = relatedSimulationId(subject, grade, title);
+    if (!simulationId) return "";
+    return `<div class="lesson-simulation-link"><button class="secondary-button" type="button" data-action="open-related-simulation" data-simulation-id="${escapeHtml(simulationId)}">İnteraktiv simulyasiyada yoxla →</button></div>`;
+  }
+
   function recordStudy() {
     updateStudyStreak();
     recordActivity("lessons");
@@ -784,6 +868,7 @@
       <h1 class="page-title">${escapeHtml(title)}</h1>
       ${meta}
       ${workspace}
+      ${renderSimulationLink(state.grade, state.subject, `${lesson.title} ${chapter.title} ${title}`)}
     </div>`;
   }
 
@@ -828,6 +913,7 @@
         <h2>Mövzunu öyrən</h2>
         <p>${escapeHtml(lesson.content)}</p>
         <div class="example-box"><strong>Nümunə</strong><p>${escapeHtml(lesson.example)}</p></div>
+        ${renderSimulationLink(grade.number, state.subject, lesson.title)}
         <h2>Yadda saxla</h2>
         <p>Əsas anlayışları öz sözlərinlə izah etməyə çalış. Kiçik addımlarla təkrar etmək mövzunu daha yaxşı mənimsəməyə kömək edir.</p>
         ${lessonCompleted ? '<p class="completion-message" role="status">Dərs tamamlandı — 20 XP qazandın. Əla işdir!</p>' : ""}
@@ -1198,6 +1284,13 @@
         render();
         app.focus();
         break;
+      case "open-related-simulation": {
+        const simulationId = actionButton.dataset.simulationId;
+        state = { section: "labs", grade: null, subject: null, lesson: null };
+        render();
+        window.STUDYHUB_LABS.focusSimulation(simulationId);
+        break;
+      }
       case "go-home":
         lessonCompleted = false;
         setSection("lessons");

@@ -7,26 +7,41 @@
     { id: "phet-charges-fields", provider: "PhET · Yüklər və sahələr", subject: "Fizika", topic: "Elektromaqnit sahəsi", description: "Elektrik yüklərinin yaratdığı sahəni və sahə xətlərini vizuallaşdır.", url: "https://phet.colorado.edu/en/simulations/charges-and-fields", icon: "⚡", color: "#7950F2" },
     { id: "phet-circuits", provider: "PhET · Elektrik dövrələri", subject: "Fizika", topic: "Sabit cərəyan", description: "Batareya, naqil və müqavimətləri birləşdirərək dövrənin işini araşdır.", url: "https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc", icon: "⌁", color: "#2B9348" }
   ];
-  const localTasks = [
-    { id: "offline-function-graph", title: "Funksiya Qrafiki Qurucusu", subject: "Riyaziyyat", topic: "Kvadrat və xətti funksiyalar" },
-    { id: "offline-accelerated-motion", title: "Bərabərtəcilli Hərəkət Simulyatoru", subject: "Fizika", topic: "Başlanğıc sürət və təcil" },
-    { id: "organic-reaction-vial", title: "Üzvi Birləşmələrin Təyini Reaksiyaları", subject: "Kimya", topic: "Sınaq şüşəsində keyfiyyət reaksiyaları" },
-    { id: "ethanol-dehydration-reactor", title: "Spirtlərin Dehidratlaşma Temperatur Reaktoru", subject: "Kimya", topic: "Etanolun dehidratlaşması" },
-    { id: "function-transformations-lab", title: "Funksiyaların Qrafik Çevrilmələri Laboratoriyası", subject: "Riyaziyyat", topic: "Funksiya çevrilmələri" },
-    { id: "polynomial-roots-simulator", title: "Çoxhədlilərin Kökləri və Bezu Teoremi Simulyatoru", subject: "Riyaziyyat", topic: "Kub çoxhədlilər" },
-    { id: "number-line-roots-visualizer", title: "Ədəd Oxu, İntervallar və n-ci Dərəcədən Kök Vizualizatoru", subject: "Riyaziyyat", topic: "İntervallar və köklər" },
-    { id: "inclined-plane-friction", title: "Meyilli Müstəvidə Hərəkət və Sürtünmə Qüvvəsi", subject: "Fizika", topic: "Nyuton qanunları və sürtünmə" }
-  ];
+  const localTasks = [];
+  const physicsTasks = window.STUDYHUB_PHYSICS_SIMULATIONS.tasks;
+  const chemistryTasks = window.STUDYHUB_CHEMISTRY_SIMULATIONS.tasks;
+  const mathTasks = window.STUDYHUB_MATH_SIMULATIONS.tasks;
+  const legacyCompletionAliases = {
+    "offline-function-graph": "math-quadratic-parabola",
+    "offline-accelerated-motion": "physics-linear-motion",
+    "inclined-plane-friction": "physics-newton-incline"
+  };
   let completedIds = [];
   let storageMessage = "";
   let activeRoot = null;
   let activeCallback = null;
   let eventBindings = [];
+  let applyCurrentFilters = null;
+
+  function allTasks() {
+    return externalTools.concat(localTasks, physicsTasks, chemistryTasks, mathTasks);
+  }
+
+  function simulationTasks() {
+    return physicsTasks.concat(chemistryTasks, mathTasks);
+  }
+
+  function subjectCounts() {
+    return simulationTasks().reduce((counts, task) => {
+      counts[task.subject] = (counts[task.subject] || 0) + 1;
+      return counts;
+    }, { Fizika: 0, Kimya: 0, Riyaziyyat: 0 });
+  }
 
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
     completedIds = Array.isArray(saved.completedIds)
-      ? saved.completedIds.filter((id) => externalTools.concat(localTasks).some((task) => task.id === id))
+      ? [...new Set(saved.completedIds.map((id) => legacyCompletionAliases[id] || id).filter((id) => allTasks().some((task) => task.id === id)))]
       : [];
   } catch (error) {
     storageMessage = "Laboratoriya irəliləyişini oxumaq mümkün olmadı.";
@@ -108,17 +123,51 @@
   }
 
   function render(totalXp) {
-    const tasks = externalTools.concat(localTasks);
+    const tasks = allTasks();
     const completedCount = tasks.filter((task) => isCompleted(task.id)).length;
+    const counts = subjectCounts();
+    const totalSimulations = counts.Fizika + counts.Kimya + counts.Riyaziyyat;
     const status = `<p class="lab-storage-error" role="${storageMessage ? "alert" : "status"}"${storageMessage ? "" : " hidden"}>${escapeHtml(storageMessage)}</p>`;
-    const newSimulations = window.STUDYHUB_SIMULATIONS.render(completionButton);
+    const newSimulations = window.STUDYHUB_SIMULATIONS.render(completionButton, [
+      "organic-reaction-vial",
+      "ethanol-dehydration-reactor",
+      "function-transformations-lab",
+      "polynomial-roots-simulator",
+      "number-line-roots-visualizer",
+      "inclined-plane-friction"
+    ]);
+    const physicsSimulations = window.STUDYHUB_PHYSICS_SIMULATIONS.render(completionButton);
+    const chemistrySimulations = window.STUDYHUB_CHEMISTRY_SIMULATIONS.render(completionButton);
+    const mathSimulations = window.STUDYHUB_MATH_SIMULATIONS.render(completionButton);
     return `<div class="labs-page">
       <div class="section-heading labs-section-heading" style="margin-top:0"><div><p class="hero-kicker">ARAŞDIR · SINA · KƏŞF ET</p><h1 class="page-title">Laboratoriyalar</h1><p class="page-intro">İnteraktiv alətlərlə fənləri araşdır və daxili simulyasiyaları internet olmadan sına.</p></div><div class="labs-progress-pill"><span>Ümumi XP</span><strong id="labs-total-xp">${Number(totalXp) || 0}</strong></div></div>
       ${status}
-      <div class="labs-filter-row"><label for="lab-subject-filter">Fənn üzrə süzgəc</label><select id="lab-subject-filter"><option value="all">Bütün fənlər</option><option value="Fizika">Fizika</option><option value="Kimya">Kimya</option><option value="Riyaziyyat">Riyaziyyat</option></select></div>
+      <div class="labs-filter-panel">
+        <label>Fənn
+          <select id="lab-subject-filter">
+            <option value="all">Hamısı (${totalSimulations})</option>
+            <option value="Fizika">Fizika (${counts.Fizika})</option>
+            <option value="Kimya">Kimya (${counts.Kimya})</option>
+            <option value="Riyaziyyat">Riyaziyyat (${counts.Riyaziyyat})</option>
+          </select>
+        </label>
+        <label>Sinif
+          <select id="lab-grade-filter">
+            <option value="all">Bütün siniflər</option>
+            <option value="7">7-ci sinif</option>
+            <option value="8">8-ci sinif</option>
+            <option value="9">9-cu sinif</option>
+            <option value="10">10-cu sinif</option>
+            <option value="11">11-ci sinif</option>
+          </select>
+        </label>
+        <label class="labs-search-label">Axtarış
+          <input id="lab-search-filter" type="search" placeholder="Simulyasiya axtar..." autocomplete="off">
+        </label>
+      </div>
       <section class="offline-lab-section">
         <div class="labs-section-title"><div><p class="eyebrow">İNTERNETSİZ İŞLƏYİR</p><h2>Daxili simulyasiyalar</h2><p>Bütün daxili laboratoriyalar şəbəkə bağlantısı olmadan da işləyir.</p></div><span class="labs-completion-count">${completedCount} / ${tasks.length} tamamlandı</span></div>
-        <div class="lab-grid internal-lab-grid">${renderFunctionLab()}${renderMotionLab()}${newSimulations}</div>
+        <div class="lab-grid internal-lab-grid">${newSimulations}${physicsSimulations}${chemistrySimulations}${mathSimulations}</div>
       </section>
       <section class="external-lab-section">
         <div class="labs-section-title"><div><p class="eyebrow">XARİCİ İNTERAKTİV ALƏTLƏR</p><h2>Fənn laboratoriyaları</h2><p>Rəsmi PhET, GeoGebra və Desmos səhifələri yeni tabda açılır.</p></div></div>
@@ -130,7 +179,7 @@
 
   function persistCompletion(id) {
     if (isCompleted(id)) return false;
-    if (!externalTools.concat(localTasks).some((task) => task.id === id)) return false;
+    if (!allTasks().some((task) => task.id === id)) return false;
     try {
       localStorage.setItem(storageKey, JSON.stringify({ completedIds: completedIds.concat(id) }));
       completedIds = completedIds.concat(id);
@@ -159,7 +208,7 @@
     const status = activeRoot.querySelector(`[data-lab-status="${id}"]`);
     if (status) status.textContent = "Tapşırıq tamamlandı. 20 XP qazandın!";
     const count = activeRoot.querySelector(".labs-completion-count");
-    if (count) count.textContent = `${completedIds.length} / ${externalTools.length + localTasks.length} tamamlandı`;
+    if (count) count.textContent = `${completedIds.length} / ${allTasks().length} tamamlandı`;
     if (typeof activeCallback === "function") activeCallback(id);
   }
 
@@ -437,6 +486,7 @@
   }
 
   function cleanup() {
+    applyCurrentFilters = null;
     eventBindings.forEach((remove) => remove());
     eventBindings = [];
   }
@@ -450,16 +500,58 @@
       bind(button, "click", () => completeTask(button.dataset.labComplete));
     });
     const subjectFilter = activeRoot.querySelector("#lab-subject-filter");
-    bind(subjectFilter, "change", () => {
-      activeRoot.querySelectorAll("[data-lab-subject]").forEach((card) => {
-        card.hidden = subjectFilter.value !== "all" && card.dataset.labSubject !== subjectFilter.value;
+    const gradeFilter = activeRoot.querySelector("#lab-grade-filter");
+    const searchFilter = activeRoot.querySelector("#lab-search-filter");
+    const internalCards = [...activeRoot.querySelectorAll(".internal-lab-grid [data-lab-subject]")];
+    const allCards = [...activeRoot.querySelectorAll(".internal-lab-grid [data-lab-subject], .external-lab-grid [data-lab-subject]")];
+    const subjectOptions = [...subjectFilter.options];
+    applyCurrentFilters = () => {
+      const selectedSubject = subjectFilter.value;
+      const selectedGrade = gradeFilter.value;
+      const query = searchFilter.value.trim().toLocaleLowerCase("az");
+      const matchesGradeAndSearch = (card) => {
+        const gradeMatches = selectedGrade === "all" || card.dataset.grade === selectedGrade;
+        const searchMatches = !query || (card.dataset.search || card.textContent).toLocaleLowerCase("az").includes(query);
+        return gradeMatches && searchMatches;
+      };
+      allCards.forEach((card) => {
+        const subjectMatches = selectedSubject === "all" || card.dataset.labSubject === selectedSubject;
+        card.hidden = !subjectMatches || !matchesGradeAndSearch(card);
       });
-    });
-    initializeFunctionLab();
-    initializeMotionLab();
+      subjectOptions.forEach((option) => {
+        const count = internalCards.filter((card) =>
+          (option.value === "all" || card.dataset.labSubject === option.value) && matchesGradeAndSearch(card)
+        ).length;
+        const label = option.value === "all" ? "Hamısı" : option.value;
+        option.textContent = `${label} (${count})`;
+      });
+    };
+    bind(subjectFilter, "change", applyCurrentFilters);
+    bind(gradeFilter, "change", applyCurrentFilters);
+    bind(searchFilter, "input", applyCurrentFilters);
+    applyCurrentFilters();
     const cleanupSimulations = window.STUDYHUB_SIMULATIONS.initialize(activeRoot, bind, markReady);
     if (cleanupSimulations) eventBindings.push(cleanupSimulations);
+    const cleanupPhysicsSimulations = window.STUDYHUB_PHYSICS_SIMULATIONS.initialize(activeRoot, bind, markReady);
+    if (cleanupPhysicsSimulations) eventBindings.push(cleanupPhysicsSimulations);
+    const cleanupChemistrySimulations = window.STUDYHUB_CHEMISTRY_SIMULATIONS.initialize(activeRoot, bind, markReady);
+    if (cleanupChemistrySimulations) eventBindings.push(cleanupChemistrySimulations);
+    const cleanupMathSimulations = window.STUDYHUB_MATH_SIMULATIONS.initialize(activeRoot, bind, markReady);
+    if (cleanupMathSimulations) eventBindings.push(cleanupMathSimulations);
   }
 
-  window.STUDYHUB_LABS = { render, initialize };
+  function focusSimulation(id) {
+    if (!activeRoot) return;
+    const card = [...activeRoot.querySelectorAll("[data-simulation-id]")].find((item) => item.dataset.simulationId === id);
+    if (!card) return;
+    activeRoot.querySelector("#lab-subject-filter").value = card.dataset.labSubject;
+    activeRoot.querySelector("#lab-grade-filter").value = card.dataset.grade;
+    activeRoot.querySelector("#lab-search-filter").value = "";
+    if (applyCurrentFilters) applyCurrentFilters();
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.add("simulation-card-focused");
+    window.setTimeout(() => card.classList.remove("simulation-card-focused"), 1800);
+  }
+
+  window.STUDYHUB_LABS = { render, initialize, focusSimulation };
 })();
