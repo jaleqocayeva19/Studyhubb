@@ -1,5 +1,5 @@
 (() => {
-  const packs = [
+  const sourcePacks = [
     {
       id: "10-physics-motion",
       grade: 10,
@@ -194,6 +194,44 @@
     }
   ];
 
+  function normalizePack(pack) {
+    if (!pack || typeof pack.id !== "string" || !pack.id ||
+        typeof pack.title !== "string" || !pack.title ||
+        !Number.isInteger(Number(pack.grade)) || Number(pack.grade) < 1 || Number(pack.grade) > 11 ||
+        typeof pack.subject !== "string" || !pack.subject.trim() ||
+        !Array.isArray(pack.questions) || !pack.questions.length) return null;
+    const category = String(pack.category || "").toLocaleLowerCase("az");
+    const examType = ["buraxilis", "qebul", "movzu"].includes(pack.examType)
+      ? pack.examType
+      : category.includes("qəbul") || category.includes("qebul")
+        ? "qebul"
+        : category.includes("ümumi") || category.includes("burax")
+          ? "buraxilis"
+          : "movzu";
+    const savedDifficulty = String(pack.difficulty || "").toLocaleLowerCase("az");
+    const difficulty = ["asan", "orta", "cetin"].includes(savedDifficulty)
+      ? savedDifficulty
+      : savedDifficulty.includes("çətin") ? "cetin" : savedDifficulty.includes("asan") ? "asan" : "orta";
+    const duration = Number.isInteger(Number(pack.duration)) && Number(pack.duration) > 0
+      ? Number(pack.duration)
+      : Math.max(5, pack.questions.length * 2);
+    return {
+      id: pack.id,
+      title: pack.title.trim(),
+      grade: Number(pack.grade),
+      subject: pack.subject.trim(),
+      examType,
+      difficulty,
+      duration,
+      questions: pack.questions,
+      createdBy: String(pack.createdBy || pack.author || "StudyHub").trim(),
+      description: String(pack.description || ""),
+      xp: Number.isFinite(Number(pack.xp)) ? Math.max(0, Number(pack.xp)) : pack.questions.length * 5
+    };
+  }
+
+  const packs = sourcePacks.map(normalizePack).filter(Boolean);
+
   const participants = [
     { name: "Aysel M.", base: 460 },
     { name: "Murad R.", base: 390 },
@@ -228,6 +266,7 @@
 
   window.STUDYHUB_QUIZZES = {
     packs,
+    normalizePack,
     getPack: (id) => packs.find((pack) => pack.id === id) || null,
     getWeeklyPack,
     getLeaderboard

@@ -7,13 +7,16 @@
   const backdrop = document.getElementById("drawer-backdrop");
   const chatMessages = document.getElementById("chat-messages");
   const storageKey = "studyhub-progress";
+  const selectedGradeStorageKey = "studyhub-selected-grade";
   const sections = {
+    home: "Ev",
     lessons: "Dərslər",
     labs: "Laboratoriyalar",
     challenges: "Sınaqlar və Yarışlar",
     planner: "Planlayıcı",
     opportunities: "İmkanlar",
     teachers: "Müəllimlər",
+    teacherLessons: "Müəllim Dərsləri",
     schools: "Məktəblər",
     profile: "Profilim"
   };
@@ -23,6 +26,7 @@
     planner: "Öyrənmə planını qur və hər gün kiçik addımlarla irəlilə.",
     opportunities: "Maraqlarına uyğun təqaüd, tədbir və inkişaf imkanlarını kəşf et.",
     teachers: "Öyrənmə yolunda sənə dəstək olacaq müəllimləri kəşf et.",
+    teacherLessons: "Müəllimlərin izahlı dərslərini, materiallarını və kurslarını kəşf et.",
     schools: "Təhsil icmalarını, məktəbləri və onların proqramlarını araşdır.",
     profile: "İrəliləyişini izlə və StudyHub öyrənmə profilinə bax."
   };
@@ -35,13 +39,14 @@
   const subjectTones = [
     ["#3B5BDB", "#EEF0FF"], ["#2B9348", "#EAF6EC"], ["#F77F00", "#FFF1E3"], ["#7950F2", "#F1ECFF"]
   ];
-  let state = { section: "lessons", grade: null, subject: null, lesson: null };
+  let state = { section: "home", grade: null, subject: null, lesson: null };
+  const historyStack = [];
   let lessonCompleted = false;
   let progress = readProgress();
   const weekKey = getWeekKey();
   let weeklyScore = readWeeklyScore();
   let quizSession = null;
-  let quizFilters = { grade: "all", subject: "all" };
+  let quizFilters = { grade: "all", subject: "all", examType: "all", status: "all", difficulty: "all" };
   let workspaceLayout = { left: 46, top: 50 };
 
   function readProgress() {
@@ -49,8 +54,18 @@
       const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
       return {
         xp: Number.isFinite(saved.xp) ? saved.xp : 0,
+        bestQuizPercent: Number.isFinite(saved.bestQuizPercent) ? Math.max(0, Math.min(100, saved.bestQuizPercent)) : 0,
         streak: Number.isFinite(saved.streak) ? saved.streak : 0,
         lastStudyDate: typeof saved.lastStudyDate === "string" ? saved.lastStudyDate : null,
+        completedLessons: Array.isArray(saved.completedLessons) ? [...new Set(saved.completedLessons.filter((key) => typeof key === "string"))].slice(-500) : [],
+        completedQuizzes: Array.isArray(saved.completedQuizzes) ? [...new Set(saved.completedQuizzes.filter((key) => typeof key === "string"))].slice(-500) : [],
+        recentLessons: Array.isArray(saved.recentLessons) ? saved.recentLessons.filter((lesson) =>
+          lesson && Number.isInteger(Number(lesson.grade)) && Number(lesson.grade) >= 1 && Number(lesson.grade) <= 11 &&
+          typeof lesson.subject === "string" && typeof lesson.title === "string" &&
+          (lesson.kind === "basic" || lesson.kind === "curriculum") &&
+          (lesson.kind !== "basic" || Number.isInteger(lesson.index)) &&
+          (lesson.kind !== "curriculum" || (typeof lesson.chapterId === "string" && typeof lesson.lessonCode === "string"))
+        ).slice(0, 5) : [],
         activity: Array.isArray(saved.activity) ? saved.activity.filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date)).map((day) => ({
           date: day.date,
           lessons: Number.isFinite(day.lessons) ? Math.max(0, day.lessons) : 0,
@@ -60,7 +75,29 @@
         })) : []
       };
     } catch (error) {
-      return { xp: 0, streak: 0, lastStudyDate: null, activity: [] };
+      return { xp: 0, bestQuizPercent: 0, streak: 0, lastStudyDate: null, completedLessons: [], completedQuizzes: [], recentLessons: [], activity: [] };
+    }
+  }
+
+  function readSelectedGrade() {
+    try {
+      const grade = Number(localStorage.getItem(selectedGradeStorageKey));
+      return Number.isInteger(grade) && grade >= 1 && grade <= 11 ? grade : null;
+    } catch (error) {
+      console.error("Seçilmiş sinfi oxumaq mümkün olmadı.", error);
+      return null;
+    }
+  }
+
+  function persistSelectedGrade(grade) {
+    if (!Number.isInteger(grade) || grade < 1 || grade > 11) return;
+    try {
+      if (localStorage.getItem(selectedGradeStorageKey) !== String(grade)) {
+        localStorage.setItem(selectedGradeStorageKey, String(grade));
+      }
+    } catch (error) {
+      console.error("Seçilmiş sinfi yadda saxlamaq mümkün olmadı.", error);
+      showNotice("Seçilmiş sinfi bu brauzerdə saxlamaq mümkün olmadı.");
     }
   }
 
@@ -85,6 +122,7 @@
     const yesterday = [previous.getFullYear(), String(previous.getMonth() + 1).padStart(2, "0"), String(previous.getDate()).padStart(2, "0")].join("-");
     progress.streak = progress.lastStudyDate === yesterday ? progress.streak + 1 : 1;
     progress.lastStudyDate = today;
+    progress.xp += 10;
   }
 
   function recordActivity(type) {
@@ -131,6 +169,18 @@
   function gradeLabel(number) {
     const suffixes = { 1: "ci", 2: "ci", 3: "cü", 4: "cü", 5: "ci", 6: "cı", 7: "ci", 8: "ci", 9: "cu", 10: "cu", 11: "ci" };
     return `${number}-${suffixes[number] || "ci"} sinif`;
+  }
+
+  function examTypeLabel(examType) {
+    return {
+      buraxilis: "Buraxılış imtahanı",
+      qebul: "Qəbul imtahanı",
+      movzu: "Mövzu sınağı"
+    }[examType] || "Mövzu sınağı";
+  }
+
+  function difficultyLabel(difficulty) {
+    return { asan: "Asan", orta: "Orta", cetin: "Çətin" }[difficulty] || "Orta";
   }
 
   function getCurriculum(grade, subject) {
@@ -246,7 +296,9 @@
 
   function getQuizPacks() {
     const customPacks = window.STUDYHUB_ECOSYSTEM ? window.STUDYHUB_ECOSYSTEM.getCustomQuizzes() : [];
-    return [...customPacks, ...quizBank.packs];
+    return [...customPacks, ...quizBank.packs]
+      .map((pack) => quizBank.normalizePack(pack))
+      .filter(Boolean);
   }
 
   function getQuizPack(id) {
@@ -255,10 +307,77 @@
 
   function setSection(section) {
     if (!Object.prototype.hasOwnProperty.call(sections, section)) return;
+    const alreadyAtSectionRoot = state.section === section && state.grade === null && !state.subject &&
+      state.lesson === null && !state.simulationId && !state.graphSearch && !quizSession;
+    if (alreadyAtSectionRoot) return;
+    if (!confirmTimedQuizExit()) return;
+    pushHistory();
     state = { section, grade: null, subject: null, lesson: null };
+    quizSession = null;
     nav.classList.remove("nav-open");
     document.querySelector(".mobile-menu-button").setAttribute("aria-expanded", "false");
     render();
+  }
+
+  function pushHistory() {
+    historyStack.push({ state: { ...state }, quizSession: quizSession ? { ...quizSession, answers: quizSession.answers.slice() } : null });
+    if (historyStack.length > 50) historyStack.shift();
+  }
+
+  function confirmTimedQuizExit() {
+    if (!quizSession || quizSession.result || !quizSession.isTimed) return true;
+    const confirmed = window.confirm("Bu vaxtlı sınaqdan çıxsan, cavabların itəcək. Çıxmaq istəyirsən?");
+    if (confirmed) quizSession = null;
+    return confirmed;
+  }
+
+  function goBack() {
+    if (!confirmTimedQuizExit()) return;
+    const previous = historyStack.pop();
+    if (!previous) {
+      state = { section: "home", grade: null, subject: null, lesson: null };
+      quizSession = null;
+    } else {
+      state = previous.state;
+      quizSession = previous.quizSession;
+    }
+    render();
+    if (state.simulationId) window.STUDYHUB_LABS.focusSimulation(state.simulationId);
+  }
+
+  function openRoute(nextState) {
+    if (!confirmTimedQuizExit()) return false;
+    pushHistory();
+    state = nextState;
+    quizSession = null;
+    render();
+    return true;
+  }
+
+  function renderRouteControls() {
+    const nestedLesson = state.section === "lessons" && (state.grade !== null || state.subject || state.lesson !== null);
+    const nestedQuiz = state.section === "challenges" && Boolean(quizSession);
+    const nestedLabView = state.section === "labs" && Boolean(state.simulationId || state.graphSearch);
+    if (!nestedLesson && !nestedQuiz && !nestedLabView) return "";
+    return `<div class="route-controls" aria-label="Səhifə naviqasiyası">
+      <button class="secondary-button" type="button" data-action="route-back">← Geri</button>
+      <button class="route-close-button" type="button" data-action="route-close" aria-label="Səhifəni bağla">× Bağla</button>
+    </div>`;
+  }
+
+  function decorateLabCards() {
+    app.querySelectorAll(".labs-page [data-simulation-id]").forEach((card) => {
+      if (card.dataset.simulationId === state.simulationId) return;
+      const heading = card.querySelector(".lab-card-heading");
+      if (!heading) return;
+      const button = document.createElement("button");
+      button.className = "lab-open-detail-button";
+      button.type = "button";
+      button.dataset.action = "focus-simulation";
+      button.dataset.simulationId = card.dataset.simulationId;
+      button.textContent = "Simulyasiyanı aç →";
+      heading.append(button);
+    });
   }
 
   function breadcrumb(items) {
@@ -275,6 +394,62 @@
     const user = getAuthUser();
     const firstName = user ? user.name.trim().split(/\s+/)[0] : "";
     const isTeacher = Boolean(user && user.role === "teacher");
+    const gradeNumber = user && user.role === "student" ? Number(user.grade) : !isTeacher ? readSelectedGrade() : null;
+    if (user && user.role === "student") persistSelectedGrade(gradeNumber);
+    const grade = data.grades.find((item) => item.number === gradeNumber);
+    if (grade) {
+      const recentCards = progress.recentLessons.slice(0, 3).map((lesson, index) => `
+        <button class="home-resume-card" type="button" data-action="continue-recent" data-index="${index}">
+          <span class="subject-icon">${subjectIcons[lesson.subject] || "✦"}</span>
+          <span><strong>${escapeHtml(lesson.title)}</strong><small>${gradeLabel(Number(lesson.grade))} · ${escapeHtml(lesson.subject)}</small></span>
+          <span aria-hidden="true">→</span>
+        </button>`).join("");
+      const subjectCards = grade.subjects.map((subject, index) => {
+        const tone = subjectTones[index % subjectTones.length];
+        const lessonCount = getLessonCount(grade.number, subject);
+        const completed = getCompletedLessonCount(grade.number, subject);
+        const percent = lessonCount ? Math.round(completed / lessonCount * 100) : 0;
+        return `<button class="subject-card home-subject-card" type="button" data-action="select-subject" data-value="${escapeHtml(subject)}" style="--subject-color:${tone[0]};--subject-tint:${tone[1]}">
+          <span class="subject-icon" aria-hidden="true">${subjectIcons[subject] || "✦"}</span>
+          <span><h3>${escapeHtml(subject)}</h3><p>${lessonCount} mövzu · ${percent}% irəliləyiş</p><span class="home-subject-progress"><span style="width:${percent}%"></span></span></span>
+        </button>`;
+      }).join("");
+      const gradeQuizzes = getQuizPacks().filter((pack) => Number(pack.grade) === grade.number).slice(0, 3);
+      const quizCards = gradeQuizzes.length
+        ? gradeQuizzes.map((pack) => `<article class="home-quick-card"><p class="eyebrow">${escapeHtml(pack.subject)} · ${pack.questions.length} sual</p><h3>${escapeHtml(pack.title)}</h3><button class="secondary-button" type="button" data-action="start-quiz" data-pack-id="${escapeHtml(pack.id)}">Sınağa başla →</button></article>`).join("")
+        : '<div class="empty-state">Bu sinif üçün sınaqlar tezliklə əlavə olunacaq.</div>';
+      const simulationGroups = ["Fizika", "Kimya", "Riyaziyyat"].map((subject) =>
+        grade.subjects.includes(subject) ? getSimulationTasks(subject).filter((task) => Number(task.grade) === grade.number).map((task) => ({ ...task, subject })) : []
+      );
+      const simulations = [
+        ...simulationGroups.filter((group) => group.length).map((group) => group[0]),
+        ...simulationGroups.flatMap((group) => group.slice(1))
+      ].slice(0, 6);
+      const simulationCards = simulations.map((task) => `<button class="home-resume-card" type="button" data-action="open-related-simulation" data-simulation-id="${escapeHtml(task.id)}">
+        <span class="subject-icon">${subjectIcons[task.subject] || "✦"}</span><span><strong>${escapeHtml(task.title)}</strong><small>${escapeHtml(task.subject)} · ${gradeLabel(grade.number)}</small></span><span aria-hidden="true">→</span>
+      </button>`).join("");
+      return `<section class="hero">
+        <div class="hero-copy"><p class="hero-kicker">SƏNİN ŞƏXSİ ÖYRƏNMƏ MƏKANIN</p><h1>${firstName ? `Salam, ${escapeHtml(firstName)}!` : "Öyrənməyə davam et."}</h1>
+          <p>${gradeLabel(grade.number)} üçün dərslər, sınaqlar və laboratoriyalar sənin üçün seçilib.</p>
+          <button class="primary-button" type="button" data-action="${progress.recentLessons.length ? "continue-learning" : "browse-grade-lessons"}">${progress.recentLessons.length ? "Öyrənməyə davam et" : "Sinifimin dərslərinə bax"} <span aria-hidden="true">→</span></button>
+        </div><div class="hero-art" aria-hidden="true"><span>✦</span></div>
+      </section>
+      <div class="section-heading home-section-heading"><div><h2>Mənim sinifimin fənləri</h2><p>${gradeLabel(grade.number)} üzrə mövzular və irəliləyişin.</p></div><button class="heading-link" type="button" data-action="browse-grade-lessons">Bütün fənlər →</button></div>
+      <section class="subject-grid home-subject-grid" aria-label="Sinifimin fənləri">${subjectCards}</section>
+      <section class="home-dashboard-row">
+        <div><div class="section-heading home-section-heading"><div><h2>Davam et / Aktiv dərslər</h2><p>Son baxdığın dərslərə bir kliklə qayıt.</p></div></div>
+          <div class="home-resume-list">${recentCards || '<div class="empty-state">Dərsə başladıqdan sonra burada davam edə bilərsən.</div>'}</div>
+        </div>
+        <aside class="home-progress-card"><p class="eyebrow">ÖYRƏNMƏ SERİYASI</p><strong>${progress.streak} gün</strong><span>· ${progress.xp} XP</span><p>Dərsləri tamamla və irəliləyişini artır.</p></aside>
+      </section>
+      <div class="section-heading home-section-heading"><div><h2>Sinifimə uyğun sınaqlar</h2><p>${gradeLabel(grade.number)} üçün sınaq önizləməsi.</p></div><button class="heading-link" type="button" data-section="challenges">Bütün sınaqlar →</button></div>
+      <section class="home-quick-grid">${quizCards}</section>
+      <div class="section-heading home-section-heading"><div><h2>Sinifimə uyğun laboratoriyalar və simulyasiyalar</h2><p>Oflayn simulyasiyalara və qrafik alətlərinə qısa yol.</p></div><button class="heading-link" type="button" data-section="labs">Bütün laboratoriyalar →</button></div>
+      <section class="home-lab-links">
+        ${simulationCards || '<div class="empty-state">Bu sinif üçün daxili simulyasiyalar hələ əlavə olunmayıb.</div>'}
+        <button class="home-resume-card graph-shortcut" type="button" data-action="open-graph-tool"><span class="subject-icon">∿</span><span><strong>Qrafik alətləri</strong><small>Funksiyaları qrafikdə araşdır</small></span><span aria-hidden="true">→</span></button>
+      </section>`;
+    }
     const teacherSubjects = isTeacher
       ? user.subjects.map((subject) => `${subject.trim().charAt(0).toLocaleUpperCase("az-AZ")}${subject.trim().slice(1)}`).join(", ")
       : "";
@@ -294,8 +469,8 @@
         <div class="hero-copy">
           <p class="hero-kicker">Hər gün bir az daha irəli</p>
           <h1>${user ? `Salam, ${escapeHtml(firstName)}!` : "Öyrənmək sənin"}<br>${isTeacher ? "Təcrübəni paylaş." : "super gücündür."}</h1>
-          <p>${isTeacher ? `${escapeHtml(user.teacherStatus)} · ${escapeHtml(teacherSubjects)} müəllimi` : user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${escapeHtml(user.schoolName)} məktəbində öyrənməyə davam et.` : "Bu gün maraqlandığın mövzunu seç və öz tempinlə kəşf etməyə başla."}</p>
-          <button class="primary-button" type="button" data-action="${isTeacher ? "open-planner" : "continue-learning"}">${isTeacher ? "Dərs cədvəlimə bax" : "Dərslərə bax"} <span aria-hidden="true">→</span></button>
+          <p>${isTeacher ? `${user.teacherStatus ? `${escapeHtml(user.teacherStatus)} · ` : ""}${escapeHtml(teacherSubjects)}${teacherSubjects ? " müəllimi" : "profilini tamamla və öyrətməyə başla."}` : "Bu gün maraqlandığın mövzunu seç və öz tempinlə kəşf etməyə başla."}</p>
+          <button class="primary-button" type="button" data-action="${isTeacher ? "open-planner" : "browse-grade-lessons"}">${isTeacher ? "Dərs cədvəlimə bax" : "Dərslərə bax"} <span aria-hidden="true">→</span></button>
         </div>
         <div class="hero-art" aria-hidden="true"><span>✦</span></div>
       </section>
@@ -309,6 +484,30 @@
         <div class="stat-card"><span class="stat-icon xp">✦</span><div><strong>${progress.xp} XP</strong><span>topladığın xallar</span></div></div>
         <div class="stat-card progress-card"><span class="stat-icon xp">🎯</span><div class="progress-copy"><strong>İlk addımını at</strong><p>Dərsə başla və gündəlik hədəfinə yaxınlaş.</p><div class="progress-track"><span></span></div></div><span class="progress-ring">0%</span></div>
       </section>`;
+  }
+
+  function getLessonCount(grade, subject) {
+    if (!subject) return 0;
+    const curriculum = getCurriculum(grade, subject);
+    if (curriculum) return curriculum.reduce((total, chapter) => total + chapter.lessons.length, 0);
+    return ((data.lessons[String(grade)] || {})[subject] || []).length;
+  }
+
+  function getCompletedLessonCount(grade, subject) {
+    const prefix = `${grade}|${subject}|`;
+    return Math.min(getLessonCount(grade, subject), progress.completedLessons.filter((key) => key.startsWith(prefix)).length);
+  }
+
+  function lessonProgressKey(lesson) {
+    return lesson.kind === "curriculum"
+      ? `${lesson.grade}|${lesson.subject}|curriculum:${lesson.chapterId}:${lesson.lessonCode}`
+      : `${lesson.grade}|${lesson.subject}|basic:${lesson.index}`;
+  }
+
+  function rememberLesson(lesson) {
+    const recent = { ...lesson };
+    progress.recentLessons = [recent, ...progress.recentLessons.filter((item) => lessonProgressKey(item) !== lessonProgressKey(recent))].slice(0, 5);
+    saveProgress();
   }
 
   function renderSubjects() {
@@ -334,6 +533,16 @@
       <h1 class="page-title">${gradeLabel(grade.number)} fənləri</h1>
       <p class="page-intro">Maraqlandığın fənni seç və öyrənməyə davam et. Hər fənn üzrə nümunə dərslər və mövzular burada toplanıb.</p>
       <section class="subject-grid" aria-label="Fənlər">${cards}</section>`;
+  }
+
+  function renderGradeSelection() {
+    const gradeCards = data.grades.map((grade, index) => `
+      <button class="grade-card" type="button" data-action="select-grade" data-value="${grade.number}">
+        <span class="grade-card-top"><span class="grade-icon" aria-hidden="true">${["✦", "◈", "✧", "⌘"][index % 4]}</span><span class="grade-arrow" aria-hidden="true">↗</span></span>
+        <span><h3>${gradeLabel(grade.number)}</h3><p>${grade.subjects.length} fənn · Öyrənməyə başla</p></span>
+      </button>`).join("");
+    return `<div class="section-heading" style="margin-top:0"><div><p class="hero-kicker">DƏRSLƏR VƏ MÖVZULAR</p><h1 class="page-title">Sinifini seç</h1><p class="page-intro">1–11-ci siniflər üzrə bütün fənlərə və dərslərə bax.</p></div></div>
+      <section class="grade-grid" aria-label="Sinif seçimi">${gradeCards}</section>`;
   }
 
   function renderLessons() {
@@ -869,6 +1078,9 @@
       ${meta}
       ${workspace}
       ${renderSimulationLink(state.grade, state.subject, `${lesson.title} ${chapter.title} ${title}`)}
+      <div class="lesson-footer">
+        <button class="primary-button" type="button" data-action="complete-lesson"${lessonCompleted ? " disabled" : ""}>${lessonCompleted ? "Tamamlandı" : "Dərsi tamamla"} <span aria-hidden="true">✓</span></button>
+      </div>
     </div>`;
   }
 
@@ -983,7 +1195,7 @@
       <ol class="leaderboard-list">${standings.map((entry) => `
         <li class="leaderboard-row${entry.isStudent ? " is-student" : ""}">
           <span class="leaderboard-rank">${entry.rank}</span>
-          <span class="leaderboard-name">${escapeHtml(entry.name)}${entry.isStudent ? `<small>${user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${escapeHtml(user.schoolName)} · ${escapeHtml(user.teamName)}` : "Qonaq nəticəsi"}</small>` : ""}</span>
+          <span class="leaderboard-name">${escapeHtml(entry.name)}${entry.isStudent ? `<small>${user ? `${escapeHtml(gradeLabel(Number(user.grade)))} · ${user.schoolName ? `${escapeHtml(user.schoolName)} · ` : ""}${escapeHtml(user.teamName || "Ümumi komanda")}` : "Qonaq nəticəsi"}</small>` : ""}</span>
           <strong>${entry.points} XP</strong>
         </li>`).join("")}</ol>
       <p class="leaderboard-note">Digər iştirakçılar nümunə məktəbli profilləridir.</p>
@@ -1003,7 +1215,7 @@
     }).join("");
     return `<div class="quiz-page">
       <button class="quiz-back-button" type="button" data-action="exit-quiz">← Sınaqlara qayıt</button>
-      <div class="quiz-heading"><div><p class="hero-kicker">${escapeHtml(pack.category)} · ${gradeLabel(pack.grade)} ${escapeHtml(pack.subject)}</p><h1 class="page-title">${escapeHtml(pack.title)}</h1></div></div>
+      <div class="quiz-heading"><div><p class="hero-kicker">${examTypeLabel(pack.examType)} · ${gradeLabel(pack.grade)} ${escapeHtml(pack.subject)}</p><h1 class="page-title">${escapeHtml(pack.title)}</h1></div></div>
       <section class="quiz-result-card">
         <p class="eyebrow">SINAQ TAMAMLANDI</p>
         <h2>Nəticən hazırdır!</h2>
@@ -1051,7 +1263,7 @@
       : '<button class="primary-button quiz-finish-button" type="button" data-action="finish-quiz">Sınağı bitir ✓</button>';
     return `<div class="quiz-page">
       <button class="quiz-back-button" type="button" data-action="exit-quiz">← Sınaqlara qayıt</button>
-      <div class="quiz-heading"><div><p class="hero-kicker">${escapeHtml(pack.category)} · ${gradeLabel(pack.grade)} ${escapeHtml(pack.subject)}</p><h1 class="page-title">${escapeHtml(pack.title)}</h1><p class="page-intro">${escapeHtml(pack.description)}</p></div><span class="quiz-xp-badge">★ ${pack.xp} XP-dək</span></div>
+      <div class="quiz-heading"><div><p class="hero-kicker">${examTypeLabel(pack.examType)} · ${gradeLabel(pack.grade)} ${escapeHtml(pack.subject)}</p><h1 class="page-title">${escapeHtml(pack.title)}</h1><p class="page-intro">${escapeHtml(pack.description)}</p></div><span class="quiz-xp-badge">★ ${pack.xp} XP-dək</span></div>
       <div class="quiz-controls">
         <div class="quiz-progress-copy"><strong>${answered} / ${pack.questions.length}</strong><span>cavablandırılıb</span></div>
         <div class="quiz-mode-toggle" role="group" aria-label="Sual görünüşü">
@@ -1073,13 +1285,19 @@
     const visiblePacks = allPacks.filter((pack) =>
       (quizFilters.grade === "all" || String(pack.grade) === quizFilters.grade)
       && (quizFilters.subject === "all" || pack.subject === quizFilters.subject)
+      && (quizFilters.examType === "all" || pack.examType === quizFilters.examType)
+      && (quizFilters.difficulty === "all" || pack.difficulty === quizFilters.difficulty)
+      && (quizFilters.status === "all" ||
+        (quizFilters.status === "worked") === progress.completedQuizzes.includes(pack.id))
     );
-    const availableGrades = [...new Set(allPacks.map((pack) => String(pack.grade)))].sort((a, b) => Number(a) - Number(b));
+    const availableGrades = Array.from({ length: 11 }, (item, index) => String(index + 1));
+    const availableSubjects = [...new Set(allPacks.map((pack) => pack.subject))]
+      .sort((first, second) => first.localeCompare(second, "az"));
     const packCards = visiblePacks.map((pack) => `<article class="quiz-pack-card">
-      <div class="quiz-pack-top"><span class="quiz-category">${escapeHtml(pack.category)}</span><span class="quiz-xp-badge">★ ${pack.xp} XP</span></div>
-      <p class="eyebrow">${gradeLabel(pack.grade)} · ${escapeHtml(pack.subject)}</p>
-      <h2>${escapeHtml(pack.title)}</h2><p>${escapeHtml(pack.description)}</p>${pack.author ? `<span class="teacher-experience">Müəllif: ${escapeHtml(pack.author)}</span>` : ""}
-      <div class="quiz-pack-footer"><span>${pack.questions.length} sual</span><button class="secondary-button" type="button" data-action="start-quiz" data-pack-id="${escapeHtml(pack.id)}">Sınağa başla →</button></div>
+      <div class="quiz-pack-top"><span class="quiz-category">${examTypeLabel(pack.examType)}</span><span class="quiz-xp-badge">★ ${pack.xp} XP</span></div>
+      <p class="eyebrow">${gradeLabel(pack.grade)} · ${escapeHtml(pack.subject)} · ${difficultyLabel(pack.difficulty)}</p>
+      <h2>${escapeHtml(pack.title)}</h2><p>${escapeHtml(pack.description)}</p><span class="teacher-experience">Müəllif: ${escapeHtml(pack.createdBy)}</span>
+      <div class="quiz-pack-footer"><span>${pack.questions.length} sual · ${pack.duration} dəq · ${progress.completedQuizzes.includes(pack.id) ? "İşlənib" : "İşlənməyib"}</span><button class="secondary-button" type="button" data-action="start-quiz" data-pack-id="${escapeHtml(pack.id)}">${progress.completedQuizzes.includes(pack.id) ? "Yenidən sına" : "Sınağa başla"} →</button></div>
     </article>`).join("");
     return `<div class="quiz-page">
       <div class="section-heading quiz-section-heading" style="margin-top:0"><div><p class="hero-kicker">ÖZÜNÜ SINA · XP QAZAN</p><h1 class="page-title">${sections.challenges}</h1><p class="page-intro">${sectionDescriptions.challenges}</p></div><span class="quiz-total-xp">Ümumi XP <strong>${progress.xp}</strong></span></div>
@@ -1092,22 +1310,28 @@
         ${renderLeaderboard()}
       </section>
       <div class="quiz-panel-heading quiz-packs-heading"><div><p class="eyebrow">HAZIR SINAQLAR</p><h2>Mövzu və ümumi sınaqlar</h2></div>
-        <div class="quiz-filters">
+        <div class="quiz-filters" aria-label="Sınaq filtrləri">
           <label><span class="sr-only">Sinif seç</span><select data-quiz-filter="grade" aria-label="Sinif seç"><option value="all"${quizFilters.grade === "all" ? " selected" : ""}>Bütün siniflər</option>${availableGrades.map((grade) => `<option value="${grade}"${quizFilters.grade === grade ? " selected" : ""}>${gradeLabel(Number(grade))}</option>`).join("")}</select></label>
-          <label><span class="sr-only">Fənn seç</span><select data-quiz-filter="subject" aria-label="Fənn seç"><option value="all"${quizFilters.subject === "all" ? " selected" : ""}>Bütün fənlər</option>${[...new Set(allPacks.map((pack) => pack.subject))].map((subject) => `<option value="${escapeHtml(subject)}"${quizFilters.subject === subject ? " selected" : ""}>${escapeHtml(subject)}</option>`).join("")}</select></label>
+          <label><span class="sr-only">Fənn seç</span><select data-quiz-filter="subject" aria-label="Fənn seç"><option value="all"${quizFilters.subject === "all" ? " selected" : ""}>Hamısı</option>${availableSubjects.map((subject) => `<option value="${escapeHtml(subject)}"${quizFilters.subject === subject ? " selected" : ""}>${escapeHtml(subject)}</option>`).join("")}</select></label>
+          <label><span class="sr-only">İmtahan növü seç</span><select data-quiz-filter="examType" aria-label="İmtahan növü seç"><option value="all"${quizFilters.examType === "all" ? " selected" : ""}>Hamısı</option><option value="buraxilis"${quizFilters.examType === "buraxilis" ? " selected" : ""}>Buraxılış imtahanı</option><option value="qebul"${quizFilters.examType === "qebul" ? " selected" : ""}>Qəbul imtahanı</option><option value="movzu"${quizFilters.examType === "movzu" ? " selected" : ""}>Mövzu sınağı</option></select></label>
+          <label><span class="sr-only">Sınağın statusunu seç</span><select data-quiz-filter="status" aria-label="Sınağın statusunu seç"><option value="all"${quizFilters.status === "all" ? " selected" : ""}>Hamısı</option><option value="unworked"${quizFilters.status === "unworked" ? " selected" : ""}>İşlənməmiş</option><option value="worked"${quizFilters.status === "worked" ? " selected" : ""}>İşlənmiş</option></select></label>
+          <label><span class="sr-only">Çətinlik seç</span><select data-quiz-filter="difficulty" aria-label="Çətinlik seç"><option value="all"${quizFilters.difficulty === "all" ? " selected" : ""}>Hamısı</option><option value="asan"${quizFilters.difficulty === "asan" ? " selected" : ""}>Asan</option><option value="orta"${quizFilters.difficulty === "orta" ? " selected" : ""}>Orta</option><option value="cetin"${quizFilters.difficulty === "cetin" ? " selected" : ""}>Çətin</option></select></label>
         </div>
       </div>
       ${window.STUDYHUB_ECOSYSTEM.renderTeacherQuizForm()}
-      <section class="quiz-pack-grid">${packCards || '<div class="empty-state">Bu seçimə uyğun sınaq tapılmadı.</div>'}</section>
+      <section class="quiz-pack-grid">${packCards || '<div class="empty-state"><p>Bu filtrə uyğun sınaq tapılmadı — filtrləri sıfırla</p><button class="secondary-button" type="button" data-action="reset-quiz-filters">Filtrləri sıfırla</button></div>'}</section>
     </div>`;
   }
 
   function startQuiz(packId, isWeekly) {
     const pack = getQuizPack(packId);
-    if (!pack) return;
+    if (!pack || !confirmTimedQuizExit()) return;
+    pushHistory();
+    state = { section: "challenges", grade: null, subject: null, lesson: null };
     quizSession = {
       packId,
       isWeekly,
+      isTimed: false,
       mode: "single",
       currentQuestion: 0,
       answers: pack.questions.map(() => null),
@@ -1129,9 +1353,11 @@
     }
     const correct = quizSession.answers.reduce((total, answer, index) => total + (answer === pack.questions[index].answer ? 1 : 0), 0);
     const earnedXp = Math.round(pack.xp * correct / pack.questions.length);
+    progress.bestQuizPercent = Math.max(progress.bestQuizPercent, Math.round(correct / pack.questions.length * 100));
     updateStudyStreak();
     recordActivity("quizzes");
     progress.xp += earnedXp;
+    progress.completedQuizzes = [...new Set([...progress.completedQuizzes, pack.id])].slice(-500);
     saveProgress();
     if (quizSession.isWeekly) {
       weeklyScore.points += earnedXp;
@@ -1143,24 +1369,26 @@
   }
 
   function renderSection() {
+    if (state.section === "home") return renderHome();
     if (state.section === "lessons") {
       if (state.lesson !== null) return renderLesson();
       if (state.subject) return renderLessons();
       if (state.grade !== null) return renderSubjects();
-      return renderHome();
+      return renderGradeSelection();
     }
     if (state.section === "labs") return renderLabs();
     if (state.section === "challenges") return renderChallenges();
     if (state.section === "planner") return renderPlanner();
     if (state.section === "profile") return renderProfile();
-    if (["opportunities", "teachers", "schools"].includes(state.section)) {
+    if (["opportunities", "teachers", "teacherLessons", "schools"].includes(state.section)) {
       return window.STUDYHUB_ECOSYSTEM.render(state.section);
     }
     return `<div class="section-heading" style="margin-top:0"><div><h1 class="page-title">${sections[state.section]}</h1><p class="page-intro">${sectionDescriptions[state.section]}</p></div></div><section class="content-grid">${sectionCards(state.section)}</section>`;
   }
 
   function render() {
-    app.innerHTML = renderSection();
+    app.innerHTML = `${renderRouteControls()}${renderSection()}`;
+    decorateLabCards();
     refreshWorkspaceCanvases();
     if (state.section === "profile") window.STUDYHUB_PROFILE.initCharts(progress);
     if (state.section === "labs") {
@@ -1172,6 +1400,19 @@
         const totalXp = document.getElementById("labs-total-xp");
         if (totalXp) totalXp.textContent = String(progress.xp);
       });
+      if (state.labSubject) {
+        const subjectFilter = app.querySelector("#lab-subject-filter");
+        const gradeFilter = app.querySelector("#lab-grade-filter");
+        const searchFilter = app.querySelector("#lab-search-filter");
+        if (subjectFilter) subjectFilter.value = state.labSubject;
+        if (gradeFilter && [...gradeFilter.options].some((option) => option.value === String(state.labGrade))) {
+          gradeFilter.value = String(state.labGrade);
+        }
+        if (searchFilter && state.graphSearch) searchFilter.value = "qrafik";
+        const filter = subjectFilter || gradeFilter || searchFilter;
+        if (filter) filter.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (state.simulationId) window.STUDYHUB_LABS.focusSimulation(state.simulationId);
     } else {
       window.STUDYHUB_LABS.initialize(null);
     }
@@ -1200,6 +1441,33 @@
     document.getElementById("chat-input").focus();
   }
 
+  function openRecentLesson(index) {
+    const lesson = progress.recentLessons[index];
+    if (!lesson) return;
+    const nextState = {
+      section: "lessons",
+      grade: Number(lesson.grade),
+      subject: lesson.subject,
+      lesson: lesson.kind === "basic" ? lesson.index : lesson.lessonCode,
+      ...(lesson.kind === "curriculum" ? {
+        chapterId: lesson.chapterId,
+        curriculumLesson: findCurriculumLesson(getCurriculum(Number(lesson.grade), lesson.subject) || [], lesson.chapterId, lesson.lessonCode),
+        curriculumLessonData: null,
+        loadingLesson: false,
+        lessonLoadError: null,
+        workspacePanels: { explanation: true, simulation: true, graph: true }
+      } : {})
+    };
+    if (lesson.kind === "curriculum" && !nextState.curriculumLesson) return;
+    lessonCompleted = false;
+    if (!openRoute(nextState)) return;
+    if (lesson.kind === "curriculum" && nextState.curriculumLesson.file) {
+      state.loadingLesson = true;
+      render();
+      loadCurriculumLesson(state.curriculumLesson);
+    }
+  }
+
   function closeMentor() {
     document.body.classList.remove("drawer-open");
     drawer.setAttribute("aria-hidden", "true");
@@ -1218,9 +1486,14 @@
       case "start-quiz":
         startQuiz(actionButton.dataset.packId, actionButton.dataset.weekly === "true");
         break;
-      case "exit-quiz":
-        quizSession = null;
+      case "reset-quiz-filters":
+        quizFilters = { grade: "all", subject: "all", examType: "all", status: "all", difficulty: "all" };
         render();
+        break;
+      case "exit-quiz":
+      case "route-back":
+      case "route-close":
+        goBack();
         break;
       case "set-quiz-mode":
         if (quizSession && (actionButton.dataset.mode === "single" || actionButton.dataset.mode === "list")) {
@@ -1266,62 +1539,93 @@
         render();
         break;
       case "select-grade":
-        state = { section: "lessons", grade: Number(value), subject: null, lesson: null };
+        persistSelectedGrade(Number(value));
+        openRoute({ section: "lessons", grade: Number(value), subject: null, lesson: null });
         lessonCompleted = false;
-        render();
         break;
-      case "select-subject":
-        state.subject = value;
-        state.lesson = null;
-        state.chapterId = null;
-        state.curriculumLesson = null;
-        state.curriculumLessonData = null;
-        render();
-        break;
-      case "select-lesson":
-        state.lesson = Number(value);
-        lessonCompleted = false;
-        render();
-        app.focus();
-        break;
-      case "open-related-simulation": {
-        const simulationId = actionButton.dataset.simulationId;
-        state = { section: "labs", grade: null, subject: null, lesson: null };
-        render();
-        window.STUDYHUB_LABS.focusSimulation(simulationId);
+      case "select-subject": {
+        const user = getAuthUser();
+        openRoute({
+          section: "lessons",
+          grade: state.section === "home" && user && user.role === "student" ? Number(user.grade) : state.grade,
+          subject: value,
+          lesson: null,
+          chapterId: null,
+          curriculumLesson: null,
+          curriculumLessonData: null
+        });
         break;
       }
+      case "select-lesson": {
+        const index = Number(value);
+        const lesson = ((data.lessons[String(state.grade)] || {})[state.subject] || [])[index];
+        if (!lesson) break;
+        const nextState = { ...state, lesson: index, chapterId: null, curriculumLesson: null, curriculumLessonData: null };
+        lessonCompleted = false;
+        if (!openRoute(nextState)) break;
+        rememberLesson({ kind: "basic", grade: state.grade, subject: state.subject, index, title: lesson.title });
+        app.focus();
+        break;
+      }
+      case "open-related-simulation": {
+        const simulationId = actionButton.dataset.simulationId;
+        openRoute({ section: "labs", grade: null, subject: null, lesson: null, simulationId });
+        break;
+      }
+      case "focus-simulation":
+        openRoute({ ...state, simulationId: actionButton.dataset.simulationId });
+        break;
       case "go-home":
         lessonCompleted = false;
         setSection("lessons");
         break;
+      case "browse-grade-lessons": {
+        const user = getAuthUser();
+        if (user && user.role === "student" && Number(user.grade) >= 1 && Number(user.grade) <= 11) {
+          persistSelectedGrade(Number(user.grade));
+          openRoute({ section: "lessons", grade: Number(user.grade), subject: null, lesson: null });
+        } else if (!user || user.role !== "teacher") {
+          const grade = readSelectedGrade();
+          if (grade) openRoute({ section: "lessons", grade, subject: null, lesson: null });
+          else setSection("lessons");
+        } else {
+          setSection("lessons");
+        }
+        break;
+      }
       case "go-grade":
-        state = { section: "lessons", grade: Number(value), subject: null, lesson: null };
+        persistSelectedGrade(Number(value));
+        openRoute({ section: "lessons", grade: Number(value), subject: null, lesson: null });
         lessonCompleted = false;
-        render();
         break;
       case "go-subject":
-        state.lesson = null;
-        state.chapterId = null;
-        state.curriculumLesson = null;
-        state.curriculumLessonData = null;
-        state.loadingLesson = false;
-        state.lessonLoadError = null;
+        openRoute({ ...state, lesson: null, chapterId: null, curriculumLesson: null, curriculumLessonData: null, loadingLesson: false, lessonLoadError: null });
         lessonCompleted = false;
-        render();
         break;
       case "select-curriculum-lesson": {
         const curriculum = getCurriculum(state.grade, state.subject);
         const curriculumLesson = curriculum && findCurriculumLesson(curriculum, actionButton.dataset.chapterId, actionButton.dataset.lessonCode);
         if (!curriculumLesson) break;
-        state.lesson = curriculumLesson.code;
-        state.chapterId = actionButton.dataset.chapterId;
-        state.curriculumLesson = curriculumLesson;
-        state.curriculumLessonData = null;
-        state.workspacePanels = { explanation: true, simulation: true, graph: true };
-        state.loadingLesson = Boolean(curriculumLesson.file);
-        state.lessonLoadError = null;
-        render();
+        const nextState = {
+          ...state,
+          lesson: curriculumLesson.code,
+          chapterId: actionButton.dataset.chapterId,
+          curriculumLesson,
+          curriculumLessonData: null,
+          workspacePanels: { explanation: true, simulation: true, graph: true },
+          loadingLesson: Boolean(curriculumLesson.file),
+          lessonLoadError: null
+        };
+        lessonCompleted = false;
+        if (!openRoute(nextState)) break;
+        rememberLesson({
+          kind: "curriculum",
+          grade: state.grade,
+          subject: state.subject,
+          chapterId: state.chapterId,
+          lessonCode: curriculumLesson.code,
+          title: curriculumLesson.title
+        });
         if (curriculumLesson.file) loadCurriculumLesson(curriculumLesson);
         break;
       }
@@ -1360,13 +1664,31 @@
         break;
       }
       case "continue-learning":
-        document.querySelector(".grade-grid").scrollIntoView({ behavior: "smooth", block: "start" });
+        if (progress.recentLessons.length) openRecentLesson(0);
+        else {
+          const user = getAuthUser();
+          if (user && user.role === "student") openRoute({ section: "lessons", grade: Number(user.grade), subject: null, lesson: null });
+          else setSection("lessons");
+        }
+        break;
+      case "continue-recent":
+        openRecentLesson(Number(actionButton.dataset.index));
+        break;
+      case "open-graph-tool":
+        if (openRoute({ section: "labs", grade: null, subject: null, lesson: null, labSubject: "Riyaziyyat", graphSearch: true })) {
+          const search = app.querySelector("#lab-search-filter");
+          if (search) search.dispatchEvent(new Event("input", { bubbles: true }));
+        }
         break;
       case "open-planner":
         setSection("planner");
         break;
       case "complete-lesson":
         if (!lessonCompleted) {
+          const lessonKey = state.curriculumLesson
+            ? lessonProgressKey({ kind: "curriculum", grade: state.grade, subject: state.subject, chapterId: state.chapterId, lessonCode: state.curriculumLesson.code })
+            : lessonProgressKey({ kind: "basic", grade: state.grade, subject: state.subject, index: state.lesson });
+          if (!progress.completedLessons.includes(lessonKey)) progress.completedLessons.push(lessonKey);
           recordStudy();
           lessonCompleted = true;
           render();
@@ -1418,7 +1740,7 @@
     }
     if (target.matches("[data-quiz-filter]")) {
       const filter = target.dataset.quizFilter;
-      if (filter === "grade" || filter === "subject") {
+      if (["grade", "subject", "examType", "status", "difficulty"].includes(filter)) {
         quizFilters[filter] = target.value;
         render();
       }
@@ -1504,7 +1826,11 @@
   });
 
   document.addEventListener("studyhub:ecosystem-updated", render);
-  document.addEventListener("studyhub:auth-updated", render);
+  document.addEventListener("studyhub:auth-updated", () => {
+    const user = getAuthUser();
+    if (user && user.role === "student") persistSelectedGrade(Number(user.grade));
+    render();
+  });
   document.addEventListener("studyhub:cloud-sync-status", (event) => {
     const status = app.querySelector("#profile-save-status");
     if (status) {
@@ -1594,7 +1920,11 @@
       }
       const updateStatus = () => {
         if (worker.state === "activated") status.textContent = "Oflayn keş aktivdir.";
-        if (worker.state === "redundant") status.textContent = "Oflayn keş aktivləşmədi; səhifəni yenilə.";
+        if (worker.state === "redundant") {
+          status.textContent = registration.active && registration.active.state === "activated"
+            ? "Oflayn keş aktivdir."
+            : "Oflayn keş aktivləşmədi; səhifəni yenilə.";
+        }
       };
       updateStatus();
       worker.addEventListener("statechange", updateStatus);

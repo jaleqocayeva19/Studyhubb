@@ -12,11 +12,8 @@
   const guestButton = document.getElementById("guest-button");
   const roleSelect = document.getElementById("auth-register-role");
   const studentFields = document.querySelector("[data-register-student-fields]");
-  const teacherFields = document.querySelector("[data-register-teacher-fields]");
-  const supabaseClient = window.supabase && typeof window.supabase.createClient === "function" &&
-    window.SUPABASE_URL && window.SUPABASE_ANON_KEY
-    ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
-    : null;
+  let supabaseClient = null;
+  let supabaseAuthInitialized = false;
   let users = [];
   let currentUserId = "";
   let guestChosen = false;
@@ -45,7 +42,10 @@
       lastName: user.lastName || nameParts.slice(1).join(" "),
       username: user.username || "",
       role: user.role === "teacher" ? "teacher" : "student",
-      school: user.schoolName || ""
+      school: user.schoolName || "",
+      subscriptionPlan: user.subscriptionPlan === "pro" ? "pro" : "free",
+      subscriptionStatus: user.subscriptionStatus === "active" ? "active" : "inactive",
+      featuredBadges: Array.isArray(user.featuredBadges) ? user.featuredBadges.filter((badge) => typeof badge === "string").slice(0, 3) : []
     };
     if (metadata.role === "student") {
       metadata.grade = String(user.grade || "");
@@ -90,6 +90,11 @@
       role,
       grade: role === "student" ? String(metadata.grade || (existing && existing.grade) || "") : "10",
       schoolName: String(metadata.school || metadata.schoolName || (existing && existing.schoolName) || ""),
+      subscriptionPlan: metadata.subscriptionPlan === "pro" ? "pro" : "free",
+      subscriptionStatus: metadata.subscriptionStatus === "active" ? "active" : "inactive",
+      featuredBadges: Array.isArray(metadata.featuredBadges)
+        ? metadata.featuredBadges.filter((badge) => typeof badge === "string").slice(0, 3)
+        : (existing && Array.isArray(existing.featuredBadges) ? existing.featuredBadges.slice(0, 3) : []),
       teamName: String(metadata.teamName || (existing && existing.teamName) || "Ümumi komanda"),
       teacherStatus: role === "teacher" ? normalizeTeacherStatus(metadata.status || metadata.teacherStatus || (existing && existing.teacherStatus)) : "",
       subjects: role === "teacher" ? subjects : [],
@@ -214,6 +219,9 @@
       grade: user.grade,
       schoolName: user.schoolName,
       teamName: user.teamName || "Ümumi komanda",
+      subscriptionPlan: user.subscriptionPlan === "pro" ? "pro" : "free",
+      subscriptionStatus: user.subscriptionStatus === "active" ? "active" : "inactive",
+      featuredBadges: Array.isArray(user.featuredBadges) ? user.featuredBadges.filter((badge) => typeof badge === "string").slice(0, 3) : [],
       role: user.role === "teacher" ? "teacher" : "student",
       teacherStatus: normalizeTeacherStatus(user.teacherStatus),
       subjects: Array.isArray(user.subjects) ? user.subjects.filter((subject) => typeof subject === "string").slice(0, 12) : [],
@@ -248,6 +256,16 @@
         item && isHttpUrl(item.url) && typeof item.description === "string"
       ).slice(0, 20).map((item) => ({ url: item.url, description: item.description })) : []
     }));
+  }
+
+  function getSubscriptionStatus(userId) {
+    const user = users.find((item) => item.id === userId);
+    if (!user) return null;
+    return {
+      role: user.role === "teacher" ? "teacher" : "student",
+      plan: user.subscriptionPlan === "pro" ? "pro" : "free",
+      status: user.subscriptionStatus === "active" ? "active" : "inactive"
+    };
   }
 
   function setStatus(message, isError) {
@@ -358,48 +376,24 @@
     const email = String(values.email || "").trim().toLowerCase();
     const password = String(values.password || "");
     const grade = String(values.grade || "");
-    const schoolName = String(values.schoolName || "").trim();
-    const requestedUsername = String(values.username || "").trim();
-    let username = role === "teacher"
-      ? (email.split("@")[0].replace(/[^A-Za-z0-9._-]/g, "").slice(0, 24) || "teacher")
-      : requestedUsername;
-    if (role === "teacher") {
-      let suffix = 2;
-      const baseUsername = username.slice(0, 24);
-      while (users.some((user) => user.username.toLowerCase() === username.toLowerCase())) {
-        const ending = String(suffix);
-        username = `${baseUsername.slice(0, 30 - ending.length)}${ending}`;
-        suffix += 1;
-      }
+    let username = email.split("@")[0].replace(/[^A-Za-z0-9._-]/g, "").slice(0, 24) || "student";
+    let suffix = 2;
+    const baseUsername = username;
+    while (users.some((user) => user.username.toLowerCase() === username.toLowerCase())) {
+      const ending = String(suffix);
+      username = `${baseUsername.slice(0, 30 - ending.length)}${ending}`;
+      suffix += 1;
     }
-    const teacherSubjects = String(values.subjects || "").split(",").map((subject) => subject.trim()).filter(Boolean).slice(0, 12);
-    const experienceYears = Number(values.experienceYears);
-    const price = Number(values.price);
-    const bio = String(values.bio || "").trim();
-    const portfolioUrl = String(values.portfolioUrl || "").trim();
-    const credentials = String(values.credentials || "").split(/\r?\n/).map((item) => item.trim()).filter(Boolean).slice(0, 20);
-    const validPortfolioUrl = !portfolioUrl || /^https?:\/\/[^\s]+$/i.test(portfolioUrl);
     if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
       setStatus("Adı, soyadı, düzgün email və ən azı 8 simvolluq şifrəni daxil et.", true);
       return;
     }
-    if (role === "student" && (!/^[A-Za-z0-9._-]{3,30}$/.test(username) ||
-        !/^(?:[1-9]|10|11)$/.test(grade) || schoolName.length < 2)) {
-      setStatus("Şagird hesabı üçün istifadəçi adını, sinfi və məktəbi düzgün daxil et.", true);
+    if (role === "student" && !/^(?:[1-9]|10|11)$/.test(grade)) {
+      setStatus("Şagird hesabı üçün 1–11-ci siniflərdən birini seç.", true);
       return;
     }
-    if (role === "teacher" && (
-      !normalizeTeacherStatus(String(values.teacherStatus || "")) ||
-      !teacherSubjects.length || !Number.isInteger(experienceYears) || experienceYears < 0 || experienceYears > 60 ||
-      !Number.isFinite(price) || price < 0 || price > 10000 ||
-      !["Onlayn", "Əyani", "Hər ikisi"].includes(String(values.format || "")) ||
-      bio.length < 10 || !validPortfolioUrl
-    )) {
-      setStatus("Müəllim profilində fənn, təcrübə, qiymət, format və bio məlumatlarını yoxla.", true);
-      return;
-    }
-    if (users.some((user) => user.email === email || (role === "student" && user.username.toLowerCase() === username.toLowerCase()))) {
-      setStatus("Bu email və ya istifadəçi adı artıq qeydiyyatdan keçib.", true);
+    if (users.some((user) => user.email === email)) {
+      setStatus("Bu email artıq qeydiyyatdan keçib.", true);
       return;
     }
     try {
@@ -415,18 +409,21 @@
         email,
         role,
         grade: role === "student" ? grade : "10",
-        schoolName: role === "student" ? schoolName : "",
+        subscriptionPlan: "free",
+        subscriptionStatus: "active",
+        featuredBadges: [],
+        schoolName: "",
         teamName: role === "student" ? "Ümumi komanda" : "",
         ...(role === "teacher" ? {
-          teacherStatus: normalizeTeacherStatus(String(values.teacherStatus)),
-          subjects: teacherSubjects,
-          experienceYears,
-          price,
+          teacherStatus: "",
+          subjects: [],
+          experienceYears: 0,
+          price: 0,
           pricePeriod: "dərs",
-          format: String(values.format),
-          bio: bio.slice(0, 600),
-          portfolioUrl,
-          credentials,
+          format: "",
+          bio: "",
+          portfolioUrl: "",
+          credentials: [],
           portfolio: []
         } : {}),
         salt: bytesToHex(salt),
@@ -609,6 +606,11 @@
     if (updated.role !== "teacher" && /^(?:[1-9]|10|11)$/.test(String(changes.grade || ""))) updated.grade = String(changes.grade);
     if (typeof changes.schoolName === "string" && changes.schoolName.trim()) updated.schoolName = changes.schoolName.trim().slice(0, 90);
     if (typeof changes.teamName === "string" && changes.teamName.trim()) updated.teamName = changes.teamName.trim().slice(0, 80);
+    if (changes.subscriptionPlan === "free" || changes.subscriptionPlan === "pro") updated.subscriptionPlan = changes.subscriptionPlan;
+    if (changes.subscriptionStatus === "active" || changes.subscriptionStatus === "inactive") updated.subscriptionStatus = changes.subscriptionStatus;
+    if (Array.isArray(changes.featuredBadges) && changes.featuredBadges.every((badge) => typeof badge === "string")) {
+      updated.featuredBadges = [...new Set(changes.featuredBadges)].slice(0, 3);
+    }
     if (updated.role === "teacher") {
       const teacherStatus = normalizeTeacherStatus(changes.teacherStatus);
       if (teacherStatus) updated.teacherStatus = teacherStatus;
@@ -636,7 +638,13 @@
   }
 
   function initializeSupabaseAuth() {
+    if (!supabaseClient && window.supabase && typeof window.supabase.createClient === "function" &&
+        window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+      supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    }
+    if (supabaseAuthInitialized) return;
     if (!supabaseClient) return;
+    supabaseAuthInitialized = true;
     try {
       supabaseClient.auth.onAuthStateChange((event, session) => {
         if (session && session.user &&
@@ -664,9 +672,12 @@
         }
       });
     } catch (error) {
+      supabaseAuthInitialized = false;
       console.error("Supabase autentifikasiya dinləyicisini qoşmaq mümkün olmadı.", error);
     }
   }
+
+  document.addEventListener("studyhub:supabase-ready", initializeSupabaseAuth);
 
   document.addEventListener("click", (event) => {
     const modeButton = event.target.closest("[data-auth-mode]");
@@ -693,14 +704,9 @@
   roleSelect.addEventListener("change", () => {
     const teacherMode = roleSelect.value === "teacher";
     studentFields.hidden = teacherMode;
-    teacherFields.hidden = !teacherMode;
-    studentFields.querySelectorAll("input, select").forEach((field) => {
+    studentFields.querySelectorAll("select").forEach((field) => {
       field.disabled = teacherMode;
       field.required = !teacherMode;
-    });
-    teacherFields.querySelectorAll("input, select, textarea").forEach((field) => {
-      field.disabled = !teacherMode;
-      field.required = teacherMode && ["portfolioUrl", "credentials"].indexOf(field.name) === -1;
     });
   });
 
@@ -735,5 +741,5 @@
   if (!getUser() && !guestChosen) openModal("register", true);
   document.addEventListener("studyhub:auth-request", () => openModal(getUser() ? "login" : "register", false));
 
-  window.STUDYHUB_AUTH = { getUser, getTeachers, updateCurrentUser, signOut };
+  window.STUDYHUB_AUTH = { getUser, getTeachers, getSubscriptionStatus, updateCurrentUser, signOut };
 })();

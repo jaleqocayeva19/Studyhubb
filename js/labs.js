@@ -7,7 +7,10 @@
     { id: "phet-charges-fields", provider: "PhET · Yüklər və sahələr", subject: "Fizika", topic: "Elektromaqnit sahəsi", description: "Elektrik yüklərinin yaratdığı sahəni və sahə xətlərini vizuallaşdır.", url: "https://phet.colorado.edu/en/simulations/charges-and-fields", icon: "⚡", color: "#7950F2" },
     { id: "phet-circuits", provider: "PhET · Elektrik dövrələri", subject: "Fizika", topic: "Sabit cərəyan", description: "Batareya, naqil və müqavimətləri birləşdirərək dövrənin işini araşdır.", url: "https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc", icon: "⌁", color: "#2B9348" }
   ];
-  const localTasks = [];
+  const localTasks = [
+    { id: "offline-function-graph", grade: "8", subject: "Riyaziyyat", title: "Funksiya qrafiki qurucusu" },
+    { id: "offline-motion-simulator", grade: "7", subject: "Fizika", title: "Bərabərtəcilli hərəkət simulyatoru" }
+  ];
   const physicsTasks = window.STUDYHUB_PHYSICS_SIMULATIONS.tasks;
   const chemistryTasks = window.STUDYHUB_CHEMISTRY_SIMULATIONS.tasks;
   const mathTasks = window.STUDYHUB_MATH_SIMULATIONS.tasks;
@@ -32,7 +35,7 @@
   }
 
   function subjectCounts() {
-    return simulationTasks().reduce((counts, task) => {
+    return localTasks.concat(simulationTasks()).reduce((counts, task) => {
       counts[task.subject] = (counts[task.subject] || 0) + 1;
       return counts;
     }, { Fizika: 0, Kimya: 0, Riyaziyyat: 0 });
@@ -73,7 +76,7 @@
   }
 
   function renderFunctionLab() {
-    return `<article class="lab-card offline-lab-card" data-lab-subject="Riyaziyyat">
+    return `<article class="lab-card offline-lab-card" data-lab-subject="Riyaziyyat" data-grade="${localTasks[0].grade}" data-simulation-id="${localTasks[0].id}">
       <div class="lab-card-heading"><span class="lab-tool-icon" style="--lab-accent:#7950F2">∿</span><span class="offline-badge"><span></span> Oflayn · daxili simulyasiya</span></div>
       <p class="eyebrow">Riyaziyyat · Kvadrat və xətti funksiyalar</p>
       <h3>Funksiya Qrafiki Qurucusu</h3>
@@ -98,7 +101,7 @@
   }
 
   function renderMotionLab() {
-    return `<article class="lab-card offline-lab-card" data-lab-subject="Fizika">
+    return `<article class="lab-card offline-lab-card" data-lab-subject="Fizika" data-grade="${localTasks[1].grade}" data-simulation-id="${localTasks[1].id}">
       <div class="lab-card-heading"><span class="lab-tool-icon" style="--lab-accent:#F77F00">↗</span><span class="offline-badge"><span></span> Oflayn · daxili simulyasiya</span></div>
       <p class="eyebrow">Fizika · Kinematika</p>
       <h3>Bərabərtəcilli Hərəkət Simulyatoru</h3>
@@ -139,6 +142,7 @@
     const physicsSimulations = window.STUDYHUB_PHYSICS_SIMULATIONS.render(completionButton);
     const chemistrySimulations = window.STUDYHUB_CHEMISTRY_SIMULATIONS.render(completionButton);
     const mathSimulations = window.STUDYHUB_MATH_SIMULATIONS.render(completionButton);
+    const offlineDesmos = window.STUDYHUB_OFFLINE_DESMOS.render(completionButton);
     return `<div class="labs-page">
       <div class="section-heading labs-section-heading" style="margin-top:0"><div><p class="hero-kicker">ARAŞDIR · SINA · KƏŞF ET</p><h1 class="page-title">Laboratoriyalar</h1><p class="page-intro">İnteraktiv alətlərlə fənləri araşdır və daxili simulyasiyaları internet olmadan sına.</p></div><div class="labs-progress-pill"><span>Ümumi XP</span><strong id="labs-total-xp">${Number(totalXp) || 0}</strong></div></div>
       ${status}
@@ -167,7 +171,7 @@
       </div>
       <section class="offline-lab-section">
         <div class="labs-section-title"><div><p class="eyebrow">İNTERNETSİZ İŞLƏYİR</p><h2>Daxili simulyasiyalar</h2><p>Bütün daxili laboratoriyalar şəbəkə bağlantısı olmadan da işləyir.</p></div><span class="labs-completion-count">${completedCount} / ${tasks.length} tamamlandı</span></div>
-        <div class="lab-grid internal-lab-grid">${newSimulations}${physicsSimulations}${chemistrySimulations}${mathSimulations}</div>
+        <div class="lab-grid internal-lab-grid">${offlineDesmos}${newSimulations}${physicsSimulations}${chemistrySimulations}${mathSimulations}</div>
       </section>
       <section class="external-lab-section">
         <div class="labs-section-title"><div><p class="eyebrow">XARİCİ İNTERAKTİV ALƏTLƏR</p><h2>Fənn laboratoriyaları</h2><p>Rəsmi PhET, GeoGebra və Desmos səhifələri yeni tabda açılır.</p></div></div>
@@ -538,6 +542,8 @@
     if (cleanupChemistrySimulations) eventBindings.push(cleanupChemistrySimulations);
     const cleanupMathSimulations = window.STUDYHUB_MATH_SIMULATIONS.initialize(activeRoot, bind, markReady);
     if (cleanupMathSimulations) eventBindings.push(cleanupMathSimulations);
+    const cleanupOfflineDesmos = window.STUDYHUB_OFFLINE_DESMOS.initialize(activeRoot, markReady);
+    if (cleanupOfflineDesmos) eventBindings.push(cleanupOfflineDesmos);
   }
 
   function focusSimulation(id) {
@@ -546,7 +552,7 @@
     if (!card) return;
     activeRoot.querySelector("#lab-subject-filter").value = card.dataset.labSubject;
     activeRoot.querySelector("#lab-grade-filter").value = card.dataset.grade;
-    activeRoot.querySelector("#lab-search-filter").value = "";
+    activeRoot.querySelector("#lab-search-filter").value = card.querySelector("h3").textContent;
     if (applyCurrentFilters) applyCurrentFilters();
     card.scrollIntoView({ behavior: "smooth", block: "center" });
     card.classList.add("simulation-card-focused");

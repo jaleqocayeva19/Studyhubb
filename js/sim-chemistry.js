@@ -653,18 +653,33 @@
   function drawRate(ctx, w, h, p, data, time) {
     ctx.fillStyle = "#F5F7FA";
     ctx.fillRect(10, 12, w - 20, h - 24);
+    const progress = Math.max(0, Math.min(1, time / 16));
+    const reactionColor = (amount) => {
+      const start = [6, 182, 212];
+      const finish = [236, 72, 153];
+      const ratio = Math.max(0, Math.min(1, amount));
+      return `rgb(${start.map((channel, index) => Math.round(channel + (finish[index] - channel) * ratio)).join(",")})`;
+    };
+    const liquid = ctx.createLinearGradient(10, 15, w - 10, h - 12);
+    liquid.addColorStop(0, `rgba(6, 182, 212, ${0.08 + progress * 0.08})`);
+    liquid.addColorStop(1, `rgba(236, 72, 153, ${0.08 + progress * 0.15})`);
+    ctx.fillStyle = liquid;
+    ctx.fillRect(12, 14, w - 24, h - 28);
+    ctx.strokeStyle = "rgba(59, 91, 219, .28)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(12, 14, w - 24, h - 28);
     const count = Math.min(42, Math.round(9 + data.rate * 2));
     for (let index = 0; index < count; index += 1) {
       const x = 22 + (index * 53 + Math.sin(time * (1 + data.rate * 0.1) + index) * (8 + data.rate)) % (w - 44);
       const y = 28 + (index * 37 + Math.cos(time * (1 + data.rate * 0.1) + index * 2) * (7 + data.rate)) % (h - 56);
-      circle(ctx, x, y, 5, index % 2 ? "#6396CB" : "#E68B62");
+      circle(ctx, x, y, 5, reactionColor(progress * 0.8 + (index % 2) * 0.2));
     }
     for (let index = 0; index < Math.min(8, Math.floor(data.rate / 2)); index += 1) {
       const x = 75 + (index * 79 + time * 90) % (w - 150);
       const y = 40 + (index * 47 + time * 42) % (h - 80);
       label(ctx, "✦", x, y, "#E7AF43", 13);
     }
-    label(ctx, `T = ${p.temperature}°C · nisbi sürət ${format(data.rate, 1)}×`, 18, 25, "#465268", 11);
+    label(ctx, `T = ${p.temperature}°C · nisbi sürət ${format(data.rate, 1)}× · reaksiya ${format(progress * 100, 0)}%`, 18, 25, "#465268", 10);
   }
 
   function drawEquilibrium(ctx, w, h, data, time) {

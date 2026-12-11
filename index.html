@@ -8,9 +8,6 @@
   <link rel="manifest" href="manifest.json">
   <title>StudyHub — öyrənməyə davam et</title>
   <script src="js/theme.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/data.js" defer></script>
   <script src="js/quizzes.js" defer></script>
@@ -18,35 +15,38 @@
   <script src="js/sim-physics.js" defer></script>
   <script src="js/sim-chemistry.js" defer></script>
   <script src="js/sim-math.js" defer></script>
+  <script src="js/offline-desmos.js" defer></script>
   <script src="js/labs.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="js/planner.js" defer></script>
   <script src="js/profile.js" defer></script>
   <script src="js/ecosystem.js" defer></script>
   <script src="js/ai-mentor.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/supabase-config.js" defer></script>
+  <script src="js/optional-integrations.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
   <div class="page-shell">
     <header class="site-header">
-      <a class="brand" href="#" data-section="lessons" aria-label="StudyHub ana səhifə">
+      <a class="brand" href="#" data-section="home" aria-label="StudyHub ana səhifə">
         <span class="brand-mark" aria-hidden="true">s</span>
         <span>study<span class="brand-accent">hub</span></span>
       </a>
       <nav class="main-nav" aria-label="Əsas naviqasiya">
-        <button class="nav-link active" type="button" data-section="lessons">Dərslər</button>
+        <button class="nav-link active" type="button" data-section="home">Ev</button>
+        <button class="nav-link" type="button" data-section="lessons">Dərslər</button>
         <button class="nav-link" type="button" data-section="labs">Laboratoriyalar</button>
-        <button class="nav-link" type="button" data-section="challenges">Sınaqlar və Yarışlar</button>
+        <button class="nav-link" type="button" data-section="challenges">Sınaqlar</button>
         <button class="nav-link" type="button" data-section="planner">Planlayıcı</button>
         <button class="nav-link" type="button" data-section="opportunities">İmkanlar</button>
         <button class="nav-link" type="button" data-section="teachers">Müəllimlər</button>
+        <button class="nav-link" type="button" data-section="teacherLessons">Müəllim Dərsləri</button>
         <button class="nav-link" type="button" data-section="schools">Məktəblər</button>
         <button class="nav-link" type="button" data-section="profile">Profilim</button>
       </nav>
       <div class="header-actions">
+        <button class="design-open-button" type="button" data-design-open aria-haspopup="dialog" aria-controls="design-dialog" aria-label="Görünüş və Dizayn">🎨<span>Görünüş</span></button>
         <button class="theme-toggle" id="theme-toggle" type="button" data-theme-toggle aria-label="Qaranlıq rejimi aktivləşdir" title="Tema dəyiş">
           <span aria-hidden="true" data-theme-icon>☾</span>
         </button>
@@ -94,9 +94,8 @@
         </div>
         <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
         <div data-register-student-fields>
-          <label>İstifadəçi adı<input name="username" type="text" minlength="3" maxlength="30" autocomplete="username" required></label>
-          <div class="auth-name-fields">
           <label>Sinif<select name="grade" required>
+            <option value="" selected disabled>Sinif seç</option>
             <option value="1">1-ci sinif</option><option value="2">2-ci sinif</option>
             <option value="3">3-cü sinif</option><option value="4">4-cü sinif</option>
             <option value="5">5-ci sinif</option><option value="6">6-cı sinif</option>
@@ -104,22 +103,6 @@
             <option value="9">9-cu sinif</option><option value="10">10-cu sinif</option>
             <option value="11">11-ci sinif</option>
           </select></label>
-          <label>Məktəb adı<input name="schoolName" type="text" maxlength="90" autocomplete="organization" required></label>
-          </div>
-        </div>
-        <div class="auth-teacher-fields" data-register-teacher-fields hidden>
-          <label>Status<select name="teacherStatus" required disabled><option value="Tələbə-müəllim">Tələbə-müəllim</option><option value="Orta məktəb müəllimi">Orta məktəb müəllimi</option><option value="Repetitor">Repetitor</option></select></label>
-          <label>Tədris etdiyi fənn(lər)<input name="subjects" type="text" maxlength="180" placeholder="Məsələn, Riyaziyyat, Fizika" required disabled></label>
-          <div class="auth-name-fields">
-            <label>Təcrübə ili<input name="experienceYears" type="number" min="0" max="60" step="1" required disabled></label>
-            <label>1 dərsin qiyməti (AZN)<input name="price" type="number" min="0" max="10000" step="0.5" required disabled></label>
-          </div>
-          <div class="auth-name-fields">
-            <label>Dərs formatı<select name="format" required disabled><option value="Onlayn">Onlayn</option><option value="Əyani">Əyani</option><option value="Hər ikisi">Hər ikisi</option></select></label>
-          </div>
-          <label>Qısa bio<textarea name="bio" rows="3" maxlength="600" required disabled></textarea></label>
-          <label>Portfolio / LinkedIn / GitHub linki<input name="portfolioUrl" type="url" maxlength="300" placeholder="https://" disabled></label>
-          <label>CV / Sertifikat siyahısı<textarea name="credentials" rows="3" maxlength="800" placeholder="Hər sətirdə bir sənəd və ya sertifikat" disabled></textarea></label>
         </div>
         <label>Şifrə<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
         <button class="primary-button auth-submit" type="submit">Hesab yarat</button>
@@ -133,6 +116,49 @@
       <button class="guest-button" id="guest-button" type="button" data-auth-guest>Qonaq kimi davam et</button>
     </section>
   </div>
+
+  <dialog class="design-dialog" id="design-dialog" aria-labelledby="design-dialog-title">
+    <section class="design-panel">
+      <header class="design-panel-header">
+        <div><p class="hero-kicker">ŞƏXSİLƏŞDİR</p><h2 id="design-dialog-title">Görünüş və Dizayn</h2><p>Seçimlərin bu brauzerdə saxlanılır və oflayn da tətbiq olunur.</p></div>
+        <button class="design-close-button" type="button" data-design-close aria-label="Dizayn pəncərəsini bağla">×</button>
+      </header>
+      <section class="design-section" aria-labelledby="design-presets-title">
+        <h3 id="design-presets-title">Hazır şablonlar</h3>
+        <div class="design-preset-grid">
+          <button type="button" class="design-preset" data-design-preset="math" aria-pressed="false"><span class="design-preset-colors"><i></i><i></i><i></i></span><strong>Aydın Dərs</strong><small>Riyaziyyat</small></button>
+          <button type="button" class="design-preset" data-design-preset="night" aria-pressed="false"><span class="design-preset-colors"><i></i><i></i><i></i></span><strong>Sakit Gecə</strong><small>Göz qoruyan tünd</small></button>
+          <button type="button" class="design-preset" data-design-preset="nature" aria-pressed="false"><span class="design-preset-colors"><i></i><i></i><i></i></span><strong>Təbiət</strong><small>Yaşıl balans</small></button>
+          <button type="button" class="design-preset" data-design-preset="creative" aria-pressed="false"><span class="design-preset-colors"><i></i><i></i><i></i></span><strong>Rəngli</strong><small>Yaradıcı</small></button>
+          <button type="button" class="design-preset" data-design-preset="contrast" aria-pressed="false"><span class="design-preset-colors"><i></i><i></i><i></i></span><strong>Yüksək Kontrast</strong><small>Aydın oxunaqlılıq</small></button>
+        </div>
+      </section>
+      <section class="design-section design-controls" aria-labelledby="design-controls-title">
+        <h3 id="design-controls-title">Fərdi tənzimləmələr</h3>
+        <fieldset class="design-control">
+          <legend>Vurğu rəngi</legend>
+          <div class="design-color-row">
+            <div class="design-swatches" aria-label="Hazır vurğu rəngləri">
+              <button type="button" class="design-swatch" data-design-accent="#3B5BDB" style="--swatch-color:#3B5BDB" aria-label="Göy rəng"></button>
+              <button type="button" class="design-swatch" data-design-accent="#2B9348" style="--swatch-color:#2B9348" aria-label="Yaşıl rəng"></button>
+              <button type="button" class="design-swatch" data-design-accent="#E85D75" style="--swatch-color:#E85D75" aria-label="Mərcan rəngi"></button>
+              <button type="button" class="design-swatch" data-design-accent="#7950F2" style="--swatch-color:#7950F2" aria-label="Bənövşəyi rəng"></button>
+              <button type="button" class="design-swatch" data-design-accent="#D97706" style="--swatch-color:#D97706" aria-label="Kəhrəba rəngi"></button>
+            </div>
+            <label class="design-color-picker">Fərdi rəng<input type="color" data-design-control="accent" aria-label="Fərdi vurğu rəngi"></label>
+          </div>
+        </fieldset>
+        <label class="design-control">Rəng intensivliyi <output data-design-output="intensity"></output><input type="range" min="0" max="100" step="1" data-design-control="intensity"></label>
+        <label class="design-control">Səth və fon tonu<select data-design-control="surfaceTone"><option value="light">Açıq</option><option value="cream">Yumşaq krem</option><option value="gray">Boz</option><option value="dark">Tünd</option><option value="contrast">Yüksək kontrast</option></select></label>
+        <label class="design-control">Künc yumşaqlığı <output data-design-output="radius"></output><input type="range" min="8" max="32" step="2" data-design-control="radius"></label>
+        <label class="design-control">Şrift ölçüsü <output data-design-output="fontScale"></output><input type="range" min="0.9" max="1.2" step="0.05" data-design-control="fontScale"></label>
+      </section>
+      <footer class="design-panel-footer">
+        <p class="design-status" data-design-status role="status" aria-live="polite"></p>
+        <button class="secondary-button" type="button" data-design-reset>Sıfırla</button>
+      </footer>
+    </section>
+  </dialog>
 
   <div class="drawer-backdrop" id="drawer-backdrop" data-action="close-mentor"></div>
   <aside class="mentor-drawer" id="mentor-drawer" aria-label="AI Mentor" aria-hidden="true">

@@ -17,7 +17,8 @@
     "math-limits",
     "math-derivative-tangent",
     "math-riemann-integral",
-    "math-galton-board"
+    "math-galton-board",
+    "math-probability-playground"
   ];
   const gradeLabels = { 7: "7-ci", 8: "8-ci", 9: "9-cu", 10: "10-cu", 11: "11-ci" };
   const transformations = {
@@ -185,6 +186,14 @@
       controls: [
         { key: "rows", label: "Sıra sayı n", min: 6, max: 12, step: 1, value: 8, unit: "" },
         { key: "balls", label: "Kürəciklərin sayı", min: 50, max: 300, step: 25, value: 100, unit: "" }
+      ]
+    },
+    {
+      id: taskIds[18], grade: "9", title: "Ehtimal Laboratoriyası — Zər, Sikkə və Rəngli Şarlar", topic: "Statistika · eksperiment və nəzəri ehtimal",
+      formula: "Təcrübə tezliyi → nəzəri ehtimala yaxınlaşır; zər, sikkə və 10 rəngli şar nümunəsi",
+      controls: [
+        { key: "mode", label: "Təcrübə növü", type: "select", value: "dice", options: [["dice", "Zər · 6 tərəf"], ["coin", "Sikkə · gerb/yazı"], ["balls", "Rəngli şarlar · 5:3:1:1"]] },
+        { key: "trials", label: "Təcrübələrin sayı", min: 50, max: 500, step: 50, value: 200, unit: "" }
       ]
     }
   ];
@@ -456,6 +465,18 @@
       const area = sum;
       return { summary: `Riman cəmi = ${format(area, 4)}  ·  analitik inteqral = ${format(exact, 4)}`, detail: `n = ${p.rectangles} düzbucaqlı  |  Δx = ${format(Math.abs(dx), 3)}  |  təxmini xətası = ${format(Math.abs(area - exact), 5)}.`, data: { fn, exact, area, dx, rectangles: p.rectangles, start: p.start, end: p.end } };
     }
+    if (id === taskIds[18]) {
+      const categories = p.mode === "coin" ? ["Gerb", "Yazı"] : p.mode === "balls" ? ["Qırmızı", "Mavi", "Sarı", "Yaşıl"] : ["1", "2", "3", "4", "5", "6"];
+      const probabilities = p.mode === "balls" ? [0.5, 0.3, 0.1, 0.1] : categories.map(() => 1 / categories.length);
+      const counts = state && state.mode === p.mode && state.counts.length === categories.length ? state.counts : Array(categories.length).fill(0);
+      const completed = state && state.mode === p.mode ? state.completed : 0;
+      const expected = probabilities.map((probability) => probability * p.trials);
+      return {
+        summary: `Təcrübə: ${completed}/${p.trials} · ${p.mode === "dice" ? "zər" : p.mode === "coin" ? "sikkə" : "rəngli şarlar"}`,
+        detail: `${categories.map((category, index) => `${category}: ${counts[index]} müşahidə / ${format(expected[index], 1)} nəzəri`).join(" · ")}`,
+        data: { mode: p.mode, categories, probabilities, counts, expected, completed, trials: p.trials }
+      };
+    }
     const rows = p.rows;
     const counts = state.counts.length === rows + 1 ? state.counts : Array(rows + 1).fill(0);
     const landed = counts.reduce((total, count) => total + count, 0);
@@ -619,36 +640,64 @@
     label(ctx, "logₐx", 43, 13, "#2B9348", 10);
   }
 
-  function drawTrigonometry(ctx, w, h, data) {
+  function drawTrigonometry(ctx, w, h, data, elapsed) {
     const centerX = w * 0.26;
     const centerY = h * 0.52;
     const radius = Math.min(h * 0.34, w * 0.16);
+    const angle = data.radians + elapsed * 0.9;
+    const sine = Math.sin(angle);
+    const cosine = Math.cos(angle);
+    const tangent = Math.abs(cosine) < 0.08 ? null : sine / cosine;
+    const sector = ctx.createLinearGradient(centerX - radius, centerY - radius, centerX + radius, centerY + radius);
+    sector.addColorStop(0, "rgba(121, 80, 242, .24)");
+    sector.addColorStop(1, "rgba(59, 91, 219, .06)");
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, 0, -angle, angle > 0);
+    ctx.closePath();
+    ctx.fillStyle = sector;
+    ctx.fill();
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = "#8791A1";
+    ctx.strokeStyle = "rgba(59, 91, 219, .48)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     line(ctx, centerX - radius - 12, centerY, centerX + radius + 12, centerY, "#D8DCE3", 1);
     line(ctx, centerX, centerY - radius - 12, centerX, centerY + radius + 12, "#D8DCE3", 1);
-    const px = centerX + radius * data.cosine;
-    const py = centerY - radius * data.sine;
-    line(ctx, centerX, centerY, px, py, "#7950F2", 2);
-    line(ctx, px, py, px, centerY, "#2B9348", 2);
-    line(ctx, centerX, centerY, px, centerY, "#F77F00", 2);
+    const px = centerX + radius * cosine;
+    const py = centerY - radius * sine;
+    line(ctx, centerX, centerY, px, py, "#7950F2", 3);
+    line(ctx, px, py, px, centerY, "#00A892", 2);
+    line(ctx, centerX, centerY, px, centerY, "#F97316", 2);
+    if (tangent !== null && Math.abs(tangent) < 4) {
+      const tangentY = centerY - radius * tangent;
+      line(ctx, centerX + radius, centerY, centerX + radius, tangentY, "#E14E84", 2);
+      ctx.setLineDash([4, 3]);
+      line(ctx, px, py, centerX + radius, tangentY, "rgba(225, 78, 132, .42)", 1);
+      ctx.setLineDash([]);
+      label(ctx, `tg α=${format(tangent, 2)}`, centerX + radius + 6, tangentY - 5, "#C33670", 8);
+    }
     circle(ctx, px, py, 4.5, "#7950F2");
     const left = w * 0.53;
     const right = w - 15;
     const top = 20;
     const bottom = h - 25;
     line(ctx, left, (top + bottom) / 2, right, (top + bottom) / 2, "#7D8798", 1);
-    let previous = null;
+    let previousSine = null;
+    let previousCosine = null;
     for (let x = left; x <= right; x += 2) {
-      const value = Math.sin((x - left) / (right - left) * Math.PI * 2);
-      const y = (top + bottom) / 2 - value * (bottom - top) * 0.4;
-      if (previous) line(ctx, previous.x, previous.y, x, y, "#3B5BDB", 1.7);
-      previous = { x, y };
+      const phase = (x - left) / (right - left) * Math.PI * 2 + angle;
+      const mid = (top + bottom) / 2;
+      const sineY = mid - Math.sin(phase) * (bottom - top) * 0.4;
+      const cosineY = mid - Math.cos(phase) * (bottom - top) * 0.4;
+      if (previousSine) line(ctx, previousSine.x, previousSine.y, x, sineY, "#3B5BDB", 2);
+      if (previousCosine) line(ctx, previousCosine.x, previousCosine.y, x, cosineY, "#F97316", 1.4);
+      previousSine = { x, y: sineY };
+      previousCosine = { x, y: cosineY };
     }
-    label(ctx, `sin=${format(data.sine, 2)} · cos=${format(data.cosine, 2)}`, 12, 15, "#465268", 9);
+    label(ctx, `α=${format(angle * 180 / Math.PI, 1)}° · sin=${format(sine, 2)} · cos=${format(cosine, 2)}`, 12, 15, "#465268", 9);
+    label(ctx, "sin α", left + 4, top + 8, "#3B5BDB", 8);
+    label(ctx, "cos α", left + 47, top + 8, "#F97316", 8);
   }
 
   function drawTriangle(ctx, w, h, data) {
@@ -869,7 +918,10 @@
       const x = w * 0.33 + (bin - data.rows / 2) * dx;
       line(ctx, x, boardBottom, x, h * 0.82, "#7A8494", 1);
       const barHeight = data.counts[bin] / data.max * h * 0.22;
-      ctx.fillStyle = "#7C5BC7";
+      const bar = ctx.createLinearGradient(x, h - 8 - barHeight, x, h - 8);
+      bar.addColorStop(0, "#A78BFA");
+      bar.addColorStop(1, "#3B5BDB");
+      ctx.fillStyle = bar;
       ctx.fillRect(x - dx * 0.36, h - 8 - barHeight, dx * 0.72, barHeight);
     }
     data.activeBalls.forEach((ball) => {
@@ -877,13 +929,68 @@
       const offset = ball.path[row] - row / 2;
       const x = w * 0.33 + offset * dx;
       const y = top + row * dy;
-      circle(ctx, x, y, 4, "#F77F00");
+      circle(ctx, x, y, 4, ball.color || "#F97316");
     });
     label(ctx, `Qutular: ${data.landed} kürəcik`, w * 0.67, 25, "#465268", 10);
     label(ctx, `n = ${data.rows} · orta ≈ ${format(data.rows / 2, 1)}`, w * 0.67, 43, "#465268", 9);
   }
 
-  function draw(id, canvas, p, result) {
+  function drawProbability(ctx, w, h, data) {
+    const colors = data.mode === "coin" ? ["#3B5BDB", "#F97316"] : data.mode === "balls" ? ["#E14E84", "#3B82F6", "#EAB308", "#22A06B"] : ["#7950F2", "#3B5BDB", "#00A892", "#F97316", "#E14E84", "#D49B00"];
+    const sceneCenterX = w * 0.15;
+    const sceneCenterY = h * 0.43;
+    const radius = Math.min(h * 0.2, w * 0.1);
+    if (data.mode === "coin") {
+      const coin = ctx.createLinearGradient(sceneCenterX - radius, sceneCenterY - radius, sceneCenterX + radius, sceneCenterY + radius);
+      coin.addColorStop(0, "#FDE68A");
+      coin.addColorStop(1, "#F97316");
+      circle(ctx, sceneCenterX, sceneCenterY, radius, coin, "#D49B00");
+      label(ctx, "₼", sceneCenterX - 6, sceneCenterY + 5, "#FFFFFF", 18);
+      label(ctx, "GERB / YAZI", sceneCenterX - 38, sceneCenterY + radius + 18, "#465268", 9);
+    } else if (data.mode === "dice") {
+      ctx.fillStyle = "#3B5BDB";
+      ctx.fillRect(sceneCenterX - radius, sceneCenterY - radius, radius * 2, radius * 2);
+      const pips = [[-.45, -.45], [.45, -.45], [-.45, .45], [.45, .45], [0, 0], [-.45, 0], [.45, 0]];
+      pips.slice(0, 1 + data.completed % 6).forEach(([x, y]) => circle(ctx, sceneCenterX + x * radius * 1.35, sceneCenterY + y * radius * 1.35, Math.max(2.5, radius * 0.1), "#FFFFFF"));
+      label(ctx, "ZƏR", sceneCenterX - 13, sceneCenterY + radius + 18, "#465268", 9);
+    } else {
+      colors.forEach((color, index) => {
+        const angle = index * Math.PI / 2 - Math.PI / 4;
+        const x = sceneCenterX + Math.cos(angle) * radius * 0.82;
+        const y = sceneCenterY + Math.sin(angle) * radius * 0.82;
+        circle(ctx, x, y, radius * 0.38, color, "#FFFFFF");
+      });
+      label(ctx, "5 : 3 : 1 : 1", sceneCenterX - 30, sceneCenterY + radius + 17, "#465268", 9);
+    }
+    label(ctx, `${data.completed} / ${data.trials} sınaq`, sceneCenterX - 35, 18, "#465268", 9);
+    const chartLeft = w * 0.32;
+    const chartRight = w - 18;
+    const chartTop = 34;
+    const chartBottom = h - 36;
+    const chartWidth = chartRight - chartLeft;
+    const chartHeight = chartBottom - chartTop;
+    const max = Math.max(1, ...data.counts, ...data.expected) * 1.18;
+    line(ctx, chartLeft, chartBottom, chartRight, chartBottom, "#94A3B8", 1);
+    const slot = chartWidth / data.categories.length;
+    data.categories.forEach((category, index) => {
+      const x = chartLeft + index * slot;
+      const actualHeight = data.counts[index] / max * chartHeight;
+      const expectedY = chartBottom - data.expected[index] / max * chartHeight;
+      const bar = ctx.createLinearGradient(x, chartBottom - actualHeight, x, chartBottom);
+      bar.addColorStop(0, colors[index]);
+      bar.addColorStop(1, "rgba(59, 91, 219, .38)");
+      ctx.fillStyle = bar;
+      ctx.fillRect(x + slot * 0.16, chartBottom - actualHeight, slot * 0.68, actualHeight);
+      ctx.setLineDash([4, 3]);
+      line(ctx, x + slot * 0.1, expectedY, x + slot * 0.9, expectedY, "#0F766E", 1.5);
+      ctx.setLineDash([]);
+      label(ctx, String(data.counts[index]), x + slot / 2, Math.max(chartTop + 10, chartBottom - actualHeight - 4), colors[index], 8);
+      label(ctx, category, x + slot / 2 - Math.max(5, category.length * 2.2), chartBottom + 13, "#465268", 8);
+    });
+    label(ctx, "Rəngli sütun: müşahidə · kəsik xətt: nəzəri gözlənti", chartLeft, 16, "#0F766E", 8);
+  }
+
+  function draw(id, canvas, p, result, elapsed) {
     const dimensions = surface(canvas);
     if (!dimensions) return;
     const { context: ctx, width, height } = dimensions;
@@ -894,7 +1001,7 @@
     if (id === taskIds[3]) return drawPolynomial(ctx, width, height, p, result.data);
     if (id === taskIds[4]) return drawRational(ctx, width, height, p, result.data);
     if (id === taskIds[5]) return drawExponential(ctx, width, height, result.data);
-    if (id === taskIds[6]) return drawTrigonometry(ctx, width, height, result.data);
+    if (id === taskIds[6]) return drawTrigonometry(ctx, width, height, result.data, elapsed || 0);
     if (id === taskIds[7]) return drawTriangle(ctx, width, height, result.data);
     if (id === taskIds[8]) return drawNumberLine(ctx, width, height, result.data);
     if (id === taskIds[9]) return drawComplex(ctx, width, height, p, result.data);
@@ -905,6 +1012,7 @@
     if (id === taskIds[14]) return drawLimit(ctx, width, height, p, result.data);
     if (id === taskIds[15]) return drawDerivative(ctx, width, height, result.data);
     if (id === taskIds[16]) return drawIntegral(ctx, width, height, result.data);
+    if (id === taskIds[18]) return drawProbability(ctx, width, height, result.data);
     drawGalton(ctx, width, height, result.data);
   }
 
@@ -923,6 +1031,7 @@
       let previousTime = null;
       let frameId = null;
       let galtonState = { counts: Array(9).fill(0), dropped: 0, activeBalls: [], lastSpawn: null };
+      let probabilityState = { mode: "dice", counts: Array(6).fill(0), completed: 0, lastTrial: null };
 
       function currentValues() {
         return valuesFor(card, simulation);
@@ -930,6 +1039,7 @@
 
       function update(ready) {
         const params = currentValues();
+        if (simulation.id === taskIds[18] && probabilityState.mode !== params.mode) resetProbability();
         if (simulation.id === taskIds[13]) {
           const heightInput = card.querySelector(`[data-math-control="${simulation.id}:height"]`);
           if (heightInput) heightInput.closest("label").hidden = params.solid === "sphere";
@@ -937,20 +1047,27 @@
         if (simulation.id === taskIds[17] && galtonState.counts.length !== params.rows + 1) {
           galtonState = { counts: Array(params.rows + 1).fill(0), dropped: 0, activeBalls: [], lastSpawn: null };
         }
-        const result = calculate(simulation.id, params, galtonState);
+        const simulationState = simulation.id === taskIds[17] ? galtonState : simulation.id === taskIds[18] ? probabilityState : null;
+        const result = calculate(simulation.id, params, simulationState);
         summary.textContent = result.summary;
         detail.textContent = result.detail;
         simulation.controls.forEach((control) => {
           const output = card.querySelector(`[data-math-output="${simulation.id}:${control.key}"]`);
           if (output) output.textContent = `${params[control.key]}${control.unit || ""}`;
         });
-        draw(simulation.id, canvas, params, result);
+        draw(simulation.id, canvas, params, result, elapsed);
         if (ready) markReady(simulation.id, "Parametrləri dəyişdin və hesablamaları müşahidə etdin.");
       }
 
       function resetGalton() {
         const rows = currentValues().rows;
         galtonState = { counts: Array(rows + 1).fill(0), dropped: 0, activeBalls: [], lastSpawn: null };
+      }
+
+      function resetProbability() {
+        const mode = currentValues().mode;
+        const categories = mode === "coin" ? 2 : mode === "balls" ? 4 : 6;
+        probabilityState = { mode, counts: Array(categories).fill(0), completed: 0, lastTrial: null };
       }
 
       function stop() {
@@ -970,7 +1087,8 @@
           for (let index = 0; index < batch; index += 1) {
             const path = [0];
             for (let row = 0; row < currentValues().rows; row += 1) path.push(path[row] + (Math.random() < 0.5 ? 0 : 1));
-            galtonState.activeBalls.push({ path, started: timestamp });
+            const ballColors = ["#E14E84", "#3B82F6", "#EAB308", "#22A06B", "#A855F7", "#F97316"];
+            galtonState.activeBalls.push({ path, started: timestamp, color: ballColors[Math.floor(Math.random() * ballColors.length)] });
             galtonState.dropped += 1;
           }
           galtonState.lastSpawn = timestamp;
@@ -987,15 +1105,34 @@
         });
       }
 
+      function recordProbabilityTrials(timestamp, target) {
+        if (probabilityState.lastTrial === null) probabilityState.lastTrial = timestamp;
+        if (timestamp - probabilityState.lastTrial < 85 || probabilityState.completed >= target) return;
+        const mode = currentValues().mode;
+        const batch = Math.min(12, target - probabilityState.completed);
+        for (let index = 0; index < batch; index += 1) {
+          let outcome;
+          if (mode === "coin") outcome = Math.floor(Math.random() * 2);
+          else if (mode === "balls") {
+            const draw = Math.random();
+            outcome = draw < 0.5 ? 0 : draw < 0.8 ? 1 : draw < 0.9 ? 2 : 3;
+          } else outcome = Math.floor(Math.random() * 6);
+          probabilityState.counts[outcome] += 1;
+          probabilityState.completed += 1;
+        }
+        probabilityState.lastTrial = timestamp;
+      }
+
       function animate(timestamp) {
         if (!running) return;
         if (previousTime !== null) elapsed += Math.min((timestamp - previousTime) / 1000, 0.08);
         previousTime = timestamp;
         if (simulation.id === taskIds[17]) dropBalls(timestamp, currentValues().balls);
+        if (simulation.id === taskIds[18]) recordProbabilityTrials(timestamp, currentValues().trials);
         update(false);
         const complete = simulation.id === taskIds[17]
           ? galtonState.dropped >= currentValues().balls && galtonState.activeBalls.length === 0
-          : elapsed >= 14;
+          : simulation.id === taskIds[18] ? probabilityState.completed >= currentValues().trials : elapsed >= 14;
         if (complete) {
           running = false;
           frameId = null;
@@ -1010,6 +1147,7 @@
       function start() {
         if (running) return;
         if (simulation.id === taskIds[17]) resetGalton();
+        else if (simulation.id === taskIds[18]) resetProbability();
         else if (elapsed >= 14) elapsed = 0;
         running = true;
         previousTime = null;
@@ -1027,6 +1165,7 @@
         if (running) stop();
         elapsed = 0;
         if (simulation.id === taskIds[17]) resetGalton();
+        if (simulation.id === taskIds[18]) resetProbability();
         update(false);
         const status = card.querySelector(`[data-lab-status="${simulation.id}"]`);
         if (status) status.textContent = "Parametrlər ilkin vəziyyətə qaytarıldı.";
@@ -1038,6 +1177,10 @@
           if (simulation.id === taskIds[17]) {
             if (running) stop();
             resetGalton();
+          }
+          if (simulation.id === taskIds[18]) {
+            if (running) stop();
+            resetProbability();
           }
           update(true);
         });

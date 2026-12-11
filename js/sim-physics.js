@@ -18,7 +18,8 @@
     "physics-ohm-circuit",
     "physics-lorentz-force",
     "physics-refraction",
-    "physics-lenses"
+    "physics-lenses",
+    "physics-wave-interference"
   ];
   const fluidDensities = { water: 1000, oil: 850, mercury: 13600 };
   const gravityValues = { earth: 9.81, moon: 1.62, mars: 3.71 };
@@ -193,6 +194,16 @@
         { key: "object", label: "Cisim məsafəsi d₀", min: 5, max: 60, step: 1, value: 30, unit: " cm" },
         { key: "lens", label: "Linzə növü", type: "select", value: "converging", options: [["converging", "Toplayıcı"], ["diverging", "Səpici"]] }
       ]
+    },
+    {
+      id: taskIds[18], grade: "10", title: "Dalğaların İnterferensiyası və Enerji Köçürülməsi", topic: "Dalğa optikası · konstruktiv və destruktiv interferensiya",
+      formula: "y₁ = A₁sin(kx − ωt) · y₂ = A₂sin(kx − ωt + φ) · Aᵣ = √(A₁² + A₂² + 2A₁A₂cosφ)",
+      controls: [
+        { key: "amplitude1", label: "1-ci dalğanın amplitudu A₁", min: 0.2, max: 2, step: 0.1, value: 1.2, unit: "" },
+        { key: "amplitude2", label: "2-ci dalğanın amplitudu A₂", min: 0.2, max: 2, step: 0.1, value: 1, unit: "" },
+        { key: "frequency", label: "Tezlik f", min: 0.5, max: 3, step: 0.1, value: 1.2, unit: " Hz" },
+        { key: "phase", label: "Faza fərqi φ", min: 0, max: 360, step: 5, value: 45, unit: "°" }
+      ]
     }
   ];
 
@@ -326,7 +337,7 @@
     ctx.stroke();
   }
 
-  function calculate(id, p, elapsed) {
+  function calculate(id, p, elapsed, isRunning) {
     const g = 9.81;
     if (id === taskIds[0]) {
       const t = Math.min(elapsed > 0 ? elapsed : p.t, p.t);
@@ -393,11 +404,12 @@
       return { momentum, v1Final, v2Final, summary: `p = ${number(momentum)} kg·m/s · v₁′ = ${number(v1Final)} · v₂′ = ${number(v2Final)} m/s`, detail: `${p.collision === "elastic" ? "Elastiki toqquşma" : "Qeyri-elastiki toqquşma"} · impuls toqquşmadan əvvəl və sonra saxlanır` };
     }
     if (id === taskIds[8]) {
-      const height = p.height * (1 - p.position / 100);
+      const position = isRunning ? Math.min(100, elapsed / 12 * 100) : p.position;
+      const height = p.height * (1 - position / 100);
       const potential = p.mass * g * height;
       const total = p.mass * g * p.height;
       const kinetic = Math.max(0, total - potential);
-      return { height, potential, kinetic, total, position: p.position, summary: `Eₚ = ${number(potential / 1000)} kJ · Eₖ = ${number(kinetic / 1000)} kJ`, detail: `E = ${number(total / 1000)} kJ · tras boyu mövqe = ${number(p.position, 0)}% · sürtünmə nəzərə alınmır` };
+      return { height, potential, kinetic, total, position, summary: `Eₚ = ${number(potential / 1000)} kJ · Eₖ = ${number(kinetic / 1000)} kJ`, detail: `E = ${number(total / 1000)} kJ · tras boyu mövqe = ${number(position, 0)}% · sürtünmə nəzərə alınmır` };
     }
     if (id === taskIds[9]) {
       const liquidDensity = fluidDensities[p.fluid];
@@ -483,6 +495,12 @@
       const refracted = totalReflection ? null : Math.asin(Math.max(-1, Math.min(1, ratio)));
       const critical = n1 > n2 ? Math.asin(n2 / n1) * 180 / Math.PI : null;
       return { n1, n2, incident, refracted, totalReflection, critical, summary: totalReflection ? "Tam daxili qayıtma baş verir" : `Sınma bucağı θ₂ = ${number(refracted * 180 / Math.PI, 1)}°`, detail: `n₁ = ${number(n1, 3)} · n₂ = ${number(n2, 3)} · ${critical === null ? "kritik bucaq yoxdur" : `kritik bucaq ≈ ${number(critical, 1)}°`}` };
+    }
+    if (id === taskIds[18]) {
+      const phase = p.phase * Math.PI / 180;
+      const resultant = Math.sqrt(Math.max(0, p.amplitude1 * p.amplitude1 + p.amplitude2 * p.amplitude2 + 2 * p.amplitude1 * p.amplitude2 * Math.cos(phase)));
+      const constructive = Math.cos(phase) >= 0;
+      return { phase, resultant, constructive, phaseTime: elapsed * p.frequency * Math.PI * 2, summary: `Aᵣ = ${number(resultant, 2)} · ${constructive ? "interferensiya güclənir" : "interferensiya zəifləyir"}`, detail: `φ = ${number(p.phase, 0)}° · f = ${number(p.frequency, 1)} Hz · amplitudların fazadan asılı cəmi` };
     }
     const focal = p.lens === "converging" ? p.focal : -p.focal;
     const denominator = 1 / focal - 1 / p.object;
@@ -691,25 +709,37 @@
       const left = 35;
       const right = width - 35;
       const ground = height - 30;
+      const rail = ctx.createLinearGradient(left, ground, right, ground - height * 0.6);
+      rail.addColorStop(0, "#00A892");
+      rail.addColorStop(0.5, "#3B5BDB");
+      rail.addColorStop(1, "#A855F7");
       ctx.beginPath();
       ctx.moveTo(left, ground - 5);
       ctx.bezierCurveTo(width * 0.3, ground - 5, width * 0.25, 30, width * 0.5, 40);
       ctx.bezierCurveTo(width * 0.7, 45, width * 0.65, ground - 15, right, ground - 15);
-      ctx.strokeStyle = "#737684";
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = rail;
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
       ctx.stroke();
-      const carX = left + (right - left) * p.position / 100;
-      const carY = ground - 18 - Math.sin(Math.PI * p.position / 100) * (height * 0.6);
-      ctx.fillStyle = "#F77F00";
+      const carX = left + (right - left) * result.position / 100;
+      const carY = ground - 18 - Math.sin(Math.PI * result.position / 100) * (height * 0.6);
+      const car = ctx.createLinearGradient(carX - 12, carY - 10, carX + 12, carY + 5);
+      car.addColorStop(0, "#FDE68A");
+      car.addColorStop(1, "#F97316");
+      ctx.fillStyle = car;
       ctx.fillRect(carX - 12, carY - 10, 24, 15);
       const barX = width - 130;
       const barHeight = 95;
-      ctx.fillStyle = "#F77F00";
+      ctx.fillStyle = "rgba(249, 115, 22, .9)";
       ctx.fillRect(barX, ground - barHeight * result.kinetic / result.total, 20, barHeight * result.kinetic / result.total);
-      ctx.fillStyle = "#3B5BDB";
+      ctx.fillStyle = "rgba(59, 91, 219, .9)";
       ctx.fillRect(barX + 30, ground - barHeight * result.potential / result.total, 20, barHeight * result.potential / result.total);
+      ctx.strokeStyle = "rgba(125, 137, 160, .3)";
+      ctx.strokeRect(barX, ground - barHeight, 20, barHeight);
+      ctx.strokeRect(barX + 30, ground - barHeight, 20, barHeight);
       drawText(ctx, "Eₖ", barX - 2, ground + 15, "#F77F00", 10);
       drawText(ctx, "Eₚ", barX + 32, ground + 15, "#3B5BDB", 10);
+      drawText(ctx, `Eₖ + Eₚ = ${number(result.total / 1000, 1)} kJ`, 12, 19, "#465268", 10);
     } else if (id === taskIds[9]) {
       const tankX = width * 0.2;
       const tankY = height * 0.12;
@@ -923,12 +953,61 @@
       if (result.totalReflection) {
         drawArrow(ctx, cx, boundary, cx + Math.sin(angle) * length, boundary - Math.cos(angle) * length, "#D9485F", "qayıdan şüa");
       } else {
-        const refractedX = cx + Math.sin(result.refracted) * length;
-        const refractedY = boundary + Math.cos(result.refracted) * length;
-        drawArrow(ctx, cx, boundary, refractedX, refractedY, "#2B9348", "θ₂");
+        const spectrum = ["#EF4444", "#F97316", "#EAB308", "#22A06B", "#06B6D4", "#3B82F6", "#8B5CF6"];
+        spectrum.forEach((color, index) => {
+          const rayAngle = result.refracted * (1 + (index - 3) * 0.018);
+          ctx.beginPath();
+          ctx.moveTo(cx, boundary);
+          ctx.lineTo(cx + Math.sin(rayAngle) * length, boundary + Math.cos(rayAngle) * length);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 5;
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+        drawText(ctx, "Qırmızı → bənövşəyi spektr", cx + 12, boundary + Math.min(length * 0.82, height * 0.35), "#465268", 9);
       }
       drawText(ctx, `${p.medium1} (n=${number(result.n1, 3)})`, 12, 20);
       drawText(ctx, `${p.medium2} (n=${number(result.n2, 3)})`, 12, height - 12);
+    } else if (id === taskIds[18]) {
+      const left = 42;
+      const right = width - 24;
+      const centerY = height * 0.4;
+      const bottomY = height * 0.78;
+      const amplitudeScale = height * 0.13;
+      const phaseOffset = result.phaseTime;
+      const phaseDifference = result.phase;
+      const waveGradient = ctx.createLinearGradient(0, 0, width, height);
+      waveGradient.addColorStop(0, "rgba(6, 182, 212, .08)");
+      waveGradient.addColorStop(0.5, "rgba(168, 85, 247, .08)");
+      waveGradient.addColorStop(1, "rgba(225, 78, 132, .08)");
+      ctx.fillStyle = waveGradient;
+      ctx.fillRect(0, 0, width, height);
+      const drawWave = (color, offset, amplitude, baseline, lineWidth) => {
+        ctx.beginPath();
+        for (let index = 0; index <= 180; index += 1) {
+          const ratio = index / 180;
+          const x = left + (right - left) * ratio;
+          const phase = ratio * Math.PI * 2 * p.frequency * 2 - phaseOffset + offset;
+          const y = baseline - amplitude * amplitudeScale * Math.sin(phase);
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = lineWidth > 2 ? 5 : 0;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      };
+      drawWave("#06B6D4", 0, p.amplitude1, centerY, 2);
+      drawWave("#F97316", phaseDifference, p.amplitude2, centerY, 2);
+      drawWave("#A855F7", phaseDifference / 2, result.resultant, bottomY, 3);
+      drawText(ctx, "Dalğa 1", left, 18, "#0891B2", 9);
+      drawText(ctx, "Dalğa 2", left + 58, 18, "#EA580C", 9);
+      drawText(ctx, "Cəmi", left + 116, 18, "#9333EA", 9);
+      drawText(ctx, `Aᵣ = ${number(result.resultant, 2)} · ${result.constructive ? "konstruktiv" : "destruktiv"} interferensiya`, left, height - 11, "#465268", 10);
     } else {
       const center = width * 0.52;
       const axisY = height * 0.58;
@@ -981,7 +1060,7 @@
 
       function update(ready) {
         const params = currentValues();
-        const result = calculate(simulation.id, params, elapsed);
+        const result = calculate(simulation.id, params, elapsed, running);
         summary.textContent = result.summary;
         detail.textContent = result.detail;
         formula.textContent = simulation.formula;
