@@ -14,9 +14,7 @@
     labs: "Laboratoriyalar",
     challenges: "Sınaqlar və Yarışlar",
     planner: "Planlayıcı",
-    opportunities: "İmkanlar",
     teachers: "Müəllimlər",
-    teacherLessons: "Müəllim Dərsləri",
     schools: "Məktəblər",
     profile: "Profilim"
   };
@@ -24,9 +22,7 @@
     labs: "Öyrəndiklərini virtual təcrübələr və interaktiv tapşırıqlarla yoxla.",
     challenges: "Biliklərini sına, yeni hədəflər qoy və yarışlarda iştirak et.",
     planner: "Öyrənmə planını qur və hər gün kiçik addımlarla irəlilə.",
-    opportunities: "Maraqlarına uyğun təqaüd, tədbir və inkişaf imkanlarını kəşf et.",
     teachers: "Öyrənmə yolunda sənə dəstək olacaq müəllimləri kəşf et.",
-    teacherLessons: "Müəllimlərin izahlı dərslərini, materiallarını və kurslarını kəşf et.",
     schools: "Təhsil icmalarını, məktəbləri və onların proqramlarını araşdır.",
     profile: "İrəliləyişini izlə və StudyHub öyrənmə profilinə bax."
   };
@@ -306,17 +302,18 @@
   }
 
   function setSection(section) {
-    if (!Object.prototype.hasOwnProperty.call(sections, section)) return;
+    if (!Object.prototype.hasOwnProperty.call(sections, section)) return false;
     const alreadyAtSectionRoot = state.section === section && state.grade === null && !state.subject &&
       state.lesson === null && !state.simulationId && !state.graphSearch && !quizSession;
-    if (alreadyAtSectionRoot) return;
-    if (!confirmTimedQuizExit()) return;
+    if (alreadyAtSectionRoot) return true;
+    if (!confirmTimedQuizExit()) return false;
     pushHistory();
     state = { section, grade: null, subject: null, lesson: null };
     quizSession = null;
     nav.classList.remove("nav-open");
     document.querySelector(".mobile-menu-button").setAttribute("aria-expanded", "false");
     render();
+    return true;
   }
 
   function pushHistory() {
@@ -711,7 +708,7 @@
     const toX = (value) => pad.left + (value - xMin) / (xMax - xMin) * plotWidth;
     const toY = (value) => pad.top + (yMax - value) / (yMax - yMin) * plotHeight;
     ctx.clearRect(0, 0, width, height);
-    ctx.font = "10px DM Sans, sans-serif";
+    ctx.font = "10px Noto Sans, sans-serif";
     ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
     for (let index = 0; index <= 8; index += 1) {
@@ -807,7 +804,7 @@
     const muted = styles.getPropertyValue("--muted").trim() || "#777987";
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = muted;
-    ctx.font = "11px DM Sans, sans-serif";
+    ctx.font = "11px Noto Sans, sans-serif";
     ctx.textAlign = "center";
 
     if (labType === "path-displacement") {
@@ -882,10 +879,10 @@
       ctx.arc(centerX, centerY, 13, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "white";
-      ctx.font = "bold 15px DM Sans, sans-serif";
+      ctx.font = "bold 15px Noto Sans, sans-serif";
       ctx.fillText(charge < 0 ? "−" : "+", centerX, centerY + 5);
       ctx.fillStyle = foreground;
-      ctx.font = "11px DM Sans, sans-serif";
+      ctx.font = "11px Noto Sans, sans-serif";
       ctx.fillText(`q = ${charge} · r = ${values.distance} m · E ∝ q/r²`, width / 2, height - 10);
       return;
     }
@@ -923,7 +920,7 @@
       ctx.lineTo(arrowEnd - Math.sign(values.v0 + values.a * currentTime || 1) * 7, trackY - 13);
       ctx.fill();
       ctx.fillStyle = foreground;
-      ctx.font = "11px DM Sans, sans-serif";
+      ctx.font = "11px Noto Sans, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`t = ${currentTime} s · x = ${position.toFixed(1)} m · v = ${(values.v0 + values.a * currentTime).toFixed(1)} m/s`, width / 2, 20);
       ctx.fillStyle = muted;
@@ -945,7 +942,7 @@
       message = `t = ${values.time} s · yerdəyişmə ≈ ${position.toFixed(1)} m`;
     }
     ctx.fillStyle = foreground;
-    ctx.font = "11px DM Sans, sans-serif";
+    ctx.font = "11px Noto Sans, sans-serif";
     ctx.fillText(message, width / 2, 20);
   }
 
@@ -1148,11 +1145,6 @@
         ["🏅", "Həftənin bilik yarışı", "Müxtəlif fənlərdən suallarla özünü sına.", "Yarışa qoşul"],
         ["🧠", "Gündəlik tapşırıq", "Bu gün üçün seçilmiş qısa bilik sınağını tamamla.", "Tapşırığı aç"],
         ["🎯", "Məqsədini müəyyən et", "Özünə yeni hədəf seç və irəliləyişini izlə.", "Hədəf seç"]
-      ],
-      opportunities: [
-        ["🌟", "Təqaüd imkanları", "Şagirdlər üçün nəzərdə tutulmuş təhsil imkanlarını araşdır.", "İmkanları araşdır"],
-        ["🚀", "Yay məktəbləri", "Yeni bacarıqlar öyrənə biləcəyin proqramlarla tanış ol.", "Proqramlara bax"],
-        ["💡", "Gənc ixtiraçılar", "Layihə və innovasiya müsabiqələrini kəşf et.", "Daha çox öyrən"]
       ],
       teachers: [
         ["👩‍🏫", "Müəllim dəstəyi", "Fənn müəllimindən öyrənmə tövsiyələri almaq üçün profilini hazırla.", "Profilə bax"],
@@ -1380,7 +1372,7 @@
     if (state.section === "challenges") return renderChallenges();
     if (state.section === "planner") return renderPlanner();
     if (state.section === "profile") return renderProfile();
-    if (["opportunities", "teachers", "teacherLessons", "schools"].includes(state.section)) {
+    if (["teachers", "schools"].includes(state.section)) {
       return window.STUDYHUB_ECOSYSTEM.render(state.section);
     }
     return `<div class="section-heading" style="margin-top:0"><div><h1 class="page-title">${sections[state.section]}</h1><p class="page-intro">${sectionDescriptions[state.section]}</p></div></div><section class="content-grid">${sectionCards(state.section)}</section>`;
@@ -1697,6 +1689,9 @@
       case "open-mentor":
         openMentor();
         break;
+      case "subscription-upgrade":
+        window.STUDYHUB_SUBSCRIPTIONS.require(actionButton.dataset.feature || "contact", actionButton.dataset.plan || "pro");
+        break;
       case "close-mentor":
         closeMentor();
         break;
@@ -1826,6 +1821,15 @@
   });
 
   document.addEventListener("studyhub:ecosystem-updated", render);
+  document.addEventListener("studyhub:subscription-required", (event) => {
+    if (setSection("profile")) {
+      window.STUDYHUB_ECOSYSTEM.openSubscription(event.detail && event.detail.minimumPlan);
+    }
+  });
+  document.addEventListener("studyhub:subscription-storage-error", (event) => {
+    showNotice(event.detail.message);
+  });
+  document.addEventListener("studyhub:subscription-updated", render);
   document.addEventListener("studyhub:auth-updated", () => {
     const user = getAuthUser();
     if (user && user.role === "student") persistSelectedGrade(Number(user.grade));

@@ -1,4 +1,4 @@
-const CACHE_NAME = "studyhub-shell-v27";
+const CACHE_NAME = "studyhub-shell-v29";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
   "./js/sim-math.js",
   "./js/sim-physics.js",
   "./js/simulations.js",
+  "./js/subscriptions.js",
   "./js/supabase-config.js",
   "./js/theme.js",
   "./data/9/azerbaycan-dili/unit-1-mekteb-ve-ferd.json",

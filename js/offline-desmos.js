@@ -273,7 +273,7 @@
       ctx.fillRect(0, 0, width, height);
       const step = niceStep(78 / view.scale);
       ctx.lineWidth = 1;
-      ctx.font = "11px sans-serif";
+      ctx.font = "11px Noto Sans, sans-serif";
       ctx.textBaseline = "top";
       for (let x = Math.ceil(bounds.xMin / step) * step; x <= bounds.xMax; x += step) {
         const px = bounds.x(x);
@@ -431,7 +431,7 @@
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.font = "700 10px sans-serif";
+      ctx.font = "700 10px Noto Sans, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       ctx.fillStyle = color;

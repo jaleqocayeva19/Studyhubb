@@ -29,6 +29,17 @@
     return message;
   }
 
+  function appendSubscriptionPrompt(message) {
+    const prompt = appendMessage("mentor", message);
+    const button = document.createElement("button");
+    button.className = "secondary-button";
+    button.type = "button";
+    button.textContent = "Pro / Premium abunəliyinə bax";
+    button.addEventListener("click", () => window.STUDYHUB_SUBSCRIPTIONS.require("mentor", "pro"));
+    prompt.append(button);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
   function getPageContext() {
     const page = document.querySelector(".page-section.active");
     if (!page) return { title: "StudyHub", text: "Aktiv səhifə tapılmadı." };
@@ -263,6 +274,15 @@
   async function sendQuestion(question) {
     const normalized = String(question || "").trim();
     if (!normalized || busy) return;
+    const usage = window.STUDYHUB_SUBSCRIPTIONS.consume("mentor");
+    if (!usage.allowed) {
+      if (usage.remaining === 0) {
+        appendSubscriptionPrompt("Pulsuz planda gündə 5 AI Mentor sorğusu istifadə etdin. Limitsiz sorğu üçün Pro və ya Premium plan tələb olunur.");
+      } else {
+        appendMessage("mentor", "Gündəlik istifadə məlumatını saxlamaq mümkün olmadı. Sorğu göndərilmədi.");
+      }
+      return;
+    }
     appendMessage("user", normalized);
     chatInput.value = "";
     const page = getPageContext();

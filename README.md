@@ -15,14 +15,14 @@ StudyHub məktəblilərin dərsləri planlı öyrənməsi, biliklərini yoxlamas
 - **İstifadəçi hesabı:** Supabase Auth ilə qeydiyyat və giriş, rol üzrə istifadəçi metadata-sı və profil yenilənməsi; internet olmadıqda localStorage ehtiyat hesabı kimi işləyir.
 - **Səviyyə və nişanlar:** şagird XP-si, dərs/sınaq/laboratoriya/streak nailiyyətləri, müəllim dərsləri/sınaqları/şagird qoşulmaları üzrə səviyyələr və profil kartında seçilən SVG nişanları.
 - **Görünüş və Dizayn:** beş hazır rəng şablonu, vurğu rəngi və intensivliyi, səth tonu, künc yumşaqlığı və şrift ölçüsü; dəyişikliklər localStorage-da saxlanılır.
-- **Müəllim Dərsləri:** müəllimlər izahlı dərs, material və pulsuz/ödənişli demo kurs yayımlaya, şagirdlər sinif və fənnə görə kəşf edib qoşula bilər.
+- **Müəllimlər:** müəllim profilləri, rəylər və yayımlanmış dərslər bir bölmədə görünür; dərs yayımlama və abunəlik idarəetməsi Profilim səhifəsinin aşağı hissəsindədir.
 - **Abunəlik prototipi:** müəllim Pulsuz planı 3 dərs/1 sınaq, Pro planı 20 dərs/10 sınaq limiti verir; şagird Pro demo statusu ödənişli dərs və birbaşa əlaqə qapılarını açır. Real ödəniş və server tərəfli hüquq yoxlaması yoxdur.
 - **İki rol üzrə təcrübə:** şagird hesabları müəllim kataloqunda filterlənən profilləri görür, müəllimləri qiymətləndirir və repetitor elanı yerləşdirə bilir; müəllimlər şagird elanlarına təklif göndərir, sınaq yaradır və dərs cədvəli qurur.
 - **Müəllim rəyləri:** şagirdlər biliyi, izah bacarığını və ünsiyyəti 1–5 ulduzla qiymətləndirib rəy yaza bilər; reytinq və rəylər brauzerdə saxlanılır.
 - **Müəllim profili və portfolio:** status, fənlər, təcrübə, dərs qiyməti və formatı, bio, CV/sertifikatlar və iş nümunələri profilə əlavə olunur.
 - **Profil diaqramları:** yerli Canvas çəkilişi ilə xarici diaqram kitabxanası olmadan işləyir.
 - **Oflayn PWA rejimi:** HTML, CSS, JavaScript, daxili simulyasiyalar və dərs JSON faylları Service Worker tərəfindən əvvəlcədən keşlənir; seçilmiş sinif, son dərslər, XP/nişanlar və abunəlik demo statusu brauzerin localStorage yaddaşında qalır.
-- **İmkanlar bələdçisi:** olimpiadalar, mübadilə proqramları və digər şagird imkanları barədə məlumat verir.
+- **Təhsil və inkişaf imkanları:** olimpiadalar, proqramlar, təqaüdlər və digər şagird imkanları Profilim səhifəsinin aşağı hissəsində təqdim olunur.
 - **Müəllim və məktəb bölmələri:** müəllim profilləri, məktəb komandaları və yerli fəallıq reytinqi.
 
 ## Qovluq strukturu

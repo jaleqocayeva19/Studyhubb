@@ -412,7 +412,7 @@
 
   function label(ctx, text, x, y, color, size) {
     ctx.fillStyle = color || "#414653";
-    ctx.font = `600 ${size || 12}px DM Sans, sans-serif`;
+    ctx.font = `600 ${size || 12}px Noto Sans, sans-serif`;
     ctx.fillText(text, x, y);
   }
 
@@ -454,7 +454,7 @@
   function drawAtom(ctx, x, y, text, color, radius) {
     circle(ctx, x, y, radius || 20, color, "#FFFFFF");
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 11px DM Sans, sans-serif";
+    ctx.font = "700 11px Noto Sans, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, x, y);

@@ -508,7 +508,7 @@
 
   function label(ctx, text, x, y, color, size) {
     ctx.fillStyle = color || "#414653";
-    ctx.font = `600 ${size || 11}px DM Sans, sans-serif`;
+    ctx.font = `600 ${size || 11}px Noto Sans, sans-serif`;
     ctx.fillText(text, x, y);
   }
 

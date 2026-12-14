@@ -278,7 +278,7 @@
 
   function drawText(ctx, text, x, y, color, size) {
     ctx.fillStyle = color || "#414653";
-    ctx.font = `${size || 12}px DM Sans, sans-serif`;
+    ctx.font = `${size || 12}px Noto Sans, sans-serif`;
     ctx.fillText(text, x, y);
   }
 

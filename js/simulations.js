@@ -205,7 +205,7 @@
     }
     ctx.stroke();
     ctx.fillStyle = "#737684";
-    ctx.font = "10px DM Sans, sans-serif";
+    ctx.font = "10px Noto Sans, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (let value = Math.ceil(xMin / xStep) * xStep; value <= xMax; value += xStep) {
@@ -354,11 +354,11 @@
       ctx.lineTo(center + 52, top);
       ctx.stroke();
       ctx.fillStyle = "#414653";
-      ctx.font = "700 12px DM Sans, sans-serif";
+      ctx.font = "700 12px Noto Sans, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`${compounds[compoundSelect.value]} + ${reagents[reagentSelect.value]}`, center, height - 5);
       ctx.fillStyle = "#737684";
-      ctx.font = "10px DM Sans, sans-serif";
+      ctx.font = "10px Noto Sans, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(`${amount} ml`, center + 61, top + 94);
     }
@@ -443,7 +443,7 @@
       ctx.fillStyle = "#FFF9F2";
       ctx.fillRect(0, 0, width, height);
       ctx.fillStyle = "#777987";
-      ctx.font = "11px DM Sans, sans-serif";
+      ctx.font = "11px Noto Sans, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("Etanol molekulları", width * 0.22, 24);
       ctx.fillText("Məhsul", width * 0.78, 24);
@@ -459,7 +459,7 @@
       ctx.lineTo(width * 0.64 - 10, centerY - 6);
       ctx.lineTo(width * 0.64 - 10, centerY + 6);
       ctx.fill();
-      ctx.font = "10px DM Sans, sans-serif";
+      ctx.font = "10px Noto Sans, sans-serif";
       ctx.fillText("H₂SO₄, istilik", width * 0.5, centerY - 13);
       const moleculeY = centerY + 35;
       const leftX = width * 0.22;
@@ -797,7 +797,7 @@
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = "#FFFEFC";
       ctx.fillRect(0, 0, width, height);
-      ctx.font = "10px DM Sans, sans-serif";
+      ctx.font = "10px Noto Sans, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       const rows = [
@@ -855,7 +855,7 @@
       ctx.moveTo(32, axisY);
       ctx.lineTo(width - 32, axisY);
       ctx.stroke();
-      ctx.font = "9px DM Sans, sans-serif";
+      ctx.font = "9px Noto Sans, sans-serif";
       ctx.textAlign = "center";
       for (let value = -10; value <= 10; value += 2) {
         const position = x(value);
@@ -934,7 +934,7 @@
     ctx.lineTo(x2 - 8 * Math.cos(angle + Math.PI / 6), y2 - 8 * Math.sin(angle + Math.PI / 6));
     ctx.closePath();
     ctx.fill();
-    ctx.font = "700 10px DM Sans, sans-serif";
+    ctx.font = "700 10px Noto Sans, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(label, x2 + (x2 < x1 ? -10 : 10), y2 + (y2 < y1 ? -7 : 12));
   }
@@ -998,7 +998,7 @@
       drawArrow(ctx, originX, originY, originX + Math.sin(state.angle) * state.normal * forceScale, originY - Math.cos(state.angle) * state.normal * forceScale, "#3B5BDB", `N ${state.normal.toFixed(1)}N`);
       drawArrow(ctx, originX, originY, originX - ux * state.frictionForce * forceScale, originY - uy * state.frictionForce * forceScale, "#2B9348", `Fₛ ${state.frictionForce.toFixed(1)}N`);
       ctx.fillStyle = "#414653";
-      ctx.font = "11px DM Sans, sans-serif";
+      ctx.font = "11px Noto Sans, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(`α = ${(state.angle * 180 / Math.PI).toFixed(0)}°`, 12, 18);
       ctx.fillText(`a = ${state.acceleration.toFixed(2)} m/s² · v = ${speed.toFixed(2)} m/s`, 12, 35);

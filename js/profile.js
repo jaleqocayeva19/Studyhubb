@@ -142,6 +142,8 @@
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
     const isTeacher = Boolean(user && user.role === "teacher");
     const achievements = getAchievements(progress, user);
+    const subscription = window.STUDYHUB_SUBSCRIPTIONS.getSnapshot(user);
+    const teacherAnalytics = isTeacher ? window.STUDYHUB_ECOSYSTEM.getTeacherAnalytics(user.id) : null;
     const featuredBadges = user && Array.isArray(user.featuredBadges)
       ? achievements.badges.filter((badge) => badge.earned && user.featuredBadges.includes(badge.id)).slice(0, 3)
       : [];
@@ -229,6 +231,21 @@
           <p class="profile-chart-status" data-chart-status="week" role="status">Tamamlanan dərs və tapşırıqlar burada göstərilir.</p>
         </article>
       </section>`}
+      ${isTeacher ? subscription.plan === "premium" ? `<section class="teacher-analytics-section" aria-label="Premium müəllim analitikası">
+        <div class="section-heading ecosystem-heading"><div><p class="hero-kicker">PREMIUM · TAM ANALİTİKA</p><h2 class="profile-resource-title">Müəllim göstəriciləri</h2></div></div>
+        <div class="teacher-achievement-summary">
+          <article><strong>${teacherAnalytics.lessons}</strong><span>Yayımlanmış dərs və kurs</span></article>
+          <article><strong>${teacherAnalytics.quizzes}</strong><span>Yayımlanmış sınaq</span></article>
+          <article><strong>${teacherAnalytics.engagement}</strong><span>Ümumi qoşulma</span></article>
+          <article><strong>${teacherAnalytics.students}</strong><span>Fərqli şagird</span></article>
+          <article><strong>${teacherAnalytics.averageRating} / 5</strong><span>${teacherAnalytics.ratingCount} müəllim rəyi</span></article>
+        </div>
+      </section>` : `<section class="teacher-analytics-section ecosystem-card">
+        <p class="eyebrow">PREMIUM ANALİTİKA</p><h2>Tədris fəaliyyətinin detallı göstəriciləri</h2>
+        <p>Yayımlanan dərslər, sınaqlar, şagird qoşulmaları və reytinq analitikası Premium planında açılır.</p>
+        <button class="secondary-button" type="button" data-eco-action="subscription-required" data-plan="premium">Premium planına bax</button>
+      </section>` : ""}
+      ${window.STUDYHUB_ECOSYSTEM.renderProfileResources()}
     </div>`;
   }
 
@@ -356,13 +373,13 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--text-main").trim() || "#20232D";
-    ctx.font = "700 20px sans-serif";
+    ctx.font = "700 20px Noto Sans, sans-serif";
     ctx.fillText(String(sum), centerX, centerY - 2);
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#64748B";
-    ctx.font = "10px sans-serif";
+    ctx.font = "10px Noto Sans, sans-serif";
     ctx.fillText("cəmi", centerX, centerY + 16);
     ctx.textAlign = "left";
-    ctx.font = "10px sans-serif";
+    ctx.font = "10px Noto Sans, sans-serif";
     labels.forEach((label, index) => {
       const y = height * 0.2 + index * 29;
       ctx.beginPath();
@@ -389,7 +406,7 @@
     const step = (right - left) / weekly.labels.length;
     const barWidth = Math.min(12, step * 0.26);
     ctx.clearRect(0, 0, width, height);
-    ctx.font = "9px sans-serif";
+    ctx.font = "9px Noto Sans, sans-serif";
     ctx.textBaseline = "middle";
     ctx.fillStyle = accent;
     ctx.fillRect(left, 8, 8, 8);

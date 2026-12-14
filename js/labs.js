@@ -289,7 +289,7 @@
       ctx.lineTo(centerX, height);
       ctx.stroke();
       ctx.fillStyle = "#777987";
-      ctx.font = "10px DM Sans, sans-serif";
+      ctx.font = "10px Noto Sans, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       for (let index = -10; index <= 10; index += 1) {
@@ -406,7 +406,7 @@
       ctx.lineTo(originX, roadY + 25);
       ctx.stroke();
       ctx.fillStyle = "#777987";
-      ctx.font = "10px DM Sans, sans-serif";
+      ctx.font = "10px Noto Sans, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("0 m", originX, roadY + 34);
       ctx.fillText(`${positionRange.min} m`, left + 10, roadY + 34);
@@ -420,7 +420,7 @@
       ctx.arc(markerX, roadY - 10, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#3B5BDB";
-      ctx.font = "700 11px DM Sans, sans-serif";
+      ctx.font = "700 11px Noto Sans, sans-serif";
       ctx.fillText(`s = ${position.toFixed(1)} m`, markerX, roadY - 37);
     }
 
@@ -500,6 +500,18 @@
     activeRoot = document.getElementById("app-view");
     activeCallback = onComplete;
     if (!activeRoot || !activeRoot.querySelector(".labs-page")) return;
+    const usageGuard = (event) => {
+      const startButton = event.target.closest('[data-motion-action="start"], [data-incline-action="start"], [data-physics-action="start"], [data-chem-action="start"], [data-math-action="start"]');
+      const externalLink = event.target.closest(".external-lab-grid a");
+      if ((!startButton || startButton.disabled) && !externalLink) return;
+      const usage = window.STUDYHUB_SUBSCRIPTIONS.consume("labs");
+      if (usage.allowed) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (usage.remaining === 0) window.STUDYHUB_SUBSCRIPTIONS.require("labs", "pro");
+    };
+    activeRoot.addEventListener("click", usageGuard, true);
+    eventBindings.push(() => activeRoot && activeRoot.removeEventListener("click", usageGuard, true));
     activeRoot.querySelectorAll("[data-lab-complete]").forEach((button) => {
       bind(button, "click", () => completeTask(button.dataset.labComplete));
     });

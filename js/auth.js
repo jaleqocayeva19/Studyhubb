@@ -43,8 +43,9 @@
       username: user.username || "",
       role: user.role === "teacher" ? "teacher" : "student",
       school: user.schoolName || "",
-      subscriptionPlan: user.subscriptionPlan === "pro" ? "pro" : "free",
+      subscriptionPlan: user.subscriptionPlan === "premium" || user.subscriptionPlan === "pro" ? user.subscriptionPlan : "free",
       subscriptionStatus: user.subscriptionStatus === "active" ? "active" : "inactive",
+      subscriptionExpiresAt: typeof user.subscriptionExpiresAt === "string" ? user.subscriptionExpiresAt : "",
       featuredBadges: Array.isArray(user.featuredBadges) ? user.featuredBadges.filter((badge) => typeof badge === "string").slice(0, 3) : []
     };
     if (metadata.role === "student") {
@@ -90,8 +91,9 @@
       role,
       grade: role === "student" ? String(metadata.grade || (existing && existing.grade) || "") : "10",
       schoolName: String(metadata.school || metadata.schoolName || (existing && existing.schoolName) || ""),
-      subscriptionPlan: metadata.subscriptionPlan === "pro" ? "pro" : "free",
+      subscriptionPlan: metadata.subscriptionPlan === "premium" || metadata.subscriptionPlan === "pro" ? metadata.subscriptionPlan : "free",
       subscriptionStatus: metadata.subscriptionStatus === "active" ? "active" : "inactive",
+      subscriptionExpiresAt: typeof metadata.subscriptionExpiresAt === "string" ? metadata.subscriptionExpiresAt : "",
       featuredBadges: Array.isArray(metadata.featuredBadges)
         ? metadata.featuredBadges.filter((badge) => typeof badge === "string").slice(0, 3)
         : (existing && Array.isArray(existing.featuredBadges) ? existing.featuredBadges.slice(0, 3) : []),
@@ -219,8 +221,9 @@
       grade: user.grade,
       schoolName: user.schoolName,
       teamName: user.teamName || "Ümumi komanda",
-      subscriptionPlan: user.subscriptionPlan === "pro" ? "pro" : "free",
+      subscriptionPlan: user.subscriptionPlan === "premium" || user.subscriptionPlan === "pro" ? user.subscriptionPlan : "free",
       subscriptionStatus: user.subscriptionStatus === "active" ? "active" : "inactive",
+      subscriptionExpiresAt: typeof user.subscriptionExpiresAt === "string" ? user.subscriptionExpiresAt : "",
       featuredBadges: Array.isArray(user.featuredBadges) ? user.featuredBadges.filter((badge) => typeof badge === "string").slice(0, 3) : [],
       role: user.role === "teacher" ? "teacher" : "student",
       teacherStatus: normalizeTeacherStatus(user.teacherStatus),
@@ -243,6 +246,9 @@
       id: user.id,
       name: user.name,
       email: user.email,
+      subscriptionPlan: user.subscriptionPlan === "premium" || user.subscriptionPlan === "pro" ? user.subscriptionPlan : "free",
+      subscriptionStatus: user.subscriptionStatus === "active" ? "active" : "inactive",
+      subscriptionExpiresAt: typeof user.subscriptionExpiresAt === "string" ? user.subscriptionExpiresAt : "",
       teacherStatus: normalizeTeacherStatus(user.teacherStatus),
       subjects: Array.isArray(user.subjects) ? user.subjects.filter((subject) => typeof subject === "string").slice(0, 12) : [],
       experienceYears: Number.isFinite(user.experienceYears) ? user.experienceYears : 0,
@@ -263,8 +269,11 @@
     if (!user) return null;
     return {
       role: user.role === "teacher" ? "teacher" : "student",
-      plan: user.subscriptionPlan === "pro" ? "pro" : "free",
-      status: user.subscriptionStatus === "active" ? "active" : "inactive"
+      plan: user.subscriptionPlan === "premium" || user.subscriptionPlan === "pro" ? user.subscriptionPlan : "free",
+      status: user.subscriptionStatus === "active" ? "active" : "inactive",
+      expiresAt: typeof user.subscriptionExpiresAt === "string" ? user.subscriptionExpiresAt : "",
+      active: user.subscriptionStatus === "active" && Number.isFinite(Date.parse(user.subscriptionExpiresAt)) &&
+        Date.parse(user.subscriptionExpiresAt) > Date.now()
     };
   }
 
@@ -606,8 +615,9 @@
     if (updated.role !== "teacher" && /^(?:[1-9]|10|11)$/.test(String(changes.grade || ""))) updated.grade = String(changes.grade);
     if (typeof changes.schoolName === "string" && changes.schoolName.trim()) updated.schoolName = changes.schoolName.trim().slice(0, 90);
     if (typeof changes.teamName === "string" && changes.teamName.trim()) updated.teamName = changes.teamName.trim().slice(0, 80);
-    if (changes.subscriptionPlan === "free" || changes.subscriptionPlan === "pro") updated.subscriptionPlan = changes.subscriptionPlan;
+    if (changes.subscriptionPlan === "free" || changes.subscriptionPlan === "pro" || changes.subscriptionPlan === "premium") updated.subscriptionPlan = changes.subscriptionPlan;
     if (changes.subscriptionStatus === "active" || changes.subscriptionStatus === "inactive") updated.subscriptionStatus = changes.subscriptionStatus;
+    if (typeof changes.subscriptionExpiresAt === "string") updated.subscriptionExpiresAt = changes.subscriptionExpiresAt;
     if (Array.isArray(changes.featuredBadges) && changes.featuredBadges.every((badge) => typeof badge === "string")) {
       updated.featuredBadges = [...new Set(changes.featuredBadges)].slice(0, 3);
     }

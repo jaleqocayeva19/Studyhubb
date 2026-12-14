@@ -3,12 +3,11 @@
   const communityStorageKey = "studyhub-community";
   const quizStorageKey = "studyhub-teacher-quizzes";
   const courseStorageKey = "studyhub-teacher-courses";
-  const subscriptionPlans = {
-    teacher: {
-      free: { label: "Pulsuz", lessons: 3, quizzes: 1 },
-      pro: { label: "Pro", lessons: 20, quizzes: 10 }
-    }
-  };
+  const subscriptionPlans = [
+    { id: "free", label: "Pulsuz", features: ["Bütün dərslər və materiallar həmişə pulsuz", "Gündə 5 AI Mentor sorğusu", "Gündə 10 laboratoriya/simulyasiya istifadəsi"] },
+    { id: "pro", label: "Pro", features: ["Limitsiz AI Mentor sorğusu", "Limitsiz laboratoriya istifadəsi", "Müəllim və şagirdlərlə birbaşa əlaqə"] },
+    { id: "premium", label: "Premium", features: ["Pro planın bütün imkanları", "Müəllimlər üçün elan, kurs və dərs yerləşdirmə", "Ön sıralarda görünmə və tam analitika"] }
+  ];
   const opportunities = [
     {
       id: "flex",
@@ -78,12 +77,21 @@
   let activeTeacherId = null;
   let activeCourseId = null;
   let subscriptionModalOpen = false;
+  let selectedSubscriptionPlan = "pro";
+  let subscriptionFeedback = "";
   let schoolMode = "create";
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (character) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[character]);
+  }
+
+  function formatSubscriptionDate(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
   }
 
   function gradeLabel(grade) {
@@ -95,16 +103,17 @@
   }
 
   function isStudentSubscribed(user) {
-    return Boolean(user && user.role === "student" && user.subscriptionPlan === "pro" && user.subscriptionStatus === "active");
+    return Boolean(user && user.role === "student" && window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user));
   }
 
   function isStudentAccountSubscribed(userId) {
     const subscription = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getSubscriptionStatus(userId);
-    return Boolean(subscription && subscription.role === "student" && subscription.plan === "pro" && subscription.status === "active");
+    return Boolean(subscription && subscription.role === "student" &&
+      (subscription.plan === "pro" || subscription.plan === "premium") && subscription.active);
   }
 
   function teacherPlan(user) {
-    return user && user.subscriptionPlan === "pro" && user.subscriptionStatus === "active" ? "pro" : "free";
+    return window.STUDYHUB_SUBSCRIPTIONS.getSnapshot(user).plan;
   }
 
   function getTeacherUsage(userId) {
@@ -124,13 +133,18 @@
     return { lessons: courses.length, quizzes: quizCount, engagement, students: students.size, xp };
   }
 
+  function getTeacherAnalytics(userId) {
+    const stats = getTeacherAchievementStats(userId);
+    const teacher = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getTeachers().find((item) => item.id === userId);
+    const rating = teacher ? getTeacherRatingSummary(userId) : { average: "0.0", count: 0 };
+    return { ...stats, averageRating: rating.average, ratingCount: rating.count };
+  }
+
   function normalizeTeacherCourse(course) {
     if (!course || typeof course.id !== "string" || typeof course.teacherId !== "string" ||
         typeof course.teacherName !== "string" || typeof course.title !== "string" ||
         !Number.isInteger(Number(course.grade)) || Number(course.grade) < 1 || Number(course.grade) > 11 ||
         typeof course.subject !== "string" || typeof course.description !== "string") return null;
-    const accessType = course.accessType === "paid" ? "paid" : "free";
-    const price = Number(course.price);
     const materialUrl = typeof course.materialUrl === "string" && /^https?:\/\/[^\s]+$/i.test(course.materialUrl)
       ? course.materialUrl.slice(0, 300)
       : "";
@@ -143,8 +157,8 @@
       subject: course.subject.trim().slice(0, 60),
       type: ["lesson", "material", "course"].includes(course.type) ? course.type : "lesson",
       description: course.description.trim().slice(0, 800),
-      accessType,
-      price: accessType === "paid" && Number.isFinite(price) && price >= 0 ? Math.min(price, 10000) : 0,
+      accessType: "free",
+      price: 0,
       materialUrl,
       enrollments: Array.isArray(course.enrollments)
         ? [...new Set(course.enrollments.filter((id) => typeof id === "string"))].slice(0, 500)
@@ -235,8 +249,8 @@
         <p class="ecosystem-disclaimer">Şərtlər və tarixlər dəyişə bilər; müraciətdən əvvəl rəsmi elanı yoxla.</p>
       </section>
     </div>` : "";
-    return `<section id="section-opportunities" class="ecosystem-page">
-      <div class="section-heading ecosystem-heading" style="margin-top:0"><div><p class="hero-kicker">KƏŞF ET · MÜRACİƏT ET · İRƏLİLƏ</p><h1 class="page-title">İmkanlar</h1><p class="page-intro">Məktəb illərində qoşula biləcəyin mübadilə, olimpiada, tədqiqat və inkişaf proqramları.</p></div></div>
+    return `<section id="section-opportunities" class="ecosystem-page profile-resource-section">
+      <div class="section-heading ecosystem-heading"><div><p class="hero-kicker">KƏŞF ET · MÜRACİƏT ET · İRƏLİLƏ</p><h2 class="profile-resource-title">Təhsil və inkişaf imkanları</h2><p class="page-intro">Olimpiadalar, proqramlar, təqaüdlər və məktəb illərində qoşula biləcəyin digər imkanlar.</p></div></div>
       <div class="ecosystem-grid opportunities-grid">${cards}</div>
       ${modal}
     </section>`;
@@ -244,8 +258,8 @@
 
   function renderTeachers() {
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
-    if (user && user.role === "teacher") return `${renderStudentRequests(user)}${renderSubscriptionModal()}`;
-    return `${renderTeacherDirectory()}${user && user.role === "student" ? renderStudentSearch(user) : ""}${renderSubscriptionModal()}`;
+    if (user && user.role === "teacher") return `${renderStudentRequests(user)}${renderTeacherCourseLibrary(user)}${renderSubscriptionModal()}`;
+    return `${renderTeacherDirectory()}${user && user.role === "student" ? renderStudentSearch(user) : ""}${renderTeacherCourseLibrary(user)}${renderSubscriptionModal()}`;
   }
 
   function getTeacherRatingSummary(teacherId) {
@@ -276,64 +290,72 @@
     }
     return isStudentSubscribed(user)
       ? `<a class="secondary-button teacher-contact-link" href="mailto:${escapeHtml(teacher.email)}">Əlaqə saxla</a>`
-      : `<button class="secondary-button teacher-contact-link" type="button" data-eco-action="open-subscription">Abunəliklə əlaqə saxla</button>`;
+      : `<button class="secondary-button teacher-contact-link" type="button" data-eco-action="subscription-required" data-plan="pro">Pro / Premium abunəliyi tələb olunur</button>`;
   }
 
   function renderSubscriptionSummary(user) {
-    if (!user) return `<article class="subscription-summary ecosystem-card">
-      <p class="eyebrow">ABUNƏLİK DEMOSU</p><h2>Planı idarə et</h2>
-      <p>Abunəlik statusunu görmək və dərslərə qoşulmaq üçün hesabına daxil ol.</p>
-      <button class="secondary-button" type="button" data-auth-open>Giriş / Qeydiyyat</button>
-    </article>`;
-    if (user.role === "teacher") {
-      const currentPlan = teacherPlan(user);
-      const limits = subscriptionPlans.teacher[currentPlan];
-      const usage = getTeacherUsage(user.id);
-      return `<article class="subscription-summary ecosystem-card">
-        <p class="eyebrow">MÜƏLLİM PLANI · LOCAL DEMO</p><h2>${limits.label} planı</h2>
-        <p>Dərslər: <strong>${usage.lessons} / ${limits.lessons}</strong> · Sınaqlar: <strong>${usage.quizzes} / ${limits.quizzes}</strong></p>
-        <p>Pulsuz: 3 dərs + 1 sınaq. Pro: 20 dərs + 10 sınaq.</p>
-        <button class="secondary-button" type="button" data-eco-action="open-subscription">Planı idarə et</button>
-      </article>`;
-    }
+    const snapshot = window.STUDYHUB_SUBSCRIPTIONS.getSnapshot(user);
+    const plan = subscriptionPlans.find((item) => item.id === snapshot.plan);
+    const endDate = formatSubscriptionDate(snapshot.expiresAt);
+    const usage = snapshot.usage;
     return `<article class="subscription-summary ecosystem-card">
-      <p class="eyebrow">ŞAGİRD PLANI · LOCAL DEMO</p><h2>${isStudentSubscribed(user) ? "Pro giriş aktivdir" : "Pulsuz plan"}</h2>
-      <p>${isStudentSubscribed(user) ? "Ödənişli müəllim dərslərinə qoşulma və birbaşa əlaqə demo rejimində açıqdır." : "Pulsuz dərslər açıqdır. Ödənişli dərs və birbaşa əlaqə üçün demo Pro girişi tələb olunur."}</p>
-      <button class="secondary-button" type="button" data-eco-action="open-subscription">Abunəliyi idarə et</button>
+      <p class="eyebrow">ABUNƏLİK STATUSU</p><h2>Cari plan: ${plan.label}</h2>
+      ${endDate ? `<p>Abunəlik bitmə tarixi: <strong>${escapeHtml(endDate)}</strong></p>` : ""}
+      ${snapshot.expired ? '<p class="ecosystem-feedback is-error">Abunəliyin müddəti bitib. İstədiyin planı yeniləyə bilərsən.</p>' : ""}
+      <p class="subscription-usage-note">${snapshot.plan === "free"
+        ? `Bu gün: AI Mentor ${usage.mentor} / 5 · Laboratoriya ${usage.labs} / 10 istifadəsi`
+        : "AI Mentor və laboratoriyalar limitsizdir."}</p>
+      ${!user ? '<p>Qonaq planı bu brauzerdə saxlanılır. Hesab yaratdıqda ayrıca hesab planından istifadə edəcəksən.</p>' : ""}
+      <button class="secondary-button" type="button" data-eco-action="open-subscription">Planı idarə et</button>
     </article>`;
+  }
+
+  function renderSubscriptionPlanOverview(user) {
+    const snapshot = window.STUDYHUB_SUBSCRIPTIONS.getSnapshot(user);
+    return `<section class="subscription-overview" aria-labelledby="subscription-overview-title">
+      <div class="section-heading ecosystem-heading"><div><p class="hero-kicker">PLANLARI MÜQAYİSƏ ET</p><h2 id="subscription-overview-title" class="profile-resource-title">Abunəlik imkanları</h2></div></div>
+      <div class="subscription-plan-grid">${subscriptionPlans.map((plan) => `<article class="subscription-plan-card${snapshot.plan === plan.id ? " is-current" : ""}">
+        <span>${plan.label}${snapshot.plan === plan.id ? " · cari plan" : ""}</span>
+        <ul>${plan.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul>
+        ${plan.id !== "free" ? `<button class="secondary-button" type="button" data-eco-action="select-subscription-plan" data-plan="${plan.id}">${plan.id === "premium" ? "Premium seç" : "Pro seç"}</button>` : ""}
+      </article>`).join("")}</div>
+      <p class="subscription-demo-notice">Bütün müəllim dərsləri və materialları bütün planlarda pulsuzdur. Ödəniş provayderi qoşulmayıb; kart formu yalnız demo üçündür.</p>
+    </section>`;
   }
 
   function renderSubscriptionModal() {
     if (!subscriptionModalOpen) return "";
     const user = getCurrentUser();
-    const teacher = user && user.role === "teacher";
-    const active = teacher
-      ? teacherPlan(user) === "pro"
-      : isStudentSubscribed(user);
-    const teacherLimits = subscriptionPlans.teacher;
+    const snapshot = window.STUDYHUB_SUBSCRIPTIONS.getSnapshot(user);
+    const cards = subscriptionPlans.map((plan) => {
+      const current = snapshot.plan === plan.id;
+      return `<article class="subscription-plan-card${current ? " is-current" : ""}">
+        <span>${plan.label}${current ? " · cari plan" : ""}</span>
+        <ul>${plan.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul>
+        ${plan.id === "free"
+          ? current ? "<small>Aktiv plan</small>" : "<small>Ödəniş tələb etmir</small>"
+          : `<button class="${selectedSubscriptionPlan === plan.id ? "primary-button" : "secondary-button"}" type="button" data-eco-action="select-subscription-plan" data-plan="${plan.id}"${current ? " disabled" : ""}>${current ? "Aktivdir" : `${plan.label} seç`}</button>`}
+      </article>`;
+    }).join("");
+    const selectedPlanLabel = subscriptionPlans.find((plan) => plan.id === selectedSubscriptionPlan).label;
     return `<div class="ecosystem-modal-backdrop subscription-modal-backdrop" data-eco-action="close-subscription">
       <section class="ecosystem-modal subscription-modal" role="dialog" aria-modal="true" aria-labelledby="subscription-modal-title">
         <button class="ecosystem-modal-close" type="button" data-eco-action="close-subscription" aria-label="Pəncərəni bağla">×</button>
-        <p class="eyebrow">ABUNƏLİK İDARƏETMƏSİ · DEMO</p>
-        <h2 id="subscription-modal-title">${teacher ? "Müəllim planları" : "Şagird abunəliyi"}</h2>
-        ${!user ? `<p>Planı seçmək üçün əvvəlcə hesabına daxil ol.</p><button class="primary-button" type="button" data-auth-open>Giriş / Qeydiyyat</button>` : teacher
-          ? `<div class="subscription-plan-grid">
-              <article class="subscription-plan-card${!active ? " is-current" : ""}"><span>Pulsuz</span><strong>3 dərs · 1 sınaq</strong><small>İlkin dərc və sınaq yaratmaq</small></article>
-              <article class="subscription-plan-card${active ? " is-current" : ""}"><span>Pro · demo</span><strong>${teacherLimits.pro.lessons} dərs · ${teacherLimits.pro.quizzes} sınaq</strong><small>Daha çox dərs və sınaq yerləşdirmək</small></article>
-            </div>
-            <p class="subscription-demo-notice">Bu localStorage prototipidir. Heç bir ödəniş tutulmur və status serverdə təsdiqlənmir.</p>
-            ${active
-              ? '<button class="secondary-button" type="button" data-eco-action="cancel-subscription">Pulsuz plana qayıt</button>'
-              : '<button class="primary-button" type="button" data-eco-action="activate-demo-subscription">Demo Pro planını aktiv et</button>'}`
-          : `<div class="subscription-plan-grid">
-              <article class="subscription-plan-card${!active ? " is-current" : ""}"><span>Pulsuz</span><strong>Pulsuz dərslər</strong><small>Müəllimlə birbaşa əlaqə bağlıdır</small></article>
-              <article class="subscription-plan-card${active ? " is-current" : ""}"><span>Pro · demo</span><strong>Ödənişli dərs və əlaqə</strong><small>Ödənişli dərsə qoşulma və müəllimlə birbaşa əlaqə</small></article>
-            </div>
-            <p class="subscription-demo-notice">Bu localStorage prototipidir. Heç bir ödəniş tutulmur və giriş hüququ serverdə qorunmur.</p>
-            ${active
-              ? '<button class="secondary-button" type="button" data-eco-action="cancel-subscription">Pulsuz plana qayıt</button>'
-              : '<button class="primary-button" type="button" data-eco-action="activate-demo-subscription">Demo Pro girişini aktiv et</button>'}
-        `}
+        <p class="eyebrow">ABUNƏLİK İDARƏETMƏSİ</p><h2 id="subscription-modal-title">Planını seç</h2>
+        ${subscriptionFeedback ? `<p class="ecosystem-feedback is-error" role="alert">${escapeHtml(subscriptionFeedback.message)}</p>` : ""}
+        <div class="subscription-plan-grid">${cards}</div>
+        <p class="subscription-demo-notice">Ödəniş provayderi qoşulmayıb: bu forma yalnız demo aktivləşdirmə üçündür. Kart məlumatı göndərilmir və saxlanmır, real ödəniş aparılmır.</p>
+        ${selectedSubscriptionPlan && snapshot.plan !== selectedSubscriptionPlan ? `<form id="subscription-payment-form" class="school-form subscription-payment-form" data-plan="${selectedSubscriptionPlan}" novalidate>
+          <h3>${selectedPlanLabel} · 30 gün</h3>
+          <div class="subscription-card-brand" data-card-brand>VISA · Mastercard</div>
+          <label>Kart nömrəsi<input name="cardNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000 0000 0000 0000" data-card-number required></label>
+          <label>Kart sahibinin adı və soyadı<input name="cardholder" type="text" autocomplete="off" maxlength="80" required></label>
+          <div class="planner-form-row"><label>Bitmə tarixi<input name="expiry" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="AA/İİ" data-card-expiry required></label>
+          <label>CVV<input name="cvv" type="password" inputmode="numeric" autocomplete="off" maxlength="3" data-card-cvv required></label></div>
+          <p class="ecosystem-feedback is-error" data-payment-status role="alert" hidden></p>
+          <button class="primary-button" type="submit">Demo ödənişini təsdiqlə</button>
+        </form>` : ""}
+        ${snapshot.plan !== "free" ? '<button class="secondary-button" type="button" data-eco-action="cancel-subscription">Pulsuz plana qayıt</button>' : ""}
       </section>
     </div>`;
   }
@@ -394,6 +416,10 @@
 
   function renderTeacherDirectory() {
     const registeredTeachers = window.STUDYHUB_AUTH ? window.STUDYHUB_AUTH.getTeachers() : [];
+    registeredTeachers.sort((first, second) =>
+      Number(window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", second)) -
+      Number(window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", first))
+    );
     const subjects = [...new Set(registeredTeachers.flatMap((teacher) => teacher.subjects))].sort((a, b) => a.localeCompare(b, "az"));
     const statusOptions = ["Tələbə-müəllim", "Orta məktəb müəllimi", "Repetitor"];
     const filteredTeachers = registeredTeachers.filter((teacher) =>
@@ -403,9 +429,10 @@
     );
     const cards = filteredTeachers.map((teacher, index) => {
       const summary = getTeacherRatingSummary(teacher.id);
+      const premiumTeacher = window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", teacher);
       return `<article class="ecosystem-card teacher-card">
       <div class="teacher-avatar teacher-avatar-${index % 4}" aria-hidden="true">${escapeHtml(Array.from(teacher.name)[0] || "M")}</div>
-      <p class="eyebrow">${escapeHtml(teacher.subjects.join(" · "))}</p>
+      <p class="eyebrow">${premiumTeacher ? '<span class="premium-teacher-badge">Premium · ön sırada</span> ' : ""}${escapeHtml(teacher.subjects.join(" · "))}</p>
       <h2>${escapeHtml(teacher.name)}</h2>
       <span class="teacher-experience">${escapeHtml(teacher.teacherStatus)} · ${teacher.experienceYears} il təcrübə</span>
       <div class="teacher-rating-summary"><strong>${summary.average} ★</strong><span>${summary.count} rəy</span></div>
@@ -439,7 +466,7 @@
         <p class="eyebrow">${escapeHtml(request.subject)} · ${escapeHtml(gradeLabel(request.grade))}</p>
         <h2>${escapeHtml(request.title)}</h2><p>${escapeHtml(request.details)}</p>
         <ul class="teacher-meta-list"><li>${escapeHtml(request.format)}</li><li>${escapeHtml(request.studentName)}</li></ul>
-        ${ownRequest ? `<section class="request-offers"><h3>Təkliflər · ${requestOffers.length}</h3>${requestOffers.length ? requestOffers.map((offer) => `<div class="request-offer"><p><strong>${escapeHtml(offer.teacherName)}</strong> · ${offer.price} AZN/dərs</p><p>${escapeHtml(offer.message)}</p>${request.acceptedOfferId === offer.id ? isStudentSubscribed(user) ? `<a href="mailto:${escapeHtml(offer.teacherEmail)}">Müəllimlə əlaqə saxla</a>` : '<button class="secondary-button" type="button" data-eco-action="open-subscription">Əlaqə üçün abunəliyi aktiv et</button>' : request.acceptedOfferId ? "<span class=\"teacher-experience\">Başqa müəllim qəbul edildi.</span>" : `<button class="secondary-button" type="button" data-eco-action="accept-tutor-offer" data-offer-id="${escapeHtml(offer.id)}">Qəbul et</button>`}</div>`).join("") : "<p>Hələ təklif yoxdur.</p>"}</section>` : myOffer
+        ${ownRequest ? `<section class="request-offers"><h3>Təkliflər · ${requestOffers.length}</h3>${requestOffers.length ? requestOffers.map((offer) => `<div class="request-offer"><p><strong>${escapeHtml(offer.teacherName)}</strong> · ${offer.price} AZN/dərs</p><p>${escapeHtml(offer.message)}</p>${request.acceptedOfferId === offer.id ? isStudentSubscribed(user) ? `<a href="mailto:${escapeHtml(offer.teacherEmail)}">Müəllimlə əlaqə saxla</a>` : '<button class="secondary-button" type="button" data-eco-action="subscription-required" data-plan="pro">Əlaqə üçün abunəliyi aktiv et</button>' : request.acceptedOfferId ? "<span class=\"teacher-experience\">Başqa müəllim qəbul edildi.</span>" : `<button class="secondary-button" type="button" data-eco-action="accept-tutor-offer" data-offer-id="${escapeHtml(offer.id)}">Qəbul et</button>`}</div>`).join("") : "<p>Hələ təklif yoxdur.</p>"}</section>` : myOffer
           ? acceptedOffer && acceptedOffer.teacherId === user.id
             ? isStudentAccountSubscribed(request.studentId)
               ? `<p class="ecosystem-feedback">Təklif qəbul edildi. <a href="mailto:${escapeHtml(request.studentEmail || "")}">Şagirdlə əlaqə saxla</a>.</p>`
@@ -447,7 +474,7 @@
             : '<p class="ecosystem-feedback">Təklif göndərildi.</p>'
           : request.acceptedOfferId
             ? '<p class="teacher-experience">Bu elan üzrə müəllim artıq qəbul edilib.</p>'
-            : `<button class="secondary-button" type="button" data-eco-action="offer-tutor" data-request-id="${escapeHtml(request.id)}">Təklif göndər / Qəbul et</button>`}
+            : `<button class="secondary-button" type="button" data-eco-action="${window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user) ? "offer-tutor" : "subscription-required"}" data-plan="pro" data-request-id="${escapeHtml(request.id)}">${window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user) ? "Təklif göndər / Qəbul et" : "Pro / Premium abunəliyi tələb olunur"}</button>`}
       </article>`;
     }).join("");
     return `<section id="section-teachers" class="ecosystem-page">
@@ -461,14 +488,16 @@
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
     const subjects = ["Riyaziyyat", "Fizika", "Azərbaycan dili", "İngilis dili", "Kimya", "Biologiya", "İnformatika", "Digər"];
     return `<article class="ecosystem-card request-form-card"><p class="eyebrow">MÜƏLLİM AXTAR</p><h2>Repetitor axtarıram</h2>
-      ${user && user.role === "student" ? `<form id="student-request-form" class="school-form">
+      ${user && user.role === "student" && window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user) ? `<form id="student-request-form" class="school-form">
         <label>Elanın başlığı<input name="title" type="text" maxlength="90" required placeholder="Məsələn, Fizikadan repetitor axtarıram"></label>
         <div class="planner-form-row"><label>Sinif<select name="grade" required>${Array.from({ length: 11 }, (item, index) => `<option value="${index + 1}"${String(index + 1) === user.grade ? " selected" : ""}>${gradeLabel(index + 1)}</option>`).join("")}</select></label>
         <label>Fənn<select name="subject" required>${subjects.map((item) => `<option>${escapeHtml(item)}</option>`).join("")}</select></label></div>
         <label>Dərs formatı<select name="format"><option>Onlayn</option><option>Əyani</option><option>Hər ikisi</option></select></label>
         <label>Əlavə məlumat<textarea name="details" maxlength="500" rows="3" placeholder="Mövzu, məqsəd və uyğun vaxt barədə qısa məlumat"></textarea></label>
         <button class="primary-button" type="submit">Elan yerləşdir</button>
-      </form>` : '<p>Repetitor elanı yerləşdirmək üçün şagird hesabına daxil ol.</p><button class="secondary-button" type="button" data-auth-open>Giriş / Qeydiyyat</button>'}
+      </form>` : user && user.role === "student"
+        ? '<p>Repetitor elanı yerləşdirmək və müəllimlərlə əlaqə saxlamaq üçün Pro və ya Premium planı tələb olunur.</p><button class="secondary-button" type="button" data-eco-action="subscription-required" data-plan="pro">Abunəliyə bax</button>'
+        : '<p>Repetitor elanı yerləşdirmək üçün şagird hesabına daxil ol.</p><button class="secondary-button" type="button" data-auth-open>Giriş / Qeydiyyat</button>'}
     </article>`;
   }
 
@@ -477,7 +506,7 @@
       .map((request) => {
         const requestOffers = community.offers.filter((offer) => offer.requestId === request.id);
         return `<article class="ecosystem-card"><p class="eyebrow">${escapeHtml(request.subject)} · ${escapeHtml(gradeLabel(request.grade))}</p><h2>${escapeHtml(request.title)}</h2><p>${escapeHtml(request.details)}</p><span class="teacher-experience">Təkliflər: ${requestOffers.length} · ${escapeHtml(request.status)}</span>
-          ${requestOffers.map((offer) => `<div class="request-offer"><p><strong>${escapeHtml(offer.teacherName)}</strong> · ${offer.price} AZN/dərs</p><p>${escapeHtml(offer.message)}</p>${request.acceptedOfferId === offer.id ? isStudentSubscribed(user) ? `<a href="mailto:${escapeHtml(offer.teacherEmail)}">Müəllimlə əlaqə saxla</a>` : '<button class="secondary-button" type="button" data-eco-action="open-subscription">Əlaqə üçün abunəliyi aktiv et</button>' : request.acceptedOfferId ? "<span class=\"teacher-experience\">Başqa müəllim qəbul edildi.</span>" : `<button class="secondary-button" type="button" data-eco-action="accept-tutor-offer" data-offer-id="${escapeHtml(offer.id)}">${isStudentSubscribed(user) ? "Qəbul et" : "Abunəliklə qəbul et"}</button>`}</div>`).join("")}
+          ${requestOffers.map((offer) => `<div class="request-offer"><p><strong>${escapeHtml(offer.teacherName)}</strong> · ${offer.price} AZN/dərs</p><p>${escapeHtml(offer.message)}</p>${request.acceptedOfferId === offer.id ? isStudentSubscribed(user) ? `<a href="mailto:${escapeHtml(offer.teacherEmail)}">Müəllimlə əlaqə saxla</a>` : '<button class="secondary-button" type="button" data-eco-action="subscription-required" data-plan="pro">Əlaqə üçün abunəliyi aktiv et</button>' : request.acceptedOfferId ? "<span class=\"teacher-experience\">Başqa müəllim qəbul edildi.</span>" : `<button class="secondary-button" type="button" data-eco-action="accept-tutor-offer" data-offer-id="${escapeHtml(offer.id)}">${isStudentSubscribed(user) ? "Qəbul et" : "Abunəliklə qəbul et"}</button>`}</div>`).join("")}
         </article>`;
       })
       .join("");
@@ -636,6 +665,19 @@
     return "";
   }
 
+  function renderProfileResources() {
+    return `${renderOpportunities()}${renderTeacherLessons()}`;
+  }
+
+  function openSubscription(plan) {
+    selectedSubscriptionPlan = plan === "premium" || plan === "pro"
+      ? plan
+      : window.STUDYHUB_SUBSCRIPTIONS.getSnapshot().plan === "pro" ? "premium" : "pro";
+    subscriptionFeedback = null;
+    subscriptionModalOpen = true;
+    notifyApp();
+  }
+
   function readCommunity() {
     try {
       const saved = JSON.parse(localStorage.getItem(communityStorageKey) || "{}");
@@ -682,6 +724,11 @@
 
   function createStudentRequest(values) {
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
+    if (!window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user)) {
+      window.STUDYHUB_SUBSCRIPTIONS.require("contact", "pro");
+      communityFeedback = "Elan yerləşdirmək və müəllimlərdən təklif almaq üçün Pro və ya Premium planı tələb olunur.";
+      return false;
+    }
     const title = String(values.title || "").trim();
     const grade = String(values.grade || "");
     const subject = String(values.subject || "").trim();
@@ -717,6 +764,11 @@
 
   function sendTutorOffer(requestId) {
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
+    if (!window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user)) {
+      window.STUDYHUB_SUBSCRIPTIONS.require("contact", "pro");
+      communityFeedback = "Şagirdlərlə əlaqə saxlamaq üçün Pro və ya Premium planı tələb olunur.";
+      return false;
+    }
     const request = community.requests.find((item) => item.id === requestId);
     if (!user || user.role !== "teacher" || !request || request.studentId === user.id) return false;
     if (community.offers.some((offer) => offer.requestId === requestId && offer.teacherId === user.id)) return true;
@@ -742,14 +794,14 @@
 
   function acceptTutorOffer(offerId) {
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
+    if (!window.STUDYHUB_SUBSCRIPTIONS.canUse("contact", user)) {
+      window.STUDYHUB_SUBSCRIPTIONS.require("contact", "pro");
+      communityFeedback = "Müəllimlə əlaqə saxlamaq üçün Pro və ya Premium planı tələb olunur.";
+      return false;
+    }
     const offer = community.offers.find((item) => item.id === offerId);
     const request = offer && community.requests.find((item) => item.id === offer.requestId);
     if (!user || user.role !== "student" || !request || request.studentId !== user.id) return false;
-    if (!isStudentSubscribed(user)) {
-      subscriptionModalOpen = true;
-      communityFeedback = "Müəllimlə birbaşa əlaqə üçün aktiv şagird Pro abunəliyi tələb olunur.";
-      return false;
-    }
     const previous = JSON.stringify(community);
     request.acceptedOfferId = offer.id;
     request.status = "Müəllim qəbul edildi";
@@ -808,14 +860,16 @@
   function renderTeacherQuizForm() {
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
     if (!user || user.role !== "teacher") return "";
-    const plan = teacherPlan(user);
-    const limits = subscriptionPlans.teacher[plan];
-    const usage = getTeacherUsage(user.id);
-    const limitReached = usage.quizzes >= limits.quizzes;
+    if (!window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", user)) {
+      return `<section class="teacher-quiz-creator ecosystem-card">
+        <p class="eyebrow">MÜƏLLİM ALƏTLƏRİ</p><h2>Yeni sınaq yarat</h2>
+        <p>Sınaq və digər müəllim materiallarını yayımlamaq üçün Premium planı tələb olunur.</p>
+        <button class="secondary-button" type="button" data-eco-action="subscription-required" data-plan="premium">Premium planına bax</button>
+      </section>`;
+    }
     return `<section class="teacher-quiz-creator ecosystem-card">
       <p class="eyebrow">MÜƏLLİM ALƏTLƏRİ</p><h2>Yeni Sınaq Yarat</h2>
-      <p class="subscription-usage-note">${limits.label} planı: ${usage.quizzes} / ${limits.quizzes} sınaq istifadə olunub.</p>
-      ${limitReached ? '<p class="ecosystem-feedback is-error">Bu planın sınaq limiti dolub.</p><button class="secondary-button" type="button" data-eco-action="open-subscription">Planı yüksəlt</button>' : ""}
+      <p class="subscription-usage-note">Premium plan · limitsiz yayımlama</p>
       <p>Hər sətrə bir sual yaz: sual | variant A | variant B | variant C | variant D | düzgün cavab (1–4) | izah</p>
       ${communityFeedback ? `<p class="ecosystem-feedback" role="status">${escapeHtml(communityFeedback)}</p>` : ""}
       <form id="teacher-quiz-form" class="school-form">
@@ -829,19 +883,17 @@
         </div>
         <label>Müddət (dəqiqə)<input name="duration" type="number" min="1" max="240" value="10" required></label>
         <label>Suallar<textarea name="questions" rows="7" maxlength="8000" required placeholder="Sual | variant A | variant B | variant C | variant D | 1 | İzah"></textarea></label>
-        <button class="primary-button" type="submit"${limitReached ? " disabled" : ""}>Sınağı yayımla</button>
+        <button class="primary-button" type="submit">Sınağı yayımla</button>
       </form>
     </section>${renderSubscriptionModal()}`;
   }
 
   function createTeacherQuiz(values) {
     const user = window.STUDYHUB_AUTH && window.STUDYHUB_AUTH.getUser();
-    if (user && user.role === "teacher") {
-      const limits = subscriptionPlans.teacher[teacherPlan(user)];
-      if (getTeacherUsage(user.id).quizzes >= limits.quizzes) {
-        communityFeedback = "Sınaq limitin dolub. Planı yüksəltmək üçün abunəlik pəncərəsini aç.";
-        return false;
-      }
+    if (user && user.role === "teacher" && !window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", user)) {
+      window.STUDYHUB_SUBSCRIPTIONS.require("publish", "premium");
+      communityFeedback = "Müəllim sınağı yayımlamaq üçün Premium planı tələb olunur.";
+      return false;
     }
     const grade = Number(values.grade);
     const examType = String(values.examType || "");
@@ -898,17 +950,19 @@
 
   function renderTeacherCourseForm(user) {
     if (!user || user.role !== "teacher") return "";
-    const plan = teacherPlan(user);
-    const limits = subscriptionPlans.teacher[plan];
-    const usage = getTeacherUsage(user.id);
-    const limitReached = usage.lessons >= limits.lessons;
+    if (!window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", user)) {
+      return `<article class="ecosystem-card teacher-course-creator">
+        <p class="eyebrow">MÜƏLLİM ALƏTLƏRİ</p><h2>Dərs, material və ya kurs yayımla</h2>
+        <p>Elan, dərs və kurs yerləşdirmək üçün Premium planı tələb olunur. Yayımlanan bütün dərslər və materiallar şagirdlər üçün pulsuzdur.</p>
+        <button class="secondary-button" type="button" data-eco-action="subscription-required" data-plan="premium">Premium planına bax</button>
+      </article>`;
+    }
     const subjectField = user.subjects.length
       ? `<select name="subject" required>${user.subjects.map((subject) => `<option>${escapeHtml(subject)}</option>`).join("")}</select>`
       : '<input name="subject" type="text" maxlength="60" required placeholder="Məsələn, Riyaziyyat">';
     return `<article class="ecosystem-card teacher-course-creator">
       <p class="eyebrow">MÜƏLLİM ALƏTLƏRİ</p><h2>Dərs, material və ya kurs yayımla</h2>
-      <p class="subscription-usage-note">${limits.label} planı: ${usage.lessons} / ${limits.lessons} dərs istifadə olunub.</p>
-      ${limitReached ? '<p class="ecosystem-feedback is-error">Bu planın dərs limiti dolub.</p><button class="secondary-button" type="button" data-eco-action="open-subscription">Planı yüksəlt</button>' : ""}
+      <p class="subscription-usage-note">Premium plan · limitsiz yayımlama</p>
       <form id="teacher-course-form" class="school-form">
         <div class="planner-form-row"><label>Növ<select name="type"><option value="lesson">İzahlı dərs</option><option value="material">Material</option><option value="course">Kurs</option></select></label>
         <label>Sinif<select name="grade" required>${Array.from({ length: 11 }, (item, index) => `<option value="${index + 1}">${gradeLabel(index + 1)}</option>`).join("")}</select></label></div>
@@ -916,24 +970,21 @@
         <label>Başlıq<input name="title" type="text" maxlength="100" required></label>
         <label>İzah və məzmun<textarea name="description" rows="4" maxlength="800" required></textarea></label>
         <label>Material linki <span class="planner-field-hint">(istəyə görə, http(s) link)</span><input name="materialUrl" type="url" maxlength="300" placeholder="https://"></label>
-        <div class="planner-form-row"><label>Giriş növü<select name="accessType"><option value="free">Pulsuz</option><option value="paid">Ödənişli · demo giriş</option></select></label>
-        <label>Qiymət (AZN)<input name="price" type="number" min="0" max="10000" step="0.5" value="0"></label></div>
-        <p class="subscription-demo-notice">Ödənişli işarəsi yalnız demo girişi göstərir; burada real ödəniş aparılmır.</p>
-        <button class="primary-button" type="submit"${limitReached ? " disabled" : ""}>Dərsi yayımla</button>
+        <p class="subscription-demo-notice">Bütün müəllim dərsləri və materialları həmişə pulsuzdur.</p>
+        <button class="primary-button" type="submit">Dərsi yayımla</button>
       </form>
     </article>`;
   }
 
   function createTeacherCourse(values) {
     const user = getCurrentUser();
-    const plan = user && user.role === "teacher" ? teacherPlan(user) : "free";
-    const limits = subscriptionPlans.teacher[plan];
     if (!user || user.role !== "teacher") {
       communityFeedback = "Dərs yayımlamaq üçün müəllim hesabı ilə daxil ol.";
       return false;
     }
-    if (getTeacherUsage(user.id).lessons >= limits.lessons) {
-      communityFeedback = "Dərs limitin dolub. Planı yüksəltmək üçün abunəlik pəncərəsini aç.";
+    if (!window.STUDYHUB_SUBSCRIPTIONS.canUse("publish", user)) {
+      window.STUDYHUB_SUBSCRIPTIONS.require("publish", "premium");
+      communityFeedback = "Dərs, material və kurs yayımlamaq üçün Premium planı tələb olunur.";
       return false;
     }
     const type = String(values.type || "");
@@ -941,13 +992,10 @@
     const subject = String(values.subject || "").trim();
     const title = String(values.title || "").trim();
     const description = String(values.description || "").trim();
-    const accessType = String(values.accessType || "");
-    const price = Number(values.price);
     const materialUrl = String(values.materialUrl || "").trim();
     if (!["lesson", "material", "course"].includes(type) || !Number.isInteger(grade) || grade < 1 || grade > 11 ||
         subject.length < 2 || subject.length > 60 || !title || title.length > 100 ||
-        description.length < 10 || description.length > 800 || !["free", "paid"].includes(accessType) ||
-        (accessType === "paid" && (!Number.isFinite(price) || price <= 0 || price > 10000)) ||
+        description.length < 10 || description.length > 800 ||
         (materialUrl && !/^https?:\/\/[^\s]+$/i.test(materialUrl))) {
       communityFeedback = "Dərsin məlumatlarını, sinfini, fənnini və varsa http(s) material linkini yoxla.";
       return false;
@@ -961,8 +1009,8 @@
       subject,
       type,
       description,
-      accessType,
-      price: accessType === "paid" ? price : 0,
+      accessType: "free",
+      price: 0,
       materialUrl,
       enrollments: [],
       createdAt: Date.now()
@@ -987,11 +1035,11 @@
     const ownCourse = Boolean(user && user.role === "teacher" && user.id === course.teacherId);
     const typeLabel = { lesson: "İzahlı dərs", material: "Material", course: "Kurs" }[course.type];
     return `<article class="ecosystem-card teacher-course-card">
-      <div class="teacher-course-card-top"><span class="course-type-pill">${typeLabel}</span><span class="course-access-pill${course.accessType === "paid" ? " is-paid" : ""}">${course.accessType === "paid" ? `${course.price} AZN · Pro demo` : "Pulsuz"}</span></div>
+      <div class="teacher-course-card-top"><span class="course-type-pill">${typeLabel}</span><span class="course-access-pill">Həmişə pulsuz</span></div>
       <p class="eyebrow">${gradeLabel(course.grade)} · ${escapeHtml(course.subject)}</p>
       <h2>${escapeHtml(course.title)}</h2><p>${escapeHtml(course.description)}</p>
       <p class="teacher-course-author">Müəllim: ${escapeHtml(course.teacherName)}${ownCourse ? ` · Qoşulma: ${course.enrollments.length}` : ""}</p>
-      <div class="teacher-course-actions"><button class="secondary-button" type="button" data-eco-action="open-course" data-id="${escapeHtml(course.id)}">${course.accessType === "paid" && !isStudentSubscribed(user) ? "Abunəliklə aç" : "Dərsə bax"} →</button>
+      <div class="teacher-course-actions"><button class="secondary-button" type="button" data-eco-action="open-course" data-id="${escapeHtml(course.id)}">Dərsə bax →</button>
       ${ownCourse ? `<button class="planner-delete-button" type="button" data-eco-action="delete-course" data-id="${escapeHtml(course.id)}" aria-label="Dərsi sil">×</button>` : ""}</div>
     </article>`;
   }
@@ -1002,17 +1050,15 @@
     const user = getCurrentUser();
     const ownCourse = Boolean(user && user.role === "teacher" && user.id === course.teacherId);
     const enrolled = Boolean(user && user.role === "student" && course.enrollments.includes(user.id));
-    const canAccess = course.accessType === "free" || isStudentSubscribed(user);
-    const showMaterial = ownCourse || (enrolled && canAccess);
+    const showMaterial = true;
     return `<div class="ecosystem-modal-backdrop" data-eco-action="close-course">
       <section class="ecosystem-modal teacher-course-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-course-modal-title">
         <button class="ecosystem-modal-close" type="button" data-eco-action="close-course" aria-label="Pəncərəni bağla">×</button>
-        <p class="eyebrow">${gradeLabel(course.grade)} · ${escapeHtml(course.subject)} · ${course.accessType === "paid" ? "Ödənişli demo" : "Pulsuz"}</p>
+        <p class="eyebrow">${gradeLabel(course.grade)} · ${escapeHtml(course.subject)} · Həmişə pulsuz</p>
         <h2 id="teacher-course-modal-title">${escapeHtml(course.title)}</h2>
         <p>Müəllim: ${escapeHtml(course.teacherName)}</p><p>${escapeHtml(course.description)}</p>
         ${showMaterial && course.materialUrl ? `<a class="primary-button ecosystem-official-link" href="${escapeHtml(course.materialUrl)}" target="_blank" rel="noopener noreferrer">Materialı aç ↗</a>` : ""}
-        ${course.accessType === "paid" && !isStudentSubscribed(user) ? `<p class="subscription-demo-notice">Bu dərs üçün aktiv şagird Pro demo girişi tələb olunur. Qiymət real ödəniş deyil.</p><button class="primary-button" type="button" data-eco-action="open-subscription">Demo abunəliyini idarə et</button>` :
-          user && user.role === "student" && !enrolled
+        ${user && user.role === "student" && !enrolled
             ? '<button class="primary-button" type="button" data-eco-action="enroll-course" data-id="' + escapeHtml(course.id) + '">Dərsə qoşul</button>'
             : enrolled ? '<p class="ecosystem-feedback">Bu dərsə qoşulmusan.</p>' : ""}
         ${!user ? '<p>Dərsə qoşulmaq üçün şagird hesabına daxil ol.</p><button class="secondary-button" type="button" data-auth-open>Giriş / Qeydiyyat</button>' : ""}
@@ -1020,8 +1066,7 @@
     </div>`;
   }
 
-  function renderTeacherLessons() {
-    const user = getCurrentUser();
+  function renderTeacherCourseListing(user) {
     const subjects = [...new Set(teacherCourses.map((course) => course.subject))]
       .sort((first, second) => first.localeCompare(second, "az"));
     const filteredCourses = teacherCourses.filter((course) =>
@@ -1029,44 +1074,102 @@
       (courseFilters.subject === "all" || course.subject === courseFilters.subject)
     );
     const cards = filteredCourses.map((course) => renderTeacherCourseCard(course, user)).join("");
-    return `<section id="section-teacher-lessons" class="ecosystem-page">
-      <div class="section-heading ecosystem-heading" style="margin-top:0"><div><p class="hero-kicker">DƏRSLƏR · MATERİALLAR · KURSLAR</p><h1 class="page-title">Müəllim Dərsləri</h1><p class="page-intro">Müəllimlərin izahlı dərslərini və materiallarını kəşf et, müəllim hesabı ilə öz dərsini yayımla.</p></div></div>
-      ${communityFeedback ? `<p class="ecosystem-feedback" role="status">${escapeHtml(communityFeedback)}</p>` : ""}
-      <div class="teacher-lessons-layout">${renderSubscriptionSummary(user)}${renderTeacherCourseForm(user)}</div>
-      <p class="subscription-demo-notice teacher-course-storage-note">Yayımlanan dərslər, qoşulmalar və plan statusları yalnız bu brauzerdə saxlanılır; başqa cihazlarla sinxronlaşmır.</p>
+    return `<div class="teacher-course-library-content">
       <div class="teacher-course-filter ecosystem-filters">
         <label>Sinif<select data-course-filter="grade"><option value="all">Bütün siniflər</option>${Array.from({ length: 11 }, (item, index) => `<option value="${index + 1}"${courseFilters.grade === String(index + 1) ? " selected" : ""}>${gradeLabel(index + 1)}</option>`).join("")}</select></label>
         <label>Fənn<select data-course-filter="subject"><option value="all">Bütün fənlər</option>${subjects.map((subject) => `<option value="${escapeHtml(subject)}"${courseFilters.subject === subject ? " selected" : ""}>${escapeHtml(subject)}</option>`).join("")}</select></label>
       </div>
       <div class="ecosystem-grid teacher-course-grid">${cards || '<div class="empty-state">Hələ yayımlanmış dərs yoxdur. Müəllim hesabı ilə ilk dərsi əlavə et.</div>'}</div>
-      ${renderTeacherCourseModal()}${renderSubscriptionModal()}
+      ${renderTeacherCourseModal()}
+    </div>`;
+  }
+
+  function renderTeacherCourseLibrary(user) {
+    return `<section class="ecosystem-page profile-resource-section teacher-course-library">
+      <div class="section-heading ecosystem-heading"><div><p class="hero-kicker">DƏRSLƏR · MATERİALLAR · KURSLAR</p><h2 class="profile-resource-title">Müəllim dərsləri</h2><p class="page-intro">Müəllimlərin izahlı dərslərini, materiallarını və kurslarını sinif və fənnə görə kəşf et.</p></div></div>
+      ${renderTeacherCourseListing(user)}
     </section>`;
   }
 
-  function activateDemoSubscription() {
-    const auth = window.STUDYHUB_AUTH;
+  function renderTeacherLessons() {
     const user = getCurrentUser();
-    if (!auth || !user) return false;
-    const result = auth.updateCurrentUser({ subscriptionPlan: "pro", subscriptionStatus: "active" });
+    return `<section id="section-teacher-lessons" class="ecosystem-page profile-resource-section">
+      <div class="section-heading ecosystem-heading"><div><p class="hero-kicker">DƏRSLƏR · MATERİALLAR · ABUNƏLİK</p><h2 class="profile-resource-title">Müəllim dərsləri və abunəlik</h2><p class="page-intro">Dərsləri kəşf et, müəllim hesabı ilə dərs yayımla və abunəlik planını idarə et.</p></div></div>
+      ${communityFeedback ? `<p class="ecosystem-feedback" role="status">${escapeHtml(communityFeedback)}</p>` : ""}
+      <div class="teacher-lessons-layout">${renderSubscriptionSummary(user)}${renderTeacherCourseForm(user)}</div>
+      ${renderSubscriptionPlanOverview(user)}
+      <p class="subscription-demo-notice teacher-course-storage-note">Yayımlanan dərslər, qoşulmalar və plan statusları yalnız bu brauzerdə saxlanılır; başqa cihazlarla sinxronlaşmır.</p>
+      ${renderTeacherCourseListing(user)}
+      ${renderSubscriptionModal()}
+    </section>`;
+  }
+
+  function isValidCardNumber(value) {
+    const digits = String(value).replace(/\D/g, "");
+    if (digits.length !== 16) return false;
+    let sum = 0;
+    for (let index = 0; index < digits.length; index += 1) {
+      let digit = Number(digits[digits.length - 1 - index]);
+      if (index % 2 === 1) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+    }
+    return sum % 10 === 0;
+  }
+
+  function getCardBrand(value) {
+    const digits = String(value).replace(/\D/g, "");
+    if (/^4/.test(digits)) return "Visa";
+    const prefix = Number(digits.slice(0, 4));
+    const shortPrefix = Number(digits.slice(0, 2));
+    return (shortPrefix >= 51 && shortPrefix <= 55) || (prefix >= 2221 && prefix <= 2720) ? "Mastercard" : "";
+  }
+
+  function processSubscriptionPayment(values, plan) {
+    const cardNumber = String(values.cardNumber || "").replace(/\D/g, "");
+    const cardholder = String(values.cardholder || "").trim();
+    const expiry = String(values.expiry || "");
+    const cvv = String(values.cvv || "");
+    const expiryMatch = expiry.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+    const now = new Date();
+    const expiryValid = expiryMatch && (
+      Number(expiryMatch[2]) > now.getFullYear() % 100 ||
+      (Number(expiryMatch[2]) === now.getFullYear() % 100 && Number(expiryMatch[1]) >= now.getMonth() + 1)
+    );
+    if (!getCardBrand(cardNumber) || !isValidCardNumber(cardNumber)) {
+      subscriptionFeedback = { message: "Visa və ya Mastercard kart nömrəsini düzgün daxil et.", error: true };
+      return false;
+    }
+    if (cardholder.length < 3 || cardholder.trim().split(/\s+/).length < 2) {
+      subscriptionFeedback = { message: "Kart sahibinin adını və soyadını daxil et.", error: true };
+      return false;
+    }
+    if (!expiryValid || !/^\d{3}$/.test(cvv)) {
+      subscriptionFeedback = { message: "Bitmə tarixini gələcək AA/İİ formatında və 3 rəqəmli CVV daxil et.", error: true };
+      return false;
+    }
+    const result = window.STUDYHUB_SUBSCRIPTIONS.activate(plan);
     if (!result.ok) {
-      communityFeedback = result.message;
+      subscriptionFeedback = { message: result.message, error: true };
       return false;
     }
     subscriptionModalOpen = false;
-    communityFeedback = "Demo Pro statusı aktiv edildi; real ödəniş aparılmadı.";
+    subscriptionFeedback = null;
+    const endDate = formatSubscriptionDate(result.expiresAt);
+    communityFeedback = `${plan === "premium" ? "Premium" : "Pro"} demo planı aktiv edildi. Bitmə tarixi: ${endDate}. Real ödəniş aparılmadı.`;
     return true;
   }
 
-  function cancelDemoSubscription() {
-    const auth = window.STUDYHUB_AUTH;
-    const user = getCurrentUser();
-    if (!auth || !user) return false;
-    const result = auth.updateCurrentUser({ subscriptionPlan: "free", subscriptionStatus: "active" });
+  function cancelSubscription() {
+    const result = window.STUDYHUB_SUBSCRIPTIONS.cancel();
     if (!result.ok) {
-      communityFeedback = result.message;
+      subscriptionFeedback = { message: result.message, error: true };
       return false;
     }
     subscriptionModalOpen = false;
+    subscriptionFeedback = null;
     communityFeedback = "Pulsuz plana qayıdıldı.";
     return true;
   }
@@ -1076,10 +1179,6 @@
     const course = teacherCourses.find((item) => item.id === courseId);
     if (!user || user.role !== "student" || !course) {
       communityFeedback = "Dərsə qoşulmaq üçün şagird hesabına daxil ol.";
-      return false;
-    }
-    if (course.accessType === "paid" && !isStudentSubscribed(user)) {
-      subscriptionModalOpen = true;
       return false;
     }
     if (course.enrollments.includes(user.id)) return true;
@@ -1250,17 +1349,25 @@
       if (button.classList.contains("ecosystem-modal-backdrop") && event.target !== button) return;
       closeTeacherDetails();
     } else if (action === "open-subscription") {
+      subscriptionFeedback = null;
+      selectedSubscriptionPlan = window.STUDYHUB_SUBSCRIPTIONS.getSnapshot().plan === "pro" ? "premium" : "pro";
       subscriptionModalOpen = true;
       notifyApp();
+    } else if (action === "subscription-required") {
+      window.STUDYHUB_SUBSCRIPTIONS.require(button.dataset.plan === "premium" ? "publish" : "contact", button.dataset.plan || "pro");
+    } else if (action === "select-subscription-plan") {
+      if (button.dataset.plan === "pro" || button.dataset.plan === "premium") {
+        selectedSubscriptionPlan = button.dataset.plan;
+        subscriptionFeedback = null;
+        subscriptionModalOpen = true;
+        notifyApp();
+      }
     } else if (action === "close-subscription") {
       if (button.classList.contains("ecosystem-modal-backdrop") && event.target !== button) return;
       subscriptionModalOpen = false;
       notifyApp();
-    } else if (action === "activate-demo-subscription") {
-      activateDemoSubscription();
-      notifyApp();
     } else if (action === "cancel-subscription") {
-      cancelDemoSubscription();
+      cancelSubscription();
       notifyApp();
     } else if (action === "open-course") {
       activeCourseId = button.dataset.id;
@@ -1298,7 +1405,19 @@
   });
 
   document.addEventListener("submit", (event) => {
-    if (event.target.id === "teacher-filter-form") {
+    if (event.target.id === "subscription-payment-form") {
+      event.preventDefault();
+      const activated = processSubscriptionPayment(Object.fromEntries(new FormData(event.target).entries()), event.target.dataset.plan);
+      if (activated) {
+        notifyApp();
+      } else {
+        const status = event.target.querySelector("[data-payment-status]");
+        if (status && subscriptionFeedback) {
+          status.textContent = subscriptionFeedback.message;
+          status.hidden = false;
+        }
+      }
+    } else if (event.target.id === "teacher-filter-form") {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(event.target).entries());
       teacherFilters = {
@@ -1323,6 +1442,22 @@
       event.preventDefault();
       saveTeacherReview(event.target.dataset.teacherId, Object.fromEntries(new FormData(event.target).entries()));
       notifyApp();
+    }
+  });
+
+  document.addEventListener("input", (event) => {
+    if (event.target.matches("[data-card-number]")) {
+      const input = event.target;
+      const digits = input.value.replace(/\D/g, "").slice(0, 16);
+      input.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+      const brand = getCardBrand(digits);
+      const brandLabel = input.form.querySelector("[data-card-brand]");
+      if (brandLabel) brandLabel.textContent = brand || "VISA · Mastercard";
+    } else if (event.target.matches("[data-card-expiry]")) {
+      const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
+      event.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    } else if (event.target.matches("[data-card-cvv]")) {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 3);
     }
   });
 
@@ -1370,11 +1505,14 @@
   readCommunity();
   window.STUDYHUB_ECOSYSTEM = {
     render,
+    renderProfileResources,
+    openSubscription,
     renderTeacherQuizForm,
     renderSubscriptionModal,
     getCustomQuizzes: () => teacherQuizzes.slice(),
     getQuizPack: (id) => teacherQuizzes.find((quiz) => quiz.id === id) || null,
     getTeacherAchievementStats,
+    getTeacherAnalytics,
     isStudentSubscribed
   };
 })();
